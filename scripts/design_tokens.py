@@ -249,6 +249,350 @@ def problems(tokens):
     return found
 
 
+STEPS = (99, 97, 93, 87, 70, 52, 36, 24, 17)
+
+
+def ramp(color, chroma=None):
+    """One hue from nearly white to nearly black. A low chroma makes quiet grays that still belong to the color."""
+    _, own, hue = to_oklch(color)
+    return {str(step): from_oklch(step / 100, own if chroma is None else chroma, hue) for step in STEPS}
+
+
+MARK = "Generated from the design tokens by design_tokens.py. Change the tokens, not this"
+GENERIC = {"system-ui", "-apple-system", "system", "sans-serif", "serif", "monospace", "ui-sans-serif", "ui-serif",
+           "ui-rounded", "ui-monospace", "blinkmacsystemfont"}
+RESERVED = set("""as assert associatedtype break case catch class const continue default defer deinit do else enum extends
+extension fallthrough false fileprivate final finally for fun func guard if import in init inout interface internal is let
+new nil null object open operator package private protocol public repeat rethrow rethrows return self static struct
+subscript super switch this throw throws true try typealias typeof val var void when where while with""".split())
+ANDROID = (("CubicBezierEasing", "animation.core.CubicBezierEasing"), ("Color(", "ui.graphics.Color"),
+           ("TextStyle(", "ui.text.TextStyle"), ("FontFamily", "ui.text.font.FontFamily"),
+           ("FontWeight(", "ui.text.font.FontWeight"), (": Dp", "ui.unit.Dp"), (".dp", "ui.unit.dp"), (".sp", "ui.unit.sp"))
+SWIFT_WEIGHTS = ("ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black")
+SWIFT_STYLES = ((34, "largeTitle"), (28, "title"), (22, "title2"), (20, "title3"), (17, "body"), (16, "callout"),
+                (15, "subheadline"), (13, "footnote"), (12, "caption"), (0, "caption2"))
+
+
+def num(value):
+    return f"{value:g}"
+
+
+def camel(name):
+    first, *rest = [part for part in re.split(r"[^0-9A-Za-z]+", name) if part] or ["value"]
+    return first[0].lower() + first[1:] + "".join(part[0].upper() + part[1:] for part in rest)
+
+
+def kebab(name):
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "-", name).lower()
+
+
+def word(name, group):
+    """A name that Dart, Swift and Kotlin accept."""
+    name = group[0].lower() + name if name[0].isdigit() else name
+    return name + "_" if name in RESERVED else name
+
+
+def title(name):
+    return name[0].upper() + name[1:]
+
+
+def hundreds(weight):
+    """React Native, Flutter and SwiftUI take weights in hundreds only."""
+    return min(9, max(1, int(weight / 100 + 0.5)))
+
+
+def own_family(value):
+    """The first typeface that is not simply the phone's own."""
+    first = (value.get("fontFamily") or ["system-ui"])[0]
+    return None if first.lower() in GENERIC else first
+
+
+def groups(tokens):
+    """What screens use besides the two themes: {"space": {"md": Token}}. Raw palette values stay in the token file."""
+    made = {}
+    for name, token in tokens.items():
+        first, _, rest = name.partition(".")
+        if first != "palette" and not name.startswith(("color.light.", "color.dark.")):
+            made.setdefault(camel(first) if rest else "other", {})[camel(rest or first)] = token
+    return made
+
+
+def layers(value):
+    return value if isinstance(value, list) else [value]
+
+
+def blocks(tokens, wrap, write, comment):
+    """One block of code for each group. Kinds a platform has no word for are named, not dropped silently."""
+    out, left = [], []
+    for group, members in groups(tokens).items():
+        lines = []
+        for name, token in members.items():
+            line = write(group, name, token)
+            if line is None:
+                left.append(f"{group}.{name} ({token.type})")
+            else:
+                lines.append(line)
+        if lines:
+            out.append(wrap(group, lines))
+    if left:
+        out.append(f"{comment} Not exported: {', '.join(left)}")
+    return out
+
+
+def css(tokens):
+    def families(names):
+        return ", ".join(n if n.lower() in GENERIC else f'"{n}"' if " " in n else n for n in names)
+
+    def write(group, name, token):
+        value, label = token.value, f"  --{kebab(group)}-{kebab(name)}"
+        if token.type == "typography":
+            size = f"{num(value['fontSize'])}px" + (f"/{num(value['lineHeight'])}" if "lineHeight" in value else "")
+            line = f"{label}: {value.get('fontWeight', 400)} {size} {families(value.get('fontFamily', ['system-ui']))};"
+            return line + (f"\n{label}-spacing: {num(value['letterSpacing'])}px;" if value.get("letterSpacing") else "")
+        text = {
+            "color": lambda: value, "dimension": lambda: f"{num(value)}px", "duration": lambda: f"{num(value)}ms",
+            "number": lambda: num(value), "fontWeight": lambda: str(value), "fontFamily": lambda: families(value),
+            "cubicBezier": lambda: f"cubic-bezier({', '.join(map(num, value))})",
+            "shadow": lambda: ", ".join(("inset " if v.get("inset") else "") + " ".join(
+                f"{num(v.get(k, 0))}px" for k in ("offsetX", "offsetY", "blur", "spread")) + f" {v['color']}" for v in layers(value)),
+        }.get(token.type)
+        return f"{label}: {text()};" if text else None
+
+    light, dark = ([f"  --color-{kebab(role)}: {color};" for role, color in theme(tokens, name).items()] for name in ("light", "dark"))
+    rest = blocks(tokens, lambda group, lines: "\n".join(lines), write, "  /*")
+    rest = [part + " */" if part.startswith("  /*") else part for part in rest]
+    scheme = "light dark" if dark else "light"
+    text = f"/* {MARK} file. */\n:root {{\n  color-scheme: {scheme};\n" + "\n".join(light + rest) + "\n}\n"
+    if dark:
+        body = "\n".join(dark)
+        text += ('@media (prefers-color-scheme: dark) {\n:root:not([data-theme="light"]) {\n' + body + "\n}\n}\n"
+                 ':root[data-theme="dark"] {\n  color-scheme: dark;\n' + body + "\n}\n")
+    return text
+
+
+def ts(tokens):
+    def key(name):
+        return name if re.fullmatch(r"[A-Za-z_$][\w$]*", name) else f"'{name}'"
+
+    def quote(text):
+        return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+    def write(group, name, token):
+        value = token.value
+        if token.type == "typography":
+            parts = [f"fontFamily: {quote(own_family(value))}"] if own_family(value) else []
+            parts.append(f"fontSize: {num(value['fontSize'])}")
+            if "fontWeight" in value:
+                parts.append(f"fontWeight: '{hundreds(value['fontWeight'])}00'")
+            if "lineHeight" in value:       # React Native wants pixels, not a multiple
+                parts.append(f"lineHeight: {round(value['fontSize'] * value['lineHeight'])}")
+            if value.get("letterSpacing"):
+                parts.append(f"letterSpacing: {num(value['letterSpacing'])}")
+            return f"  {key(name)}: {{ {', '.join(parts)} }},"
+        text = {
+            "color": lambda: quote(value), "dimension": lambda: num(value), "duration": lambda: num(value),
+            "number": lambda: num(value), "fontWeight": lambda: f"'{hundreds(value)}00'", "fontFamily": lambda: quote(value[0]),
+            "cubicBezier": lambda: f"[{', '.join(map(num, value))}]",
+            "shadow": lambda: quote(", ".join(("inset " if v.get("inset") else "") + " ".join(
+                f"{num(v.get(k, 0))}px" for k in ("offsetX", "offsetY", "blur", "spread")) + f" {v['color']}" for v in layers(value))),
+        }.get(token.type)
+        return f"  {key(name)}: {text()}," if text else None
+
+    themes = [f"  {name}: {{\n" + "\n".join(f"    {key(r)}: '{c}'," for r, c in theme(tokens, name).items()) + "\n  },"
+              for name in ("light", "dark") if theme(tokens, name)]
+    parts = [f"// {MARK} file.", "export const colors = {\n" + "\n".join(themes) + "\n} as const;",
+             "export type Colors = { [Role in keyof typeof colors.light]: string };"]
+    parts += blocks(tokens, lambda group, lines: f"export const {word(group, 'x')} = {{\n" + "\n".join(lines) + "\n} as const;", write, "//")
+    return "\n\n".join(parts) + "\n"
+
+
+def argb(color):
+    digits = color.lstrip("#")
+    return f"0x{digits[6:] or 'FF'}{digits[:6]}"
+
+
+def dart(tokens):
+    def write(group, name, token):
+        value, start = token.value, f"  static const {word(name, group)} = "
+        if token.type == "typography":
+            parts = [f"fontFamily: '{own_family(value)}'"] if own_family(value) else []
+            parts.append(f"fontSize: {num(value['fontSize'])}")
+            if "fontWeight" in value:
+                parts.append(f"fontWeight: FontWeight.w{hundreds(value['fontWeight'])}00")
+            if "lineHeight" in value:
+                parts.append(f"height: {num(value['lineHeight'])}")
+            if value.get("letterSpacing"):
+                parts.append(f"letterSpacing: {num(value['letterSpacing'])}")
+            return f"{start}TextStyle({', '.join(parts)});"
+        text = {
+            "color": lambda: f"{start}Color({argb(value)});",
+            "dimension": lambda: f"  static const double {word(name, group)} = {num(value)};",
+            "number": lambda: f"  static const double {word(name, group)} = {num(value)};",
+            "duration": lambda: f"{start}Duration(milliseconds: {num(value)});",
+            "fontWeight": lambda: f"{start}FontWeight.w{hundreds(value)}00;",
+            "cubicBezier": lambda: f"{start}Cubic({', '.join(map(num, value))});",
+            "fontFamily": lambda: f"{start}'{value[0]}';",
+            "shadow": lambda: f"{start}<BoxShadow>[" + ", ".join(
+                f"BoxShadow(color: Color({argb(v['color'])}), offset: Offset({num(v.get('offsetX', 0))}, {num(v.get('offsetY', 0))}), "
+                f"blurRadius: {num(v.get('blur', 0))}, spreadRadius: {num(v.get('spread', 0))})" for v in layers(value)) + "];",
+        }.get(token.type)
+        return text() if text else None
+
+    light, dark = theme(tokens, "light"), theme(tokens, "dark")
+    roles = [word(role, "c") for role in light]
+    parts = [f"// {MARK} file.", "import 'package:flutter/material.dart';",
+             "/// Colors by role. Read them with AppColors.of(context).\n@immutable\nclass AppColors {\n  const AppColors({\n"
+             + "\n".join(f"    required this.{r}," for r in roles) + "\n  });\n\n"
+             + "\n".join(f"  final Color {r};" for r in roles) + "\n\n"
+             + "\n".join(f"  static const {name} = AppColors(\n" + "\n".join(
+                 f"    {word(r, 'c')}: Color({argb(c)})," for r, c in values.items()) + "\n  );\n"
+                 for name, values in (("light", light), ("dark", dark)) if values)
+             + "\n  static AppColors of(BuildContext context) =>\n      "
+             + ("Theme.of(context).brightness == Brightness.dark ? dark : light;" if dark else "light;") + "\n}"]
+    parts += blocks(tokens, lambda group, lines: f"abstract final class App{title(group)} {{\n" + "\n".join(lines) + "\n}", write, "//")
+    return "\n\n".join(parts) + "\n"
+
+
+def swift(tokens):
+    def rgba(color):
+        digits = color.lstrip("#")
+        return f"0x{digits[:6]}{digits[6:] or 'FF'}"
+
+    def write(group, name, token):
+        value, start = token.value, f"    static let {word(name, group)}"
+        if token.type == "typography":
+            size, family = value["fontSize"], own_family(value)
+            style = next(style for least, style in SWIFT_STYLES if size >= least)
+            font = f'.custom("{family}", size: {num(size)}, relativeTo: .{style})' if family else f".system(.{style})"
+            weight = SWIFT_WEIGHTS[hundreds(value.get("fontWeight", 400)) - 1]
+            return (f"{start} = AppTextStyle(font: {font}.weight(.{weight}), tracking: {num(value.get('letterSpacing', 0))}, "
+                    f"lineHeight: {num(size * value.get('lineHeight', 1.4))})")
+        text = {
+            "color": lambda: f"{start} = Color(light: {rgba(value)}, dark: {rgba(value)})",
+            "dimension": lambda: f"{start}: CGFloat = {num(value)}", "number": lambda: f"{start}: Double = {num(value)}",
+            "duration": lambda: f"{start}: Double = {num(value / 1000)}", "fontFamily": lambda: f'{start} = "{value[0]}"',
+            "fontWeight": lambda: f"{start} = Font.Weight.{SWIFT_WEIGHTS[hundreds(value) - 1]}",
+            "cubicBezier": lambda: f"    static func {word(name, group)}(_ seconds: Double) -> Animation {{\n"
+                                   f"        .timingCurve({', '.join(map(num, value))}, duration: seconds)\n    }}",
+            "shadow": lambda: f"{start} = [" + ", ".join(
+                f"AppShadowLayer(color: Color(light: {rgba(v['color'])}, dark: {rgba(v['color'])}), radius: {num(v.get('blur', 0) / 2)}, "
+                f"x: {num(v.get('offsetX', 0))}, y: {num(v.get('offsetY', 0))})" for v in layers(value)) + "]",
+        }.get(token.type)
+        return text() if text else None
+
+    light, dark, kinds = theme(tokens, "light"), theme(tokens, "dark"), {t.type for t in tokens.values()}
+    parts = [f"// {MARK} file.", "import SwiftUI",
+             "extension UIColor {\n    fileprivate convenience init(rgba: UInt32) {\n"
+             "        self.init(red: CGFloat(rgba >> 24 & 0xFF) / 255, green: CGFloat(rgba >> 16 & 0xFF) / 255,\n"
+             "                  blue: CGFloat(rgba >> 8 & 0xFF) / 255, alpha: CGFloat(rgba & 0xFF) / 255)\n    }\n}",
+             "extension Color {\n    fileprivate init(light: UInt32, dark: UInt32) {\n"
+             "        self.init(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgba: dark) : UIColor(rgba: light) })\n    }\n}",
+             "/// Colors by role. They follow light and dark by themselves.\nenum AppColors {\n" + "\n".join(
+                 f"    static let {word(r, 'c')} = Color(light: {rgba(c)}, dark: {rgba(dark.get(r, c))})" for r, c in light.items()) + "\n}"]
+    if "typography" in kinds:
+        parts.append("struct AppTextStyle {\n    let font: Font\n    let tracking: CGFloat\n    let lineHeight: CGFloat\n}")
+    if "shadow" in kinds:
+        parts.append("struct AppShadowLayer {\n    let color: Color\n    let radius: CGFloat\n    let x: CGFloat\n    let y: CGFloat\n}")
+    parts += blocks(tokens, lambda group, lines: f"enum App{title(group)} {{\n" + "\n".join(lines) + "\n}", write, "//")
+    return "\n\n".join(parts) + "\n"
+
+
+def kotlin(tokens):
+    fonts = {}
+    for token in tokens.values():
+        if token.type == "typography" and own_family(token.value):
+            fonts[own_family(token.value)] = word(camel(own_family(token.value)), "f")
+
+    def write(group, name, token):
+        value, start = token.value, f"    val {word(name, group)} = "
+        if token.type == "typography":
+            family = own_family(value)
+            parts = [f"fontFamily = {fonts[family]}"] if family else []
+            parts.append(f"fontSize = {num(value['fontSize'])}.sp")
+            if "fontWeight" in value:
+                parts.append(f"fontWeight = FontWeight({value['fontWeight']})")
+            if "lineHeight" in value:
+                parts.append(f"lineHeight = {num(value['fontSize'] * value['lineHeight'])}.sp")
+            if value.get("letterSpacing"):
+                parts.append(f"letterSpacing = ({num(value['letterSpacing'])}).sp")
+            return f"{start}TextStyle({', '.join(parts)})"
+        text = {
+            "color": lambda: f"Color({argb(value)})", "dimension": lambda: f"{num(value)}.dp", "number": lambda: f"{num(value)}f",
+            "duration": lambda: num(value), "fontWeight": lambda: f"FontWeight({value})",
+            "cubicBezier": lambda: f"CubicBezierEasing({', '.join(num(v) + 'f' for v in value)})",
+            "shadow": lambda: "listOf(" + ", ".join(
+                f"AppShadowLayer(Color({argb(v['color'])}), " + ", ".join(f"({num(v.get(k, 0))}).dp" for k in ("offsetX", "offsetY", "blur", "spread")) + ")"
+                for v in layers(value)) + ")",
+        }.get(token.type)
+        return start + text() if text else None
+
+    def wrap(group, lines):
+        head = f"object App{title(group)}"
+        if any("TextStyle(" in line for line in lines) and fonts:
+            names = ", ".join(f"{name}: FontFamily = FontFamily.Default" for name in fonts.values())
+            example = next(iter(fonts.values()))
+            head = f"/** Pass the app's fonts, for example {example} = FontFamily(Font(R.font.{kebab(example).replace('-', '_')})). */\nclass App{title(group)}({names})"
+        return head + " {\n" + "\n".join(lines) + "\n}"
+
+    light = theme(tokens, "light")
+    body = ["/** Colors by role. */\ndata class AppColors(\n" + "\n".join(f"    val {word(r, 'c')}: Color," for r in light) + "\n)"]
+    body += [f"val {title(name)}Colors = AppColors(\n" + "\n".join(f"    {word(r, 'c')} = Color({argb(c)})," for r, c in theme(tokens, name).items()) + "\n)"
+             for name in ("light", "dark") if theme(tokens, name)]
+    if any(t.type == "shadow" for t in tokens.values()):
+        body.append("data class AppShadowLayer(val color: Color, val x: Dp, val y: Dp, val blur: Dp, val spread: Dp)")
+    body = "\n\n".join(body + blocks(tokens, wrap, write, "//"))
+    imports = "\n".join(f"import androidx.compose.{path}" for needle, path in ANDROID if needle in body)
+    return f"// {MARK} file.\n// Add your package line above the imports.\n\n{imports}\n\n{body}\n"
+
+
+EXPORTS = {"css": css, "ts": ts, "dart": dart, "swift": swift, "kotlin": kotlin}
+
+
+def export(tokens, target):
+    """Source code for one platform. Role names are the same everywhere, except CSS, which writes --color-ink-soft."""
+    if not theme(tokens, "light"):
+        raise TokenError("color.light is missing, so there is nothing to export")
+    return EXPORTS[target](tokens)
+
+
+def document(tokens, text):
+    """The prose of a DESIGN.md with a fresh token block on top. Everything below the block stays as written."""
+    old = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if old and MARK not in old[1]:
+        raise TokenError("DESIGN.md already has a block that someone wrote by hand. Keep it as the source, or take it out first")
+    prose = (text[old.end():] if old else text).lstrip("\n")
+    heading = re.search(r"(?m)^# +(.+?) *$", prose)
+    if not heading:
+        raise TokenError("DESIGN.md needs a # heading with the app's name")
+    lines = ["---", f"# {MARK} block.", "version: alpha", f"name: {json.dumps(heading[1], ensure_ascii=False)}", "colors:"]
+    if "accent" in theme(tokens, "light"):
+        lines.append('  primary: "{colors.light.accent}"')
+    for name in ("light", "dark"):
+        roles = theme(tokens, name)
+        lines += [f"  {name}:"] * bool(roles) + [f'    {role}: "{color}"' for role, color in roles.items()]
+    typography, rounded, spacing, motion = [], [], [], []
+    for group, members in groups(tokens).items():
+        for name, token in members.items():
+            value = token.value
+            if token.type == "typography":
+                typography += [f"  {name}:", f"    fontFamily: {json.dumps(', '.join(value.get('fontFamily', ['system-ui'])), ensure_ascii=False)}",
+                               f"    fontSize: {num(value['fontSize'])}px"]
+                typography += [f"    fontWeight: {value['fontWeight']}"] if "fontWeight" in value else []
+                typography += [f"    lineHeight: {num(value['lineHeight'])}"] if "lineHeight" in value else []
+                typography += [f"    letterSpacing: {num(value['letterSpacing'])}px"] if value.get("letterSpacing") else []
+            elif token.type == "dimension" and re.search("radius|round|corner", group, re.I):
+                rounded.append(f"  {name}: {num(value)}px")
+            elif token.type == "dimension" and re.search("spac|gap|inset", group, re.I):
+                spacing.append(f"  {name}: {num(value)}px")
+            elif token.type == "duration":
+                motion += [f"  {name}:", f"    duration: {num(value)}ms"]
+            elif token.type == "cubicBezier":
+                motion += [f"  {name}:", f"    timingFunction: \"cubic-bezier({', '.join(map(num, value))})\""]
+    for name, part in (("typography", typography), ("rounded", rounded), ("spacing", spacing), ("motion", motion)):
+        lines += [f"{name}:"] * bool(part) + part
+    return "\n".join(lines) + "\n---\n\n" + prose
+
+
 def check(args):
     tokens = load(args.file)
     found = problems(tokens)
@@ -257,12 +601,57 @@ def check(args):
     return 1 if found else 0
 
 
+def show_ramp(args):
+    try:
+        color = read_color(args.color)[:7]
+    except ValueError as exc:
+        raise TokenError(str(exc))
+    for step, made in ramp(color, args.chroma).items():
+        print(f"{step}  {made}")
+    return 0
+
+
+def save_export(args):
+    text = export(load(args.file), args.to)
+    if not args.out:
+        print(text, end="")
+        return 0
+    if args.out.exists() and not args.force and MARK not in args.out.read_text(encoding="utf-8", errors="replace")[:200]:
+        raise TokenError(f"{args.out} was not made by this script. Choose another path or add --force")
+    args.out.write_text(text, encoding="utf-8")
+    print(args.out)
+    return 0
+
+
+def update_document(args):
+    tokens = load(args.file)
+    if not args.design.is_file():
+        raise TokenError(f"{args.design} does not exist. Write the prose first, starting with a # heading")
+    args.design.write_text(document(tokens, args.design.read_text(encoding="utf-8-sig")), encoding="utf-8")
+    print(args.design)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
     step = steps.add_parser("check", help="Look for missing roles, broken references and weak contrast")
     step.add_argument("file", type=Path)
     step.set_defaults(run=check)
+    step = steps.add_parser("ramp", help="Nine steps of one hue, from nearly white to nearly black")
+    step.add_argument("color", help="The color to start from, for example the accent")
+    step.add_argument("--chroma", type=float, help="Strength of the color. About 0.01 gives quiet grays of the same hue")
+    step.set_defaults(run=show_ramp)
+    step = steps.add_parser("export", help="Write a theme file for one platform")
+    step.add_argument("file", type=Path)
+    step.add_argument("--to", choices=sorted(EXPORTS), required=True)
+    step.add_argument("--out", type=Path, help="Where to save it. Without this it is printed")
+    step.add_argument("--force", action="store_true", help="Replace a file this script did not make")
+    step.set_defaults(run=save_export)
+    step = steps.add_parser("document", help="Refresh the token block on top of DESIGN.md. The prose stays")
+    step.add_argument("file", type=Path)
+    step.add_argument("design", type=Path)
+    step.set_defaults(run=update_document)
     args = parser.parse_args()
     try:
         return args.run(args)
