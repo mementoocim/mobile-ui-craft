@@ -1,61 +1,75 @@
 # Review the experience
 
-Pick checks that match the change. Use the project's existing commands and actual target first. Avoid modifying real data, signing, publishing, adding permanent demo switches or connecting to production to create test conditions.
+[Look](#look-at-the-picture) · [Audit](#read-the-audit) · [Several screens](#compare-layouts) · [Real apps](#check-the-real-app) · [By risk](#checks-by-risk) · [Tool limits](#limits-of-the-preview-tool) · [Report](#report)
 
-## Baseline and comparison
+Pick checks that match the change. Avoid modifying real data, signing, publishing, adding permanent demo switches or connecting to production to create test conditions.
 
-1. Trace the task from entry to completion, including validation and back/cancel. Pick a measurable improvement such as reducing taps to fix a value or keeping the submit action visible.
-2. Use a synthetic fixture and capture the same data, viewport, theme and text size before and after when possible. Inspect the rendered result, including the keyboard if input changed. A screenshot generated from mock HTML is evidence about that mockup only.
-3. Run relevant build, lint and UI tests. Use [Android screenshot tests](https://developer.android.com/training/testing/ui-tests/screenshot), emulator or device for Android. Use [XCTest attachments](https://developer.apple.com/documentation/xctest/adding-attachments-to-tests-activities-and-issues), simulator or device for iOS. Use existing cross-platform tests when applicable. If one runtime is unavailable, complete the other checks and report the gap.
-4. Compare primary action visibility, clipping, duplicate controls, alignment, motion and recoverability. Fix the issues found and rerun affected checks. Stop when the request and testable acceptance criteria are met or a named limitation blocks further testing.
+## Look at the picture
 
-## Visual checks at phone size
+Open the actual screenshots at phone size. Answer each question from what you see, not from what the code intends.
 
-Inspect the actual screenshot without the surrounding presentation. Compare the same state against the best relevant reference you could see. Use these checks for visual changes.
+1. **First glance.** Can you name the task and the next tap before reading helper copy? If a greeting or illustration dominates, give that space to the content.
+2. **Swap test.** Replace the logo and labels in your mind. Would this serve three unrelated apps? If so, return to the [layout note](../SKILL.md#2-settle-the-structure-before-the-style) and the [generic tells](design.md#replace-the-generic-tells). Standard controls and familiar layouts are fine for routine forms and settings.
+3. **Undecorated.** Ignore shadows and the accent color. Check reading order, aligned baselines, grouping and status cues. Fix structure before adding effects.
+4. **Smallest screen.** At 320 px wide, is the current item visible and the main action reachable? Do pinned areas leave most of the height for content?
+5. **Larger text.** At 1.5×, does any word split, collide or leave its container? Is the main action still on screen or clearly reachable by scrolling?
+6. **After the tap.** Did every related value change together? Is there a way back? Does the state after success look designed?
+7. **Awkward record.** Try a long name, a missing image, zero or a failure. Scroll to the last item and check that it clears pinned bars.
 
-1. **First glance.** Can you name the task and next tap before reading the helper copy? If a greeting or illustration dominates, give that space to the user's content.
-2. **Hide the logo.** Could the same layout serve three unrelated apps with just new labels? For a generic home screen, rebuild around the actual work, such as the active journey or the next correction. Keep standard controls and familiar layouts for routine forms and settings.
-3. **Remove decoration.** Mentally flatten the shadows and remove the accent color. Check reading order, aligned baselines, item grouping and status cues. Fix structure before adding effects.
-4. **Stress the layout.** Inspect a compact viewport and a second relevant state such as zero pending items, long text or a missing image. Check what falls under the tab bar, camera frame, keyboard and safe areas. Verify the primary tap leads to the expected state when interactive.
-5. **Revise and recheck.** Fix visible failures at their source. Capture the changed state again and compare it at the same scale. Report a concrete observation and remaining gaps. Skip arbitrary quality scores. If rendering is unavailable, report source checks separately and leave visual review open.
+8. **Finish.** Is each value shown once, where it is needed? Count the type sizes and accent uses and merge the ones without a job. Look for uneven gaps, near-miss alignments, a heading half hidden behind a bar, and art cropped by accident.
+
+Compare a finished draft with neighboring screens or a reference the user supplied, at the same scale. Look for differences in care: type sizes, optical alignment, crop, density and spacing. Then fix visible failures at their source and capture the same state again.
+
+## Read the audit
+
+`--audit` measures the rendered page. Every line needs a look. Some are acceptable and can be explained.
+
+| Finding | Usual fix |
+| --- | --- |
+| `broken-word`, `collision`, `spills-out` | Give the text its own row, stack the pair, or let the container grow |
+| `cut-off`, `truncated` | Use minimum heights. Shorten the label. Never truncate amounts, doses, names or errors |
+| `sideways-scroll` | Find the fixed width |
+| `covered` | Add bottom padding equal to the pinned bar and safe area |
+| `small-target` | Extend the hit area to 44 pt or 48 dp. Seven days across 320 px cannot reach it, which is a reason to reconsider the pattern |
+| `low-contrast`, `tiny-text` | Change the color role or size. Text over images is not measured, so inspect it |
+| `no-name` | Add a localized accessible name |
+| `emoji` | Replace interface art. User-written content can keep it |
+| `script-error` | Fix it. A blocked network or storage call means the file is not self-contained |
+
+`NOT CHECKED` means the frame never reported. Investigate it. It is not a pass.
 
 ## Compare layouts
 
-For a batch of screens or a request for variety, view the actual first screens side by side at equal size. Ignore the illustrations, words, colors and logos. Trace the largest occupied area, the pattern of repeated items, and the location and effect of the primary control. Can a user tell these jobs apart by their structure and interaction?
+For a batch of screens or a request for variety, view the first screens together at equal size, then blurred. Use `--compare` and `--squint` as shown in [exploration](exploration.md#produce-a-fair-comparison). Trace the largest occupied area, the pattern of repeated items, and the location and effect of the main control. Can someone tell the jobs apart by structure and interaction alone?
 
-If unrelated tasks have converged on the same stack of blocks, revisit the weaker fit. Change how the user handles the content, then re-render. Switching gradients, adding a mascot or moving a button a few pixels does little. Keep shared conventions where the jobs truly match. Preserve consistency within a single app.
+If unrelated tasks converged on the same stack of blocks, revisit the weaker fit. Change how the person handles the content, then render again. A new gradient or a button moved a few pixels does little. Keep shared conventions where the jobs truly match. Inside one product, consistency matters more than variety.
 
-Apply the same quality checks to every result. Inspect the typography, optical alignment, density, asset quality, reachability and feedback after the main action. A quiet data screen deserves the same care as an illustrated one. When reporting a test, distinguish initial outputs from revisions made after seeing the other results.
+When reporting a test, distinguish initial outputs from revisions made after seeing the other results.
 
-For trusted, self-contained mockups, the [size viewer](../scripts/preview_sizes.py) can also show different files together. Use descriptive filenames. It labels each frame with its filename and uses 390 × 844 CSS pixels for all of them. Toggle Grayscale to check whether hierarchy survives the loss of color.
+## Check the real app
 
-```sh
-python "<skill-directory>/scripts/preview_sizes.py" first.html comparison.html --compare second.html third.html
-```
-
-## Compare standalone mockups
-
-For a trusted, self-contained HTML preview with inline assets, use the [optional size viewer](../scripts/preview_sizes.py) if Python is available. Run from a scratch directory, resolving the script from the installed skill. Use a new output filename for each pass.
-
-```sh
-python "<skill-directory>/scripts/preview_sizes.py" home.html sizes.html
-```
-
-Open the result in a browser. Inspect the actual rendered frames at 320 × 640, 390 × 844 and 430 × 932 CSS pixels. Look for clipped controls, surprising crops, collisions, unreadable text and excessive gaps. Scroll to the last item and check that it clears fixed navigation. Try the primary action in one frame and compare it to the untouched state in another. Correct visible failures and render again.
-
-When artwork extends behind a header, inspect the pixels under the logo, status indicators and controls at both extremes. A fixed-height crop can move busy details under the text as the screen gets wider. Adjust the crop, focal point or reserved space, then recheck the neighboring content.
-
-The viewer embeds each input in the output. Keep the file private if any input is private. The sandbox limits network resources and storage. Use the original preview for features that need them. A blank frame needs investigation. Generating the file alone verifies no visual behavior. For native UI, test the real target with its keyboard, dynamic text and safe areas.
+1. Trace the task from entry to completion, including validation, back and cancel. Capture the same data, viewport, theme and text size before and after.
+2. Run the project's build, lint and UI tests. Use previews, [Android screenshot tests](https://developer.android.com/training/testing/ui-tests/screenshot), [XCTest attachments](https://developer.apple.com/documentation/xctest/adding-attachments-to-tests-activities-and-issues), Flutter golden tests, or an emulator, simulator or device. A screenshot from mock HTML is evidence about that mockup only.
+3. Check a small phone, a larger text setting and the state after the main action. Then use the keyboard, back gesture and rotation where they matter.
+4. If one runtime is unavailable, complete the other checks and report the gap. Stop when the testable acceptance criteria are met or a named limitation blocks more testing.
 
 ## Checks by risk
 
-- **Layout** Small phone, larger screen or split window where supported, rotation, safe areas and light/dark themes. Check long translated labels and large text. Scale content without hiding critical amounts or actions.
-- **Interaction** Back, cancel, keyboard focus, scroll, gesture alternatives, duplicate taps and unsaved edits. Never silently change persistence or approval behavior.
-- **Accessibility** Aim for [48 dp on Android](https://developer.android.com/develop/ui/compose/accessibility/api-defaults) and [44 pt default controls on iOS](https://developer.apple.com/design/human-interface-guidelines/accessibility). Test contrast, focus order, selected states, VoiceOver or TalkBack names, non-color status cues and reduced motion. Do not rely on haptics alone.
-- **Data** Empty, loading, populated, partial, stale, failed request, retry, offline and permission-denied states as relevant. Avoid overlapping skeletons, reflow and fake completion.
-- **Accounting and OCR** Confirm a corrected field survives asynchronous results. Preserve precision, totals, tax calculations and original files. Confirm the existing review and approval boundaries remain intact with mocks.
-- **Performance** Check list scrolling and transitions. Respect low-end devices and avoid re-rendering entire lists for a local animation.
+- **Layout.** Safe areas, rotation, split window, tablet width where supported, light and dark themes, long translated labels, right-to-left when shipped.
+- **Interaction.** Back, cancel, keyboard focus, gesture alternatives, duplicate taps and unsaved edits. Never silently change persistence or approval behavior.
+- **Accessibility.** [48 dp on Android](https://developer.android.com/develop/ui/compose/accessibility/api-defaults) and [44 pt on iOS](https://developer.apple.com/design/human-interface-guidelines/accessibility). Contrast, focus order, selected states, VoiceOver or TalkBack names, status without color, reduced motion. Do not rely on haptics alone.
+- **Data.** Empty, loading, partial, stale, failed, retry, offline and permission-denied states as relevant.
+- **Money, health and records.** Exact values, units and names in every state. Corrected fields survive late results. Existing review and approval boundaries stay intact.
+- **Performance.** List scrolling and transitions on low-end devices. Avoid re-rendering a whole list for a local animation.
 
-## Handoff
+## Limits of the preview tool
 
-Say which targets and screens changed, the key usability decision, what was actually verified, and what remains untested. Include meaningful baseline differences if observed. Keep speculative findings separate from reproduced defects.
+Run `preview_sizes.py --help` for every option, including `--sizes 844x390,820x1180` for landscape and tablet. Use it only with trusted, self-contained HTML. It embeds each input in the output, so keep the page private when an input is private. Its sandbox blocks network access and storage. Tapping sends a click, so test drags, long presses and typing in the browser. Text scaling approximates system settings. It cannot prove native behavior, screen reader output or real keyboard and safe area handling.
+
+It finds Chrome, Chromium or Edge by itself. Set `MOBILE_UI_CRAFT_BROWSER` to use another path. Without a browser it still writes the page for someone to open.
+
+When artwork extends behind a header, inspect the pixels under the title and controls at both width extremes. A fixed-height crop can move busy detail under text as the screen widens.
+
+## Report
+
+Say which targets and screens changed, the key decision, what was verified and what was not. Name concrete observations and skip quality scores. Keep speculative findings separate from reproduced defects.
