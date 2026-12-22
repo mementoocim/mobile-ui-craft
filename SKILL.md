@@ -52,7 +52,7 @@ Briefly state the target, the evidence and the design priority. Ask only when an
 
 For a new app, a new flow, Premium Design or a Redesign, first open [three to five real screens](references/research.md) for the same job. A fix, or one more screen in an existing app, takes its pattern from the screens around it.
 
-Read [design](references/design.md) for new screens, redesigns and concepts. Keep small fixes scoped. Settle the layout note before any markup or styling. It needs no approval.
+Read [design](references/design.md) for new screens, redesigns and concepts. Keep small fixes scoped. Settle the layout note before markup or styling. It needs no approval.
 
 **A mockup file starts with it**, right after the doctype. Later requests read it there.
 
@@ -62,7 +62,7 @@ Read [design](references/design.md) for new screens, redesigns and concepts. Kee
 Moment: who is holding the phone, what just happened, what they need next
 Together: the facts that must be visible at the same time, the next step, and the way out of it, such as call, change or undo
 Shape: the arrangement chosen, the structurally different one rejected, and why
-Pressure: what shrinks, wraps or scrolls away first, and the facts and actions that never leave
+Pressure: what shrinks, wraps or moves below first, and what stays in view. Nothing is dropped
 -->
 ```
 
@@ -72,13 +72,13 @@ Pressure: what shrinks, wraps or scrolls away first, and the facts and actions t
 
 Read [the look](references/look.md) for new screens, redesigns and concepts. A small fix keeps the app's own look and skips this step and step 6.
 
-1. **No look yet?** Find two in the life of the product. Set a few parts of the screen in each, in two small files, and choose by looking at them at twice the size.
+1. **No look yet?** Find two in the life of the product. Set a few parts of the screen in each, in two small files, and choose by looking at twice the size.
 
    ```sh
    python3 "<skill>/scripts/close_up.py" strip.png a.html b.html --size 390x420
    ```
 
-2. **Write the look note**, the seven lines from the guide, right below the layout note. An app that has its own type, colors and parts keeps them, and the note says how this screen uses them.
+2. **Write the look note**, the seven lines from the guide, right below the layout note. An app's own type, colors and parts stay, and the note says how this screen uses them.
 
 ## 4. Build it
 
@@ -98,7 +98,7 @@ python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-act
 python3 "<skill>/scripts/first_screen.py" home.html
 ```
 
-They show three phone sizes, larger text and the state after the main tap, then list what a small phone or larger text loses, the height pinned parts take, lines a bar cuts, and controls that look like plain text. Bring back every fact and action your notes keep there, shorten pinned parts to the printed limit, move cut lines clear of the bar, and give those controls an edge, a surface, an underline or an arrow. Add `--dark` for a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask to run it or use the browser tool you have.
+They show three phone sizes, larger text and the state after the main tap, then list what a small phone or larger text loses or drops, the height pinned parts take, lines a bar cuts, and controls that look like plain text. Bring back what your notes keep in view and every word that left the page, shorten pinned parts to the printed limit, move cut lines clear of the bar, and give those controls an edge, a surface, an underline or an arrow. Add `--dark` for a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask to run it or use the browser tool you have.
 
 For an app with a web build, [`capture_app.py`](references/redesign.md#photograph-it-before-the-first-edit) takes the same pictures. Otherwise use the project's previews, screenshot tests, simulator or emulator.
 

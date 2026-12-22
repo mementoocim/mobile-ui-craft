@@ -4,7 +4,7 @@
 
 ## Write the look note
 
-Write it before the markup. In a mockup it is a comment right below the layout note. In an app, put it in the reply, or take it from the app's design document. An app with its own type, colors and corners keeps them: note what they are and spend your choices on Masses, First read and Signature.
+Write it before the markup. In a mockup it is a comment right below the layout note. In an app, put it in the reply, or take it from the app's design document. An app with its own type, colors and corners keeps them: choose only Masses, First read and Signature.
 
 ```html
 <!-- Look note
@@ -63,7 +63,7 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 - Usual text is 16 or 17, supporting text one size from 13 to 15. Large sizes take a line height of 1 to 1.1 and tracking of −1 to −3 percent.
 - Quiet its neighbors by size, weight and space, and keep their ink full. What can be tapped also has an edge, a surface, an underline or an arrow. What is unavailable keeps its shape and words at 3 to 1, and says why.
 - Set the currency sign and cents at 55 to 65 percent of the figure, in one text run with nothing between them. Use tabular digits and the real minus sign. Units and dates take the supporting size on the figure's baseline.
-- **Big parts give way first.** Cap the first read and the signature by width and by height, such as `clamp(2.5rem, min(18vw, 10vh), 88px)`. On a small phone and with larger text the signature becomes a strip or a few words, so this moment's facts and actions stay on the first screen.
+- **Big parts give way first.** Cap the first read and the signature by width and by height, such as `clamp(2.5rem, min(18vw, 10vh), 88px)`. On a small phone and with larger text the signature becomes a strip or moves below, so this moment's facts and actions stay in view. No word leaves the page.
 
 [Choosing a typeface](fonts.md) has checked families by how their letters are made.
 
@@ -99,11 +99,11 @@ Icons come from one family, with strokes as heavy as the text's stems, and only 
 
 ## Finish
 
-After the pressure renders, run the two commands of [step 6](../SKILL.md#6-finish-it). In an app, enlarge a screenshot instead.
+After the pressure renders, run both commands of [step 6](../SKILL.md#6-finish-it). In an app, enlarge a screenshot instead.
 
 1. **Blurred.** Are there two or three areas, and is the strongest one what matters now?
 2. **Counts against the note.** Compare the first read's size, the share of each tone, the corners and the families. Where they differ, change the screen or the note.
-3. **Twice the size.** Write down the three places that look cheaper than a finished app, in terms someone could measure: "the 13 px label sits 3 px under the figure's baseline", "rows start at 20 and the heading at 24". Take one of the three from what a finished app for a similar job does better.
+3. **Twice the size.** Write down the three places that look cheaper than a finished app, in terms someone could measure: "the 13 px label sits 3 px under the figure's baseline", "the arrow hangs 9 px below its amount". Take one of the three from what a finished app for such a job does better.
 4. Fix them, capture again and go round once more. If sizes or gaps changed, repeat the pressure renders.
 
-Look at mixed sizes on one baseline, icons centered on the letters, equal gaps, nested corners, and the pressed, selected and unavailable states. Then take one thing out. If the task and first read survive, leave it out.
+Look at mixed sizes on one baseline, icons centered on the letters, lines that end with what they divide, equal gaps, nested corners, and the pressed, selected and unavailable states. Then take one thing out. If task and first read survive, leave it out.

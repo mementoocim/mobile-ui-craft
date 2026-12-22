@@ -142,7 +142,7 @@
     free.textContent = "*{pointer-events:auto!important}";       // or words that let a tap through would seem hidden
     document.head.appendChild(free);
     var controls = Array.prototype.filter.call(document.querySelectorAll(CONTROLS), control);
-    var out = { controls: [], texts: [], plain: [], cut: [], letters: 0 };
+    var out = { controls: [], texts: [], plain: [], cut: [], page: [], letters: 0 }, owner = null;
     controls.forEach(function (el) {
       var part = share(el, el.getBoundingClientRect(), 5, 9), text = words(el);
       out.controls.push([called(el), Math.round(part * 100)]);
@@ -157,12 +157,14 @@
       out.letters += tidy(node.data).length;
       var range = document.createRange(); range.selectNodeContents(node);
       var lines = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1; });
-      if (lines.some(function (r) { return sliced(el, r); })) out.cut.push(tidy(node.data));
-      if (controls.some(function (c) { return c.contains(el); })) continue;
-      var block = el;
-      while (block !== document.body && /^(inline|contents)$/.test(getComputedStyle(block).display)) block = block.parentElement;
-      var good = lines.filter(function (r) { return share(el, { left: r.left, top: r.top + r.height * 0.1, width: r.width, height: r.height * 0.8 }, 3, 2) > 0.6; }).length;
       if (!lines.length) continue;
+      if (lines.some(function (r) { return sliced(el, r); })) out.cut.push(tidy(node.data));
+      var tap = controls.filter(function (c) { return c.contains(el); })[0], block = tap || el;
+      while (!tap && block !== document.body && /^(inline|contents)$/.test(getComputedStyle(block).display)) block = block.parentElement;
+      if (owner !== block) out.page.push([]);      // every part of the page with its words, in view or not
+      owner = block; out.page[out.page.length - 1].push(tidy(node.data));
+      if (tap) continue;
+      var good = lines.filter(function (r) { return share(el, { left: r.left, top: r.top + r.height * 0.1, width: r.width, height: r.height * 0.8 }, 3, 2) > 0.6; }).length;
       if (!last || last.block !== block) out.texts.push(last = { block: block, words: [], good: 0, all: 0 });
       last.words.push(node.data); last.good += good; last.all += lines.length;
     }
@@ -185,7 +187,7 @@
   function send() {
     var report;
     (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { try { a.finish(); } catch (e) { /* endless */ } });
-    try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], pinned: null, letters: 0, error: String(e) }; }
+    try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], page: [], pinned: null, letters: 0, error: String(e) }; }
     if (errors.length) report.error = String(errors[0]).slice(0, 160);
     parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
   }

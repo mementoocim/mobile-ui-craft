@@ -1,8 +1,9 @@
 """List what the first screen loses on a small phone and with larger text.
 
-It also says how much of the height stays pinned while the rest scrolls, and names lines that a
-bar or an edge cuts lengthwise and controls that look like plain text. The list says what is gone,
-not whether that matters. Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
+It also names words that left the page altogether, lines that a bar or an edge cuts lengthwise and
+controls that look like plain text, and says how much of the height stays pinned while the rest
+scrolls. The list says what is gone, not whether that matters. Runs an installed Chrome, Chromium
+or Edge. Python 3.8+, no extra package.
 """
 
 import argparse
@@ -72,10 +73,20 @@ def lost(usual, other):
     return [name for name, share in cut(usual, other) if share < 50], texts
 
 
-def rows(kind, values):
+def dropped(usual, other):
+    """Words of the usual page that are nowhere on the other one, not even below. Those of one part are named together."""
+    def tight(text):
+        return "".join(text.split())
+
+    there = "".join(tight(word) for part in other["page"] for word in part)
+    left = [[word for word in part if tight(word) not in there] for part in usual["page"]]
+    return list(dict.fromkeys(" ".join(words).strip(" ,;·") for words in left if words))
+
+
+def rows(kind, values, width=9):
     shown = [value if len(value) <= 64 else value[:63].rstrip() + "…" for value in values[:MOST]]
     more = [f"{len(values) - MOST} more"] if len(values) > MOST else []
-    return [f"  {kind:<9}{value}" for value in shown + more]
+    return [f"  {kind:<{width}}{value}" for value in shown + more]
 
 
 def describe(reports):
@@ -95,6 +106,9 @@ def describe(reports):
         texts = lost(usual, other)[1]
         lines.append(f"{name} loses" if controls or texts else f"{name} keeps everything.")
         lines += rows("control", controls) + rows("text", texts)
+    gone = [row for name, other in zip(NAMES[1:], reports[1:]) for row in rows(name, dropped(usual, other), 14)]
+    if gone:
+        lines += ["Gone from the page, unless a tap opens it"] + gone
     held = [(report["pinned"], where, most) for report, where, most in
             zip(reports, ("on 390 × 844", "on 320 × 640", "with text at 1.5×"), PINNED) if report["pinned"]]
     if held:

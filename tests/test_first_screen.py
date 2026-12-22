@@ -43,6 +43,11 @@ PAGES = {
                   '<div style="flex:1;overflow:auto;scroll-behavior:smooth">' + "<p>Row</p>" * 60 + '</div><div style="height:64px">Go</div></div>',
     "header that sticks later": '<div style="height:60px">9:41</div><h1 style="position:sticky;top:0;margin:0;height:84px;background:#eee">Orders</h1>'
                                 + "<p>Row</p>" * 60,
+    "dropped": """<style>@media (max-width:360px){.wide{display:none}}</style><p class="wide">Tuesday, December 22</p>
+        <p>3 of 9 counted<span class="wide">, plumbing and electrical</span></p><button class="box"><span class="wide">Scan</span> +</button>
+        <p>Dana <b>Whitfield</b></p><p id="hint">Type what you count</p><div style="height:700px">Shelf 3B</div><p>Last period ₱48,215.40</p>
+        <script>addEventListener("resize",function(){var big=parseFloat(getComputedStyle(document.body).fontSize)>20;
+        document.getElementById("hint").hidden=big;if(big)document.querySelector("b").outerHTML="<i>Whit</i><i>field</i>"})</script>""",
     "broken": '<script>throw new Error("no data")</script>',
 }
 FOUND = {}
@@ -112,6 +117,22 @@ class Lost(unittest.TestCase):
 
 
 @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+class Dropped(unittest.TestCase):
+    def dropped(self, name):
+        """What the small phone and the larger text no longer have anywhere on the page."""
+        usual, *others = FOUND[name]
+        return [first_screen.dropped(usual, other) for other in others]
+
+    def test_words_that_are_nowhere_on_the_page_any_more(self):
+        self.assertEqual(self.dropped("dropped"), [["Tuesday, December 22", "plumbing and electrical", "Scan"], ["Type what you count"]])
+
+    def test_words_that_only_moved_below_are_not_dropped(self):
+        for name in ("below", "under a bar", "many lines", "one line", "inner list"):
+            with self.subTest(page=name):
+                self.assertEqual(self.dropped(name), [[], []])
+
+
+@unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
 class Pinned(unittest.TestCase):
     def test_the_height_that_stays_while_the_rest_scrolls(self):
         for name, shares in {"half pinned": (40, 40, 40), "inner list": (15, 20, 15), "header that sticks later": (10, 13, 10)}.items():
@@ -136,6 +157,12 @@ class Said(unittest.TestCase):
         self.assertIn("Pinned parts take 15% of the height on 390 × 844", fine)
         self.assertNotIn("Too much", fine)
         self.assertNotIn("Pinned", first_screen.describe(FOUND["all in view"])[0])
+
+    def test_what_left_the_page_is_said_apart_from_what_moved_below(self):
+        self.assertIn("Gone from the page, unless a tap opens it\n  320 × 640     Tuesday, December 22\n  320 × 640     plumbing and electrical\n"
+                      "  320 × 640     Scan\n  Text at 1.5×  Type what you count",
+                      first_screen.describe(FOUND["dropped"])[0])
+        self.assertNotIn("Gone", first_screen.describe(FOUND["below"])[0])
 
     def test_a_half_covered_part_comes_with_its_share(self):
         self.assertRegex(first_screen.describe(FOUND["half covered"])[0], r"320 × 640 loses\n  control  Seats, [45]\d% in view")
