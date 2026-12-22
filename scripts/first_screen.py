@@ -1,9 +1,9 @@
 """List what the first screen loses on a small phone and with larger text.
 
-It also names words that left the page altogether, lines that a bar or an edge cuts lengthwise and
-controls that look like plain text, and says how much of the height stays pinned while the rest
-scrolls. The list says what is gone, not whether that matters. Runs an installed Chrome, Chromium
-or Edge. Python 3.8+, no extra package.
+It also names words that left the page altogether, lines that a bar or an edge cuts lengthwise,
+amounts that a screen reader would read out in two parts and controls that look like plain text,
+and says how much of the height stays pinned while the rest scrolls. The list says what is gone,
+not whether that matters. Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
 """
 
 import argparse
@@ -120,6 +120,8 @@ def describe(reports):
     sliced = [f"  {name:<14}{text}" for name, report in zip(NAMES, reports) for text in report["cut"]]
     if sliced:
         lines += ["Cut lengthwise by an edge or a bar"] + sliced[:MOST]
+    if usual["apart"]:
+        lines += ["Read out in two parts. Keep an amount in one run of text"] + rows("amount", usual["apart"])
     if usual["plain"]:
         lines += ["Can be tapped, but looks like plain text"] + rows("control", usual["plain"])
     return "\n".join(lines), 0

@@ -88,6 +88,16 @@
     return tidy(out.join(" "));
   }
 
+  // True when two pieces of text stand in boxes of their own, where a screen reader stops between them.
+  function apart(from, to) {
+    var both = document.createRange(), top;
+    both.setStartBefore(from); both.setEndAfter(to); top = both.commonAncestorContainer;
+    return [from, to].some(function (n) {
+      for (n = n.parentElement; n && n !== top; n = n.parentElement) if (!/^(inline|contents)$/.test(getComputedStyle(n).display)) return true;
+      return false;
+    });
+  }
+
   // Something besides words that says "this can be tapped".
   function marked(el) {
     var group = [el].concat(Array.prototype.slice.call(el.querySelectorAll("*"))), up = el.parentElement;
@@ -142,7 +152,7 @@
     free.textContent = "*{pointer-events:auto!important}";       // or words that let a tap through would seem hidden
     document.head.appendChild(free);
     var controls = Array.prototype.filter.call(document.querySelectorAll(CONTROLS), control);
-    var out = { controls: [], texts: [], plain: [], cut: [], page: [], letters: 0 }, owner = null;
+    var out = { controls: [], texts: [], plain: [], cut: [], apart: [], page: [], letters: 0 }, owner = null, before = null;
     controls.forEach(function (el) {
       var part = share(el, el.getBoundingClientRect(), 5, 9), text = words(el);
       out.controls.push([called(el), Math.round(part * 100)]);
@@ -159,6 +169,10 @@
       var lines = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1; });
       if (!lines.length) continue;
       if (lines.some(function (r) { return sliced(el, r); })) out.cut.push(tidy(node.data));
+      // The cents of an amount: they follow a digit on the same line.
+      if (before && /^[.,]\d/.test(tidy(node.data)) && /\d$/.test(before.word) && Math.abs(lines[0].bottom - before.end.bottom) < lines[0].height &&
+        Math.abs(lines[0].left - before.end.right) < lines[0].height * 1.5 && apart(before.node, node)) out.apart.push(before.word + " | " + tidy(node.data));
+      before = { node: node, word: tidy(node.data).split(" ").pop(), end: lines[lines.length - 1] };
       var tap = controls.filter(function (c) { return c.contains(el); })[0], block = tap || el;
       while (!tap && block !== document.body && /^(inline|contents)$/.test(getComputedStyle(block).display)) block = block.parentElement;
       if (owner !== block) out.page.push([]);      // every part of the page with its words, in view or not
@@ -187,7 +201,7 @@
   function send() {
     var report;
     (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { try { a.finish(); } catch (e) { /* endless */ } });
-    try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], page: [], pinned: null, letters: 0, error: String(e) }; }
+    try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], apart: [], page: [], pinned: null, letters: 0, error: String(e) }; }
     if (errors.length) report.error = String(errors[0]).slice(0, 160);
     parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
   }

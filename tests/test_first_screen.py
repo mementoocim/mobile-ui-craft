@@ -48,6 +48,10 @@ PAGES = {
         <p>Dana <b>Whitfield</b></p><p id="hint">Type what you count</p><div style="height:700px">Shelf 3B</div><p>Last period ₱48,215.40</p>
         <script>addEventListener("resize",function(){var big=parseFloat(getComputedStyle(document.body).fontSize)>20;
         document.getElementById("hint").hidden=big;if(big)document.querySelector("b").outerHTML="<i>Whit</i><i>field</i>"})</script>""",
+    "amounts": """<style>.apart{display:inline-flex}.apart i{width:2em;text-align:right}</style>
+        <p>Net pay <b>₱44,350<small>.34</small></b></p><p>Gas station <span class="apart"><span>−₱3,250</span><i>.00</i></span></p>
+        <p>Kran <span class="apart"><span>1.250</span><i>,50 €</i></span></p><p>Reading <span class="apart"><span>4</span><i>.5 m³</i></span></p>
+        <p class="apart"><span>Seat 12</span><span>.</span></p><div>Row 3</div><div>.25 mm</div><div>4:40</div><div>12</div>""",
     "broken": '<script>throw new Error("no data")</script>',
 }
 FOUND = {}
@@ -177,6 +181,11 @@ class Said(unittest.TestCase):
 
     def test_a_line_that_only_loses_its_tails_or_fades_out_is_not_cut(self):
         self.assertEqual([FOUND[name][0]["cut"] for name in ("tails cut", "fades out")], [[], []])
+
+    def test_an_amount_in_two_boxes_is_read_out_as_two(self):
+        self.assertEqual(FOUND["amounts"][0]["apart"], ["−₱3,250 | .00", "1.250 | ,50 €", "4 | .5 m³"])
+        self.assertIn("Read out in two parts. Keep an amount in one run of text\n  amount   −₱3,250 | .00", first_screen.describe(FOUND["amounts"])[0])
+        self.assertNotIn("two parts", first_screen.describe(FOUND["all in view"])[0])
 
     def test_controls_that_are_only_words(self):
         self.assertEqual(FOUND["plain"][0]["plain"], ["8:45 The Far Acre", "Faint surface"])
