@@ -1,8 +1,8 @@
 """List what the first screen loses on a small phone and with larger text.
 
-It also names lines that a bar or an edge cuts lengthwise, and controls that look like plain
-text. The list says what is gone, not whether that matters. Runs an installed Chrome, Chromium
-or Edge. Python 3.8+, no extra package.
+It also says how much of the height stays pinned while the rest scrolls, and names lines that a
+bar or an edge cuts lengthwise and controls that look like plain text. The list says what is gone,
+not whether that matters. Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
 """
 
 import argparse
@@ -17,6 +17,7 @@ import preview_sizes
 SCRIPT = Path(__file__).with_name("first_screen.js")
 CASES = ((390, 844, 1.0), (320, 640, 1.0), (390, 844, 1.5))
 NAMES = ("390 × 844", "320 × 640", "Text at 1.5×")
+PINNED = (33, 40, 40)      # the most, in percent of the height, that pinned parts may take in each case
 MOST = 12
 
 
@@ -94,6 +95,13 @@ def describe(reports):
         texts = lost(usual, other)[1]
         lines.append(f"{name} loses" if controls or texts else f"{name} keeps everything.")
         lines += rows("control", controls) + rows("text", texts)
+    held = [(report["pinned"], where, most) for report, where, most in
+            zip(reports, ("on 390 × 844", "on 320 × 640", "with text at 1.5×"), PINNED) if report["pinned"]]
+    if held:
+        said = [f"{share}% {where}" for share, where, _ in held]
+        lines.append("Pinned parts take " + ", ".join(said).replace("% ", "% of the height ", 1))
+    if any(share > most for share, _, most in held):
+        lines.append("  Too much. At most {}, {} and {}%, a keypad not counted.".format(*PINNED))
     sliced = [f"  {name:<14}{text}" for name, report in zip(NAMES, reports) for text in report["cut"]]
     if sliced:
         lines += ["Cut lengthwise by an edge or a bar"] + sliced[:MOST]

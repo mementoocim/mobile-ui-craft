@@ -111,6 +111,32 @@
     });
   }
 
+  // The share of the height, in percent, that stays in place while the rest scrolls. Null when nothing scrolls.
+  function pinned() {
+    var root = document.scrollingElement, still = 0, at = [];
+    function flow(el) { return getComputedStyle(el).overflowY; }
+    var areas = [root].concat(Array.prototype.slice.call(document.querySelectorAll("body *"))).filter(function (el) {
+      return (el === root ? !/hidden|clip/.test(flow(root) + flow(document.body)) : /auto|scroll/.test(flow(el))) &&
+        el.clientWidth > innerWidth / 2 && el.scrollHeight - el.clientHeight > 8;
+    });
+    // Two positions, 24 px apart and deep enough for a header that sticks later.
+    function to(back) {
+      return areas.map(function (el) {
+        el.scrollTo({ top: Math.max(0, Math.min(184, el.scrollHeight - el.clientHeight) - back), behavior: "instant" });
+        return el.scrollTop;
+      });
+    }
+    var were = areas.map(function (el) { return el.scrollTop; }), first = to(24);
+    for (var y = 2; y < innerHeight; y += 4) [0.12, 0.5, 0.88].forEach(function (x) {
+      var el = document.elementFromPoint(innerWidth * x, y);
+      if (el) at.push([el, el.getBoundingClientRect().top]);
+    });
+    var moved = to(0).some(function (top, i) { return top !== first[i]; });
+    at.forEach(function (one) { if (areas.indexOf(one[0]) < 0 && Math.abs(one[0].getBoundingClientRect().top - one[1]) < 2) still++; });
+    areas.forEach(function (el, i) { el.scrollTo({ top: were[i], behavior: "instant" }); });
+    return moved ? Math.round(100 * still / at.length) : null;
+  }
+
   function look() {
     var free = document.createElement("style");
     free.textContent = "*{pointer-events:auto!important}";       // or words that let a tap through would seem hidden
@@ -141,6 +167,7 @@
       last.words.push(node.data); last.good += good; last.all += lines.length;
     }
     out.texts = out.texts.filter(function (t) { return t.good * 2 >= t.all; }).map(function (t) { return tidy(t.words.join(" ")); });
+    out.pinned = pinned();
     return out;
   }
 
@@ -158,7 +185,7 @@
   function send() {
     var report;
     (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { try { a.finish(); } catch (e) { /* endless */ } });
-    try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], letters: 0, error: String(e) }; }
+    try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], pinned: null, letters: 0, error: String(e) }; }
     if (errors.length) report.error = String(errors[0]).slice(0, 160);
     parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
   }

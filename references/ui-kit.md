@@ -73,7 +73,7 @@ The kind decides the least a component must have. Add the product's own states t
 
 ## Draw every state
 
-The sheet shows each component in each of its states, in light and in dark, with real words and amounts from the product. In HTML it is one page, `kit.html`, and each example carries its name, because the check reads these marks in the markup as written:
+The sheet shows each component in each of its states, in light and in dark, with real words and amounts from the product. It opens with the parts at work in one real piece of a screen, without an introduction, and follows the phone's light or dark setting. In HTML it is one page, `kit.html`, and each example carries its name, because the check reads these marks in the markup as written:
 
 ```html
 <section data-theme="dark">
@@ -83,7 +83,7 @@ The sheet shows each component in each of its states, in light and in dark, with
 
 - Draw `pressed` and `focus` with a class, so they stand still in a picture.
 - Name every example in plain words, and group them by component. Put the longest real name, the largest amount and an empty value on the sheet too.
-- Each state differs by more than color: a word, a shape or a position. Unavailable still says why.
+- Each state differs by more than color: a word, a shape or a position. Unavailable keeps its shape and words at 3 to 1, and says why.
 - In an app the sheet is a gallery screen or a set of previews in its own framework, labeled with the same names. Take pictures of it in both themes.
 
 ## Check it
@@ -92,9 +92,10 @@ The sheet shows each component in each of its states, in light and in dark, with
 python3 "<skill>/scripts/design_tokens.py" check design/tokens.json
 python3 "<skill>/scripts/kit_check.py" COMPONENTS.md kit.html --tokens design/tokens.json
 python3 "<skill>/scripts/style_census.py" kit.html --tokens design/tokens.json
+python3 "<skill>/scripts/preview_sizes.py" kit.html large.html --text-scale 1.5 --capture large.png --audit
 ```
 
-The second lists every component and state that is missing from the sheet, in both themes. The third lists sizes and colors that are not in the tokens. Go round until the first two are clean, then look at the sheet at twice the size with the [finish pass](look.md#finish): the same corner on the same kind of part, icons centered on the letters, one baseline in a row.
+The second lists every component and state that is missing from the sheet, in both themes. The third lists values that are not in the tokens, the most used first. The fourth shows three phones with larger text, where cut or broken text is a fault. Go round until the first two are clean, the third is [under 5 percent](design-system.md#prove-it-on-a-real-screen) and the largest amount fits, then look at the sheet at twice the size with the [finish pass](look.md#finish): the same corner on the same kind of part, icons centered on the letters, one baseline in a row.
 
 ## Build one screen from it
 

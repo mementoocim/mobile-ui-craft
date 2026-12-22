@@ -147,6 +147,15 @@ class Census(Fixture):
         self.assertIn("#ff0000", style_census.describe(reports, self.read(GOOD))[0])
         self.assertNotIn("outside", style_census.findings(reports))
 
+    def test_strays_start_with_the_most_used_and_the_limit_is_said(self):
+        page = self.dir / "home.html"
+        page.write_text(self.PAGE % ('<p style="color:#FF0000">Late</p>' + '<div style="margin-bottom:3px">Row</div>' * 4), encoding="utf-8")
+        text = style_census.describe(style_census.measure([page]), self.read(GOOD))[0]
+        self.assertRegex(text, r"Outside the token file: \d+(\.\d)?% of uses\. Keep it under 5%")
+        self.assertRegex(text, r"(?s)spacing 3, 4 uses, at div.*color #ff0000, 1 use, at p")
+        page.write_text(self.PAGE % "", encoding="utf-8")
+        self.assertIn("Outside the token file: 0% of uses\n", style_census.describe(style_census.measure([page]), self.read(GOOD))[0] + "\n")
+
 
 if __name__ == "__main__":
     unittest.main()

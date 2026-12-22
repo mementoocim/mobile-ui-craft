@@ -18,6 +18,7 @@ import preview_sizes
 
 SCRIPT = Path(__file__).with_name("style_census.js")
 KINDS = ("sizes", "weights", "families", "ink", "surfaces", "corners", "shadows", "spacing")
+OUTSIDE = 5      # percent of all uses. From here on the token file misses something these screens rely on
 
 
 def measure(files, size=(390, 844), dark=False):
@@ -75,7 +76,7 @@ def is_chosen(kind, value, allowed):
 
 
 def outside(reports, tokens):
-    """Values that are not in the tokens, by kind, and their share of all uses in percent."""
+    """Values that are not in the tokens, by kind, their share of all uses in percent, and how often and where each is used."""
     allowed, uses, strays = chosen(tokens), 0, {}
     found = {kind: Counter() for kind in allowed}
     kinds = {"sizes": "size", "weights": "weight", "families": "family", "ink": "color", "surfaces": "color",
@@ -90,7 +91,8 @@ def outside(reports, tokens):
                     found[kind][value] += row["uses"]
                     strays.setdefault((kind, value), f"{row['where']} on {name}")
     share = round(100 * sum(sum(c.values()) for c in found.values()) / uses, 1) if uses else 0
-    return {kind: [value for value, _ in c.most_common()] for kind, c in found.items()}, share, strays
+    ranked = sorted(((found[kind][value], kind, value, where) for (kind, value), where in strays.items()), key=lambda one: -one[0])
+    return {kind: [value for value, _ in c.most_common()] for kind, c in found.items()}, share, ranked
 
 
 def findings(reports, tokens=None):
@@ -147,8 +149,9 @@ def describe(reports, tokens=None):
             lines += [f"  … and {len(once) - 16} more. --json lists them all."] if len(once) > 16 else []
         if tokens is not None:
             kinds, share, strays = outside(reports, tokens)
-            lines.append(f"Outside the token file: {share:g}% of uses")
-            lines += [f"  {kind} {value} at {where}" for (kind, value), where in strays.items()]
+            lines.append(f"Outside the token file: {share:g}% of uses" + (f". Keep it under {OUTSIDE}%: a value that "
+                         "repeats gets a token, the rest move to the nearest one" if share >= OUTSIDE else ""))
+            lines += [f"  {kind} {value}, {uses} use{'s' * (uses > 1)}, at {where}" for uses, kind, value, where in strays]
             left = [kind for kind in ("color", "size", "weight", "family", "corner", "spacing") if kind not in kinds]
             lines += [f"  Not compared, the file has none: {', '.join(left)}"] if left else []
     return "\n".join(lines), len(silent)

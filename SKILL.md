@@ -89,7 +89,7 @@ Read [the look](references/look.md) for new screens, redesigns and concepts. A s
 
 ## 5. Look at it under pressure
 
-For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. They need only Python and an installed Chrome, Chromium or Edge.
+For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. They need Python and an installed Chrome, Chromium or Edge.
 
 ```sh
 python3 "<skill>/scripts/preview_sizes.py" home.html r1.html --capture r1.png --audit
@@ -98,7 +98,7 @@ python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-act
 python3 "<skill>/scripts/first_screen.py" home.html
 ```
 
-They show three phone sizes, larger system text and the state after the main tap, then list what the first screen loses on a small phone or with larger text, lines a bar cuts in half, and controls that look like plain text. Bring back every fact and action your notes keep there, let what scrolls fade out before the bar, and give those controls an edge, a surface, an underline or an arrow. Add `--dark` when there is a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask to run it or use the browser tool you have.
+They show three phone sizes, larger text and the state after the main tap, then list what a small phone or larger text loses, the height pinned parts take, lines a bar cuts, and controls that look like plain text. Bring back every fact and action your notes keep there, shorten pinned parts to the printed limit, move cut lines clear of the bar, and give those controls an edge, a surface, an underline or an arrow. Add `--dark` for a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask to run it or use the browser tool you have.
 
 For an app with a web build, [`capture_app.py`](references/redesign.md#photograph-it-before-the-first-edit) takes the same pictures. Otherwise use the project's previews, screenshot tests, simulator or emulator.
 

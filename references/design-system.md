@@ -151,4 +151,4 @@ Build one screen the app needs from the theme alone, in the app's framework, or 
 python3 "<skill>/scripts/style_census.py" home.html --tokens design/tokens.json
 ```
 
-Give each stray a role or remove it. Hand over the source, the theme file, `DESIGN.md` and pictures of the screen in both themes, and say which contrast pairs you changed.
+The list starts with the most used. Get it under 5 percent: a value that comes back on every row, such as the gap under a title or the width of a cents column, gets a token named for its job, and the rest move to the nearest one. Hand over the source, the theme file, `DESIGN.md` and pictures of the screen in both themes, and say which contrast pairs you changed.

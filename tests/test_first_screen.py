@@ -38,6 +38,11 @@ PAGES = {
     "tails cut": '<div style="height:744px">Top</div><p style="margin:0">Your stop, 6:03</p><div class="bar">Go</div>',
     "fades out": '<div style="height:764px;overflow:auto;-webkit-mask-image:linear-gradient(#000 80%,#0000);mask-image:linear-gradient(#000 80%,#0000)">'
                  '<div style="height:752px">Top</div><p style="margin:0">Your stop, 6:03</p></div>',
+    "half pinned": '<div class="bar" style="height:40%">Go</div>' + "<p>Row</p>" * 60,
+    "inner list": '<div style="display:flex;flex-direction:column;height:100vh"><h1 style="margin:0;height:64px">Orders</h1>'
+                  '<div style="flex:1;overflow:auto;scroll-behavior:smooth">' + "<p>Row</p>" * 60 + '</div><div style="height:64px">Go</div></div>',
+    "header that sticks later": '<div style="height:60px">9:41</div><h1 style="position:sticky;top:0;margin:0;height:84px;background:#eee">Orders</h1>'
+                                + "<p>Row</p>" * 60,
     "broken": '<script>throw new Error("no data")</script>',
 }
 FOUND = {}
@@ -107,7 +112,31 @@ class Lost(unittest.TestCase):
 
 
 @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+class Pinned(unittest.TestCase):
+    def test_the_height_that_stays_while_the_rest_scrolls(self):
+        for name, shares in {"half pinned": (40, 40, 40), "inner list": (15, 20, 15), "header that sticks later": (10, 13, 10)}.items():
+            for case, share in zip(FOUND[name], shares):
+                with self.subTest(page=name):
+                    self.assertAlmostEqual(case["pinned"], share, delta=1)
+
+    def test_a_page_that_does_not_scroll_has_no_share(self):
+        self.assertEqual([case["pinned"] for case in FOUND["many lines"]], [None, None, 0])
+
+    def test_measuring_leaves_the_first_screen_as_it_was(self):
+        self.assertEqual(FOUND["inner list"][0]["texts"][:3], ["Orders", "Row", "Row"])
+
+
+@unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
 class Said(unittest.TestCase):
+    def test_too_much_pinned_is_said_with_the_limit(self):
+        said = first_screen.describe(FOUND["half pinned"])[0]
+        self.assertIn("Pinned parts take 40% of the height on 390 × 844, 40% on 320 × 640, 40% with text at 1.5×\n  Too much. At most 33, 40 and 40%",
+                      said)
+        fine = first_screen.describe(FOUND["inner list"])[0]
+        self.assertIn("Pinned parts take 15% of the height on 390 × 844", fine)
+        self.assertNotIn("Too much", fine)
+        self.assertNotIn("Pinned", first_screen.describe(FOUND["all in view"])[0])
+
     def test_a_half_covered_part_comes_with_its_share(self):
         self.assertRegex(first_screen.describe(FOUND["half covered"])[0], r"320 × 640 loses\n  control  Seats, [45]\d% in view")
 

@@ -9,8 +9,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from design_tokens import load, problems  # noqa: E402
+import first_screen  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
 from scorecard import CRITERIA  # noqa: E402
+import style_census  # noqa: E402
 
 LINES = ("World", "Masses", "First read", "Type", "Color", "Shape and depth", "Signature")
 # The guides that were there before version 2. Every other guide keeps to the size limit.
@@ -77,6 +79,19 @@ class Guides(unittest.TestCase):
         self.assertGreater(shown, 10)
 
 
+class Limits(unittest.TestCase):
+    """A limit in a guide is the one its tool prints."""
+
+    def test_pinned_parts(self):
+        self.assertEqual(first_screen.PINNED, (33, 40, 40))
+        self.assertRegex(read("references/design.md"), r"a third of the height.*two fifths")
+
+    def test_values_outside_the_tokens(self):
+        for guide in ("design-system.md", "ui-kit.md"):
+            with self.subTest(guide=guide):
+                self.assertIn(f"under {style_census.OUTSIDE} percent", read("references/" + guide))
+
+
 def ask(command):
     return subprocess.run([sys.executable, *command], stdout=subprocess.PIPE, encoding="utf-8").stdout
 
@@ -94,6 +109,11 @@ class Kit(unittest.TestCase):
             with self.subTest(component=name):
                 self.assertIn(part["kind"], LEAST)
                 self.assertTrue(set(LEAST[part["kind"]]) <= set(part["states"]))
+
+
+    def test_the_sheet_is_checked_with_larger_text(self):
+        check = read("references/ui-kit.md").split("## Check it")[1]
+        self.assertRegex(check, r'preview_sizes\.py" kit\.html [^\n]*--text-scale 1\.5[^\n]*--audit')
 
 
 class System(unittest.TestCase):

@@ -42,9 +42,9 @@ Signature: all 88 notes as one curve of cents above and below true, solid up to 
 
 ## Try two looks on a strip
 
-A product without a look of its own gets one by comparison. Set four parts twice, in two small files: the first read, one ordinary row, the main action and a piece of the signature, with real words and amounts. The second look starts from another thing on the list and another family. The phone's own font may be one of them.
+A product without a look of its own gets one by comparison. Set four parts twice, in two small files: the first read, one ordinary row, the main action and a piece of the signature, with real words and amounts. The second look starts from another thing on the list and another family. The phone's own font may be one.
 
-Capture both at twice the size. Keep the one that someone in the trade would recognize with the words covered and that reads faster.
+Capture both at twice the size. Keep the one that someone in the trade would know with the words covered and that reads faster.
 
 ## Tone and light
 
@@ -61,8 +61,8 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 - The first read answers the question inside the user's request. A potter waiting for a kiln asks when it can be opened, not how hot it is. Set it at 2.5 to 5 times the usual text. Everything else shares two or three sizes and two weights.
 - Neighboring levels differ in at least two of size, weight, tone and space.
 - Usual text is 16 or 17, supporting text one size from 13 to 15. Large sizes take a line height of 1 to 1.1 and tracking of −1 to −3 percent.
-- Quiet its neighbors by size, weight and space, and keep their ink full. What can be tapped also has an edge, a surface, an underline or an arrow. Faded means unavailable, and says why.
-- Set the currency sign and cents at 55 to 65 percent of the figure, in one text run for screen readers. Use tabular digits and the real minus sign. Units and dates take the supporting size on the figure's baseline.
+- Quiet its neighbors by size, weight and space, and keep their ink full. What can be tapped also has an edge, a surface, an underline or an arrow. What is unavailable keeps its shape and words at 3 to 1, and says why.
+- Set the currency sign and cents at 55 to 65 percent of the figure, in one text run with nothing between them. Use tabular digits and the real minus sign. Units and dates take the supporting size on the figure's baseline.
 - **Big parts give way first.** Cap the first read and the signature by width and by height, such as `clamp(2.5rem, min(18vw, 10vh), 88px)`. On a small phone and with larger text the signature becomes a strip or a few words, so this moment's facts and actions stay on the first screen.
 
 [Choosing a typeface](fonts.md) has checked families by how their letters are made.
@@ -80,7 +80,7 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 
 - Two or three corner sizes, one per kind of part. A corner inside another is the outer one minus the gap.
 - 4 to 8 inside a group, 12 between the parts of a row, 28 to 40 between groups, and one larger empty area on purpose. Text stands on one or two vertical lines. One part may run to the edge of the screen.
-- **The actions of this moment stay under the thumb**, on a shelf with the thing they act on: the string in hand, the load of laundry, the total. The next step is its strongest part, and the way out, such as call, change or undo, stands beside it in words. What a button names is on screen with it. What scrolls behind the shelf fades out over its last 24 to 32 px, so no line is cut in half.
+- **The actions of this moment stay under the thumb**, on a shelf that says in one line what they act on and why it is its turn: "A4, 14 cents flat". The next step is its strongest part, and the way out, such as call, change or undo, stands beside it in words. Header and shelf together take at most [a third of the height](design.md#plan-how-it-yields). What scrolls slides under a firm edge, not a fade, and no line of text lies on it at the checked sizes.
 - Words keep 8 px to every edge of their part, the longest one and larger text too. In a set of equal parts the longest name sets the size.
 
 ## Signature
@@ -89,11 +89,11 @@ One part shows this product's data in a form made for the job. It makes the task
 
 - Real values drive it. Check it with zero, one, thirty, a negative and a late item.
 - Draw it as a plan, a section or a scale, in two or three tones of the palette under the same light. A vehicle, a tool or a person drawn for its own sake turns into clip art.
-- Name every tone on the drawing itself, such as flat, true and untuned, where it stays at every size, and give the whole a text equivalent. Each part that can be tapped gets 44 pt or 48 dp however small it is drawn, or the whole is one target and says what a tap does.
+- Name every tone on the drawing itself, such as flat, true and untuned, at every size, and give the whole a text equivalent. Each part that can be tapped gets 44 pt or 48 dp however small it is drawn, or the whole is one target and says what a tap does.
 
 ## Pictures and icons
 
-When people choose by looking, as with places, food, films and people, use real photographs: supplied ones first, then public domain or CC0 pictures from Wikimedia Commons or Openverse. Read the license on the picture's own page, shift the tones toward the palette, embed the file and name the source in the hand-off. A crop keeps the subject whole, head and hands too. Where that no longer fits, the picture gives way first. Without one, keep a labeled place of the right size.
+When people choose by looking, as with places, food and films, use real photographs: supplied ones first, then public domain or CC0 pictures from Wikimedia Commons or Openverse. Read the license on the picture's own page, shift the tones toward the palette, embed the file and name the source in the hand-off. A crop keeps the subject whole, head and hands too, or the picture gives way. Without one, keep a labeled place of the right size.
 
 Icons come from one family, with strokes as heavy as the text's stems, and only where words need help.
 
@@ -103,7 +103,7 @@ After the pressure renders, run the two commands of [step 6](../SKILL.md#6-finis
 
 1. **Blurred.** Are there two or three areas, and is the strongest one what matters now?
 2. **Counts against the note.** Compare the first read's size, the share of each tone, the corners and the families. Where they differ, change the screen or the note.
-3. **Twice the size.** Write down the three places that look cheaper than a finished app, in terms someone could measure: "the 13 px label sits 3 px under the figure's baseline", "rows start at 20 and the heading at 24". Take one of the three from what a finished app you know for a similar job does better.
-4. Fix them, capture again and go round once more. Repeat the pressure renders if sizes or gaps changed.
+3. **Twice the size.** Write down the three places that look cheaper than a finished app, in terms someone could measure: "the 13 px label sits 3 px under the figure's baseline", "rows start at 20 and the heading at 24". Take one of the three from what a finished app for a similar job does better.
+4. Fix them, capture again and go round once more. If sizes or gaps changed, repeat the pressure renders.
 
-Look at mixed sizes on one baseline, icons centered on the letters, equal gaps of the same kind, nested corners, and the pressed, selected and unavailable states. Then take one thing out. If the task and the first read survive, leave it out.
+Look at mixed sizes on one baseline, icons centered on the letters, equal gaps, nested corners, and the pressed, selected and unavailable states. Then take one thing out. If the task and first read survive, leave it out.
