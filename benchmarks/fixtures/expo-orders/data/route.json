@@ -1,0 +1,76 @@
+{
+  "rider": "Boyet Manalo",
+  "distanceKm": 18.4,
+  "score": 87,
+  "collected": {
+    "items": [
+      {
+        "id": "K-2032",
+        "amount": 2450
+      },
+      {
+        "id": "K-2033",
+        "amount": 1560
+      }
+    ],
+    "total": 4010
+  },
+  "stops": [
+    {
+      "id": "K-2032",
+      "customer": "Mercado Eatery",
+      "address": "5 Burgos St, Poblacion",
+      "phone": "+63 917 555 0132",
+      "toCollect": 2450,
+      "status": "delivered"
+    },
+    {
+      "id": "K-2033",
+      "customer": "Dante Robles",
+      "address": "112 Quezon Ave, San Roque",
+      "phone": "+63 917 555 0133",
+      "toCollect": 1560,
+      "status": "delivered"
+    },
+    {
+      "id": "K-2034",
+      "customer": "Wilma Santos-Reyes",
+      "address": "Blk 4 Lot 11, Phase 2, Bagong Silang",
+      "phone": "+63 917 555 0134",
+      "toCollect": 5134,
+      "status": "waiting"
+    },
+    {
+      "id": "K-2035",
+      "customer": "Tindahan ni Mang Ben",
+      "address": "Corner Mabini and Luna St",
+      "phone": "+63 917 555 0135",
+      "toCollect": 980,
+      "status": "waiting"
+    },
+    {
+      "id": "K-2036",
+      "customer": "Celia Aquino",
+      "address": "27 Narra Rd, San Isidro",
+      "phone": "+63 917 555 0136",
+      "toCollect": 1005,
+      "status": "waiting"
+    },
+    {
+      "id": "K-2037",
+      "customer": "Rosario Lagman",
+      "address": "3 Camia St, San Roque",
+      "phone": "+63 917 555 0137",
+      "toCollect": 0,
+      "status": "missed"
+    },
+    {
+      "id": "K-2038",
+      "customer": "Bayani Gym and Canteen",
+      "address": "2F Plaza Bldg, Mabini Ave",
+      "phone": "+63 917 555 0138",
+      "toCollect": 3700,
+      "status": "waiting"
+    }
+  ]
+}

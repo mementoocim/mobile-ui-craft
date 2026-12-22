@@ -1,0 +1,13 @@
+{
+  "id": "app-redesign",
+  "prompt": "I-redesign mo ang Orders screen ng app na ito. Huwag baguhin ang ginagawa nito.",
+  "outputs": {},
+  "fixture": "../../fixtures/expo-orders",
+  "minutes": 45,
+  "task": {
+    "orders": "Find the order of Lorna Abella, mark it packed, then undo that. After that, show only the packed orders."
+  },
+  "first_tap": {
+    "orders": "The search field, or the row or button of Lorna Abella's order"
+  }
+}

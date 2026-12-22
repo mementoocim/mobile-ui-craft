@@ -1,0 +1,14 @@
+{
+  "id": "school-bus",
+  "prompt": "Gawan mo ako ng home screen para sa app ng magulang na naghihintay ng school bus.",
+  "outputs": {
+    "home": "final/home.html"
+  },
+  "minutes": 45,
+  "task": {
+    "home": "You are waiting at the gate. Find out how long until the bus reaches your stop, then contact the driver or the school."
+  },
+  "first_tap": {
+    "home": "The control that contacts the driver or the school"
+  }
+}

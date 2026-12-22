@@ -1,0 +1,14 @@
+{
+  "id": "crew-attendance",
+  "prompt": "Make me the main screen of an attendance app for a construction foreman.",
+  "outputs": {
+    "home": "final/home.html"
+  },
+  "minutes": 45,
+  "task": {
+    "home": "It is the start of the shift. Mark the next worker without a mark as present, then undo it."
+  },
+  "first_tap": {
+    "home": "The control that marks one worker who has no mark yet"
+  }
+}

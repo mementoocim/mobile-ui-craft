@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-22",
+  "orders": [
+    {
+      "id": "K-2041",
+      "customer": "Lorna Abella",
+      "area": "Poblacion",
+      "address": "14 Rizal St, Poblacion",
+      "phone": "+63 917 555 0141",
+      "deliverBy": "09:30",
+      "payment": "cod",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Sinandomeng 50 kg",
+          "quantity": 2,
+          "price": 2450,
+          "amount": 4900
+        },
+        {
+          "name": "Malagkit 1 kg",
+          "quantity": 3,
+          "price": 78,
+          "amount": 234
+        }
+      ],
+      "total": 5134
+    },
+    {
+      "id": "K-2042",
+      "customer": "Ramon Dizon",
+      "area": "San Roque",
+      "address": "Stall 6, San Roque Market",
+      "phone": "+63 917 555 0142",
+      "deliverBy": "10:00",
+      "payment": "paid",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Sinandomeng 25 kg",
+          "quantity": 4,
+          "price": 1250,
+          "amount": 5000
+        },
+        {
+          "name": "Dinorado 25 kg",
+          "quantity": 1,
+          "price": 1525,
+          "amount": 1525
+        }
+      ],
+      "total": 6525
+    },
+    {
+      "id": "K-2043",
+      "customer": "Teresita Villanueva-Magsaysay",
+      "area": "Bagong Silang",
+      "address": "Blk 9 Lot 22, Phase 3, Bagong Silang",
+      "phone": "+63 917 555 0143",
+      "deliverBy": "10:30",
+      "payment": "cod",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Dinorado 5 kg",
+          "quantity": 2,
+          "price": 320,
+          "amount": 640
+        },
+        {
+          "name": "Brown rice 5 kg",
+          "quantity": 1,
+          "price": 365,
+          "amount": 365
+        }
+      ],
+      "total": 1005,
+      "note": "Call before you arrive. The gate has no bell."
+    },
+    {
+      "id": "K-2044",
+      "customer": "Hapag Kusina Catering",
+      "area": "Poblacion",
+      "address": "2F Marasigan Bldg, Mabini Ave",
+      "phone": "+63 917 555 0144",
+      "deliverBy": "11:00",
+      "payment": "paid",
+      "status": "packed",
+      "items": [
+        {
+          "name": "Jasmine 25 kg",
+          "quantity": 6,
+          "price": 1480,
+          "amount": 8880
+        },
+        {
+          "name": "Sinandomeng 50 kg",
+          "quantity": 3,
+          "price": 2450,
+          "amount": 7350
+        }
+      ],
+      "total": 16230
+    },
+    {
+      "id": "K-2045",
+      "customer": "Edgar Pascual",
+      "area": "San Roque",
+      "address": "31 Sampaguita St, San Roque",
+      "phone": "+63 917 555 0145",
+      "deliverBy": "11:30",
+      "payment": "cod",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Jasmine 5 kg",
+          "quantity": 1,
+          "price": 310,
+          "amount": 310
+        }
+      ],
+      "total": 310
+    },
+    {
+      "id": "K-2046",
+      "customer": "San Isidro Parish Kitchen",
+      "area": "San Isidro",
+      "address": "San Isidro Church, side gate",
+      "phone": "+63 917 555 0146",
+      "deliverBy": "13:00",
+      "payment": "paid",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Sinandomeng 50 kg",
+          "quantity": 5,
+          "price": 2450,
+          "amount": 12250
+        }
+      ],
+      "total": 12250,
+      "note": "Leave with Sister Agnes."
+    },
+    {
+      "id": "K-2047",
+      "customer": "Nida Ocampo",
+      "area": "Bagong Silang",
+      "address": "Blk 2 Lot 5, Phase 1, Bagong Silang",
+      "phone": "+63 917 555 0147",
+      "deliverBy": "13:30",
+      "payment": "cod",
+      "status": "packed",
+      "items": [
+        {
+          "name": "Malagkit 1 kg",
+          "quantity": 10,
+          "price": 78,
+          "amount": 780
+        },
+        {
+          "name": "Sinandomeng 25 kg",
+          "quantity": 1,
+          "price": 1250,
+          "amount": 1250
+        }
+      ],
+      "total": 2030
+    },
+    {
+      "id": "K-2048",
+      "customer": "Joel Tan",
+      "area": "Poblacion",
+      "address": "88 Luna St, Poblacion",
+      "phone": "+63 917 555 0148",
+      "deliverBy": "14:00",
+      "payment": "cod",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Brown rice 5 kg",
+          "quantity": 2,
+          "price": 365,
+          "amount": 730
+        }
+      ],
+      "total": 730
+    },
+    {
+      "id": "K-2049",
+      "customer": "Little Sprouts Day Care",
+      "area": "San Isidro",
+      "address": "7 Acacia Rd, San Isidro",
+      "phone": "+63 917 555 0149",
+      "deliverBy": "15:00",
+      "payment": "paid",
+      "status": "to-pack",
+      "items": [
+        {
+          "name": "Jasmine 25 kg",
+          "quantity": 1,
+          "price": 1480,
+          "amount": 1480
+        }
+      ],
+      "total": 1480
+    },
+    {
+      "id": "K-2050",
+      "customer": "Aurora Lim",
+      "area": "San Roque",
+      "address": "19 Ilang-Ilang St, San Roque",
+      "phone": "+63 917 555 0150",
+      "deliverBy": "15:30",
+      "payment": "cod",
+      "status": "packed",
+      "items": [
+        {
+          "name": "Dinorado 25 kg",
+          "quantity": 2,
+          "price": 1525,
+          "amount": 3050
+        }
+      ],
+      "total": 3050
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "app": "Bangka",
+  "about": "A trip log for island ferry crews: fares collected, passengers per trip and the state of the sea. Used outdoors, often with wet hands.",
+  "platforms": [
+    "iOS",
+    "Android"
+  ],
+  "currency": "PHP",
+  "palette": {
+    "foam": "#F4F9F8",
+    "shell": "#FFFFFF",
+    "tide": "#D5E3E1",
+    "harbor": "#4E6B6A",
+    "deep": "#0E2B2D",
+    "buoy": "#F2B705",
+    "rope": "#8A6A3B",
+    "kelp": "#2E7D4F",
+    "flare": "#C4361C",
+    "night": "#091C1E",
+    "nightRaised": "#12302F"
+  }
+}

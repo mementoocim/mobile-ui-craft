@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Kaban",
+    "slug": "kaban",
+    "scheme": "kaban",
+    "version": "1.4.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-router"]
+  }
+}

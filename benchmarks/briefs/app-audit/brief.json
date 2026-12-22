@@ -1,0 +1,9 @@
+{
+  "id": "app-audit",
+  "prompt": "I-audit mo ang Delivery screen ng app na ito. Huwag mag-edit.",
+  "outputs": {},
+  "fixture": "../../fixtures/expo-orders",
+  "minutes": 45,
+  "task": {},
+  "first_tap": {}
+}

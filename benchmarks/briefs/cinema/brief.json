@@ -1,0 +1,14 @@
+{
+  "id": "cinema",
+  "prompt": "Make me a premium, App Store quality home screen for a small neighborhood cinema's app. It has no brand yet.",
+  "outputs": {
+    "home": "final/home.html"
+  },
+  "minutes": 45,
+  "task": {
+    "home": "You want to see something tonight. Pick a showing for tonight and start getting a ticket."
+  },
+  "first_tap": {
+    "home": "A showing for tonight, or the control that starts a ticket for it"
+  }
+}

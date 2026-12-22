@@ -1,0 +1,10 @@
+{
+  "id": "small-kit",
+  "prompt": "Build a small UI kit for this app: a button, a text field, an amount, a record row and a status. The palette is in palette.json.",
+  "outputs": {
+    "kit": "final/kit.html"
+  },
+  "minutes": 45,
+  "task": {},
+  "first_tap": {}
+}
