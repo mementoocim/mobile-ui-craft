@@ -170,6 +170,28 @@ def packages(workspace, out, lock=threading.Lock()):
     shutil.copytree(str(store / "node_modules"), str(workspace / "node_modules"), symlinks=True, copy_function=os.link)
 
 
+def cost(log):
+    """The last result of a session's log, and what the whole session spent: (event, {turns, output_tokens, cost_usd}).
+
+    A session that waits for background work reports more than once, and only `modelUsage` counts its helpers.
+    """
+    results, written = [], {}
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "result":
+            results.append(event)
+        elif event.get("type") == "assistant":
+            written[event["message"].get("id")] = event["message"].get("usage", {}).get("output_tokens", 0)
+    last = results[-1] if results else {}
+    tokens = [model.get("outputTokens", 0) for model in (last.get("modelUsage") or {}).values()] or \
+        [one.get("usage", {}).get("output_tokens", 0) for one in results] or written.values()
+    return last, {"turns": sum(one.get("num_turns") or 0 for one in results) or None, "output_tokens": sum(tokens),
+                  "cost_usd": last.get("total_cost_usd")}
+
+
 def session(name, out, brief, cmd):
     """Run one session to its end or its limit. Return True when it counts as a result."""
     workspace, logs = out / name, out / "logs"
@@ -191,23 +213,11 @@ def session(name, out, brief, cmd):
         except ProcessLookupError:
             pass
         process.wait()
-    last, counted = {}, {}
-    for line in (logs / f"{name}.jsonl").read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        if event.get("type") == "result":
-            last = event
-        elif event.get("type") == "assistant":
-            message = event["message"]
-            counted[message.get("id")] = message.get("usage", {}).get("output_tokens", 0)
+    last, spent = cost(logs / f"{name}.jsonl")
     if not stopped and (not last or last.get("is_error")):
         print(f"{name}: no result. {str(last.get('result', ''))[:200]} See logs/{name}.err", file=sys.stderr)
         return False
-    usage = {"minutes": round((time.time() - started) / 60, 1), "stopped": stopped, "turns": last.get("num_turns"),
-             "output_tokens": last.get("usage", {}).get("output_tokens", sum(counted.values())),
-             "cost_usd": last.get("total_cost_usd")}
+    usage = {"minutes": round((time.time() - started) / 60, 1), "stopped": stopped, **spent}
     (workspace / "answer.md").write_text(str(last.get("result", "")) + "\n", encoding="utf-8")
     (workspace / "usage.json").write_text(json.dumps(usage, indent=1) + "\n")
     return True

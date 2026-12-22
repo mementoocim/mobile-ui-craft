@@ -112,6 +112,16 @@ class Sessions(unittest.TestCase):
         self.assertEqual((out / "a1b2c3/prompt.txt").read_text().strip(), "/mobile-ui-craft Hi")
         self.assertEqual(self.run_quietly(out, "/bin/false"), [])
 
+    def test_a_session_that_waits_for_background_work_counts_every_part_and_its_helpers(self):
+        first = '{"type":"result","is_error":false,"result":"Waiting.","num_turns":40,"total_cost_usd":0.9,"usage":{"output_tokens":300}%s}'
+        second = '{"type":"result","is_error":false,"result":"Done.","num_turns":5,"total_cost_usd":0.9,"usage":{"output_tokens":21}%s}'
+        helpers = ',"modelUsage":{"big":{"outputTokens":350},"small":{"outputTokens":40}}'
+        for more, tokens in (("", 321), (helpers, 390)):
+            out, _ = self.start("cat > prompt.txt\n" + "".join(f"echo '{line % more}'\n" for line in (first, second)))
+            usage = json.loads((out / "a1b2c3/usage.json").read_text())
+            self.assertEqual((usage["output_tokens"], usage["turns"], usage["cost_usd"]), (tokens, 45, 0.9))
+            self.assertEqual((out / "a1b2c3/answer.md").read_text().strip(), "Done.")
+
     def test_a_session_is_stopped_at_its_limit(self):
         out, finished = self.start("sleep 30\n", minutes=0.02)
         self.assertEqual(finished, ["a1b2c3"])
