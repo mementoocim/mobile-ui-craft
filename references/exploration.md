@@ -7,7 +7,7 @@ A request for three different apps is a batch of three briefs. Produce one desig
 ## Produce a fair comparison
 
 1. **Fix the constants.** Use the same screen, task, viewport, synthetic records and UI state for every option. Keep brand colors, the real logo when available, required fields, validation and confirmation steps.
-2. **Write one [layout note](../SKILL.md#2-settle-the-structure-before-the-style) per concept before drawing any.** Default to three, labeled A, B and C. Each must answer a different question about the task. If two Shape lines could describe the same screen, replace one. A new color, typeface or card style is not a new concept.
+2. **Write one [layout note](../SKILL.md#2-settle-the-structure-before-the-style) and one [look note](look.md#write-the-look-note) per concept before drawing any.** Default to three, labeled A, B and C. Each must answer a different question about the task. If two Shape lines could describe the same screen, replace one. Without a brand, each concept has its own World. A new color, typeface or card style alone is not a new concept.
 
    | Vary | For example |
    | --- | --- |
@@ -23,7 +23,7 @@ A request for three different apps is a batch of three briefs. Produce one desig
    python3 "<skill>/scripts/preview_sizes.py" a.html squint.html --compare b.html c.html --squint --capture squint.png
    ```
 
-   Run the [pressure checks](../SKILL.md#4-look-at-it-under-pressure) on every option so none wins on polish alone. If no rendering or file tools exist, provide three structured wireframes in the response and disclose the limitation.
+   Run the [pressure checks](../SKILL.md#5-look-at-it-under-pressure) and the [finish pass](look.md#finish) on every option so none wins on polish alone. If no rendering or file tools exist, provide three structured wireframes in the response and disclose the limitation.
 4. **Recommend one.** Give one advantage and one tradeoff per concept, judged against the same user goal. Do not claim a faster path without testing the same task. Show or link the comparison, ask which concept or combination to use, then stop. Continue only if the user already authorized choosing and implementing.
 5. **Carry the choice into the real framework.** Reuse components, verify against the chosen concept and explain necessary platform adaptations.
 

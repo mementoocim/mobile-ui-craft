@@ -15,6 +15,8 @@ Use the user's language. Work on the requested screen or flow. A UI audit, discu
 - **Design Exploration** activates on “explore”, “design exploration”, “show options first”, “tatlong design muna” or equivalent intent to compare alternatives. Follow [the concept workflow](references/exploration.md). Show three structurally different concepts by default, recommend one, then wait for a choice before editing the app. Respect an explicit count. If the user already delegated the choice and implementation, show the alternatives, select one and proceed.
 - Follow-ups inherit the prior selection. “B”, “option 2” or “combine A with C” after an implementation request authorizes that direction within the original scope. If the original request was mockups only, keep working on mockups. A fresh request defaults back to Autopilot.
 
+**What wins when two rules disagree.** Working functions, exact data, readable text and touch size are never traded for looks. Then, in this order: what the user asked for, the app's own brand, documents, theme and components, the platform's conventions, the layout note, the look guide, and last anything from outside. If another design skill is installed too, this one leads and the other supplies ideas.
+
 ## 1. Find the target
 
 **No app code.** Skip detection. Make a viewable, self-contained HTML mockup with fictional content, even when no platform or palette was given. Use the named platform or stay platform-neutral. Do not send a style questionnaire. Never infer a phone OS from the development computer.
@@ -42,36 +44,59 @@ Read [design](references/design.md) for new screens, redesigns and concepts. Kee
 <!doctype html>
 <!-- Layout note
 Moment: who is holding the phone, what just happened, what they need next
-Together: the information that must be visible at the same time
+Together: the facts that must be visible at the same time, the next step, and the way out of it, such as call, change or undo
 Shape: the arrangement chosen, the structurally different one rejected, and why
-Pressure: what shrinks, wraps or scrolls away first, and what never leaves
+Pressure: what shrinks, wraps or scrolls away first, and the facts and actions that never leave
 -->
 ```
 
 **In an existing app**, put the same four lines in your reply and keep them out of the source. The Shape line can name the existing pattern you kept.
 
-## 3. Build it
+## 3. Settle the look before the build
 
+Read [the look](references/look.md) for new screens, redesigns and concepts. A small fix keeps the app's own look and skips this step and step 6.
+
+1. **No look yet?** Find two in the life of the product. Set a few parts of the screen in each, in two small files, and choose by looking at them at twice the size.
+
+   ```sh
+   python3 "<skill>/scripts/close_up.py" strip.png a.html b.html --size 390x420
+   ```
+
+2. **Write the look note**, the seven lines from the guide, right below the layout note. An app that has its own type, colors and parts keeps them, and the note says how this screen uses them.
+
+## 4. Build it
+
+- In a mockup, draw the phone's own clock row and gesture bar in the screen's colors, about 6 and 4 percent of its height. Keep content clear of both.
 - Use synthetic records. Keep real documents, private information and credentials out of screenshots. Never send project data to design services by default.
 - Use the [platform guide](references/platforms.md) for framework, adaptive layout, icon, type and motion decisions. [Optional sources](references/sources.md) list outside precedents. No extra skill or service is required.
 - Make the main interaction work with realistic state changes. Respect explicit requests for static work. Label simulations.
 
-## 4. Look at it under pressure
+## 5. Look at it under pressure
 
-A good first screen at one size proves little. For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. The tool needs only Python and an installed Chrome, Chromium or Edge.
+A good first screen at one size proves little. For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. These tools need only Python and an installed Chrome, Chromium or Edge.
 
 ```sh
 python3 "<skill>/scripts/preview_sizes.py" home.html r1.html --capture r1.png --audit
 python3 "<skill>/scripts/preview_sizes.py" home.html r2.html --text-scale 1.5 --capture r2.png --audit
 python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-action" --capture r3.png --audit
+python3 "<skill>/scripts/first_screen.py" home.html
 ```
 
-They show three phone sizes, larger system text, and the state after the main tap. Add `--dark` when the design has a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, request approval to run it or use the browser tool you have.
+The first three show three phone sizes, larger system text, and the state after the main tap. The last one lists what the first screen loses on a small phone and with larger text, the lines a bar cuts in half, and the controls that look like plain text. Bring back every fact and action your notes keep there, let what scrolls fade out before the bar, and give those controls an edge, a surface, an underline or an arrow. For the renders add `--dark` when the design has a dark theme and `--force` to replace earlier ones. If a sandbox blocks the browser, request approval to run it or use the browser tool you have.
 
 For native and shared apps, use the project's previews, screenshot tests, simulator or emulator to look at the same three conditions.
 
 Then work through [the review](references/verify.md). Fix problems at their source and look again. An audit with nothing flagged is not a design verdict, so judge the picture too.
 
-## 5. Hand off
+## 6. Finish it
+
+For new screens, redesigns and concepts, make the [finish pass](references/look.md#finish). These show the screen as held, blurred and at twice the size, and count the sizes, tones and corners in use. Compare both with the look note, fix the three places that look cheapest, and go round once more.
+
+```sh
+python3 "<skill>/scripts/close_up.py" finish.png home.html
+python3 "<skill>/scripts/style_census.py" home.html
+```
+
+## 7. Hand off
 
 Provide the preview or screenshots when safe. Say what changed, the key decision, what you tested and what remains untested. Keep mockup, build, simulator and device evidence separate. If rendering or viewing failed, report visual quality as unverified.

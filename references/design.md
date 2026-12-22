@@ -1,6 +1,6 @@
 # Design decisions
 
-[Moment](#start-from-one-moment) · [Layout](#choose-a-layout-from-the-task) · [Pressure](#plan-how-it-yields) · [Identity](#give-it-an-identity) · [Generic tells](#replace-the-generic-tells) · [States](#connect-the-states) · [Existing screens](#refine-an-existing-screen) · [Contexts](#priorities-by-context)
+[Moment](#start-from-one-moment) · [Layout](#choose-a-layout-from-the-task) · [Pressure](#plan-how-it-yields) · [Generic tells](#replace-the-generic-tells) · [States](#connect-the-states) · [Existing screens](#refine-an-existing-screen) · [Contexts](#priorities-by-context)
 
 ## Start from one moment
 
@@ -34,22 +34,12 @@ These are starting points, never a lookup by industry. Mix two only where a seco
 
 Decide this before writing layout code. Most attractive mockups fail here, at 320 px wide or with larger text.
 
-1. **Rank the content.** Decoration and illustration shrink first. Secondary details wrap below or move behind a tap. The current item, its critical values and the main action stay.
+1. **Rank the content.** Decoration and illustration shrink first, then a large figure or drawing. Secondary details wrap below or move behind a tap. The current item, its critical values and the main action stay.
 2. **Let text set the height.** Use minimum heights and padding so rows grow. Stack side-by-side pairs, such as a title with a time or two buttons, once they stop fitting.
 3. **Wrap between words.** Give names the full row before allowing a break. A medicine, person or address split inside a word can be misread. Reserve break-anywhere rules for URLs and codes.
 4. **Keep pinned areas small.** Headers, docks and tab bars together should leave most of a small screen for content. A tall dock needs a compact form on short screens and with large text. Tab labels stay on one line.
-5. **Keep the main action reachable** in all of these states. If larger text pushes it under a bar, pin it or shorten what sits above it.
+5. **Keep the main action and the way out reachable** in all of these states. Someone who has to call, change or undo needs it most on a bad day. If larger text pushes them away, pin them or shorten what sits above.
 6. **Use extra width.** On a tablet, foldable or landscape phone, add a second pane, more columns or a side rail. Limit line length. Stretched phone rows waste the space.
-
-## Give it an identity
-
-Look for material the product already owns: its objects, documents, units, notation, tools, places and words. One idea from that world, used where it helps the task, does more than a palette. It can be a control, a data display, a way of ordering things or a typographic voice. Test it by asking whether it would make sense in an unrelated app. If it would, it is decoration.
-
-- **Type.** Use the brand or system styles first. Choose a small scale with clear jobs, and set body text at a comfortable reading size. Align numbers with tabular figures. Pick a different typeface only when it suits the subject and covers every glyph the language and currency need. [Choosing a typeface](fonts.md) has candidates by voice and the checks to run.
-- **Color.** Define roles for surface, text, accent, success, warning and destructive in both themes. Use the accent for the current thing or the next action. Take it from the subject or brand.
-- **Images.** Use an authorized photo, illustration or purpose-built asset at its real display size. Check small thumbnails separately. Plan for missing media. The screen must still make sense without it.
-- **Icons.** Use one family with matching weight and baseline. Pair unfamiliar icons with a label.
-- **Grouping.** Try alignment and space first, then a divider, then a container. Save containers for things that move, open or belong together.
 
 ## Replace the generic tells
 

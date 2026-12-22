@@ -12,11 +12,10 @@ Open the actual screenshots at phone size. Answer each question from what you se
 2. **Swap test.** Replace the logo and labels in your mind. Would this serve three unrelated apps? If so, return to the [layout note](../SKILL.md#2-settle-the-structure-before-the-style) and the [generic tells](design.md#replace-the-generic-tells). Standard controls and familiar layouts are fine for routine forms and settings.
 3. **Undecorated.** Ignore shadows and the accent color. Check reading order, aligned baselines, grouping and status cues. Fix structure before adding effects.
 4. **Smallest screen.** At 320 px wide, is the current item visible and the main action reachable? Do pinned areas leave most of the height for content?
-5. **Larger text.** At 1.5×, does any word split, collide or leave its container? Is the main action still on screen or clearly reachable by scrolling?
+5. **Larger text.** At 1.5×, does any word split, collide or leave its container? Is the main action still on screen or clearly reachable by scrolling? Does the first screen still hold every fact that decides the next step, and every action this moment needs? `first_screen.py` lists what it lost.
 6. **After the tap.** Did every related value change together? Is there a way back? Does the state after success look designed?
 7. **Awkward record.** Try a long name, a missing image, zero or a failure. Scroll to the last item and check that it clears pinned bars.
-
-8. **Finish.** Is each value shown once, where it is needed? Count the type sizes and accent uses and merge the ones without a job. Look for uneven gaps, near-miss alignments, a heading half hidden behind a bar, and art cropped by accident.
+8. **Finish.** Make the [finish pass](look.md#finish). Is each value shown once, where it is needed? Merge the type sizes and accent uses without a job.
 
 Compare a finished draft with neighboring screens or a reference the user supplied, at the same scale. Look for differences in care: type sizes, optical alignment, crop, density and spacing. Then fix visible failures at their source and capture the same state again.
 
