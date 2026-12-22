@@ -26,8 +26,9 @@ For standalone concepts or a new app with no existing code, skip the scan. Use t
 For new screens, redesigns and concepts, read [design and iteration](references/design.md). Use this process in both modes. Keep small fixes scoped.
 
 - Fill in routine visual choices yourself. Infer one plausible user moment, the content that matters now and what changes after the first tap. Use the user's constraints first. For a standalone request to see a screen, make a viewable mockup with fictional content, even if no platform or palette was specified. Do not request a style questionnaire.
-- Inspect the actual app and supplied references first. For open-ended work without a strong visual direction, or requests for “Mobbin quality” or “hindi AI slop”, view [Papel and Tinig](references/papel-tinig.png) if image tools are available. Compare how each gives its own content a purpose. Develop a fresh composition for this task.
-- Consider two different reading orders before committing. Choose the one that makes the next action easiest to find while giving the product a recognizable detail. Keep this choice internal in Autopilot. Use the comparison workflow for Design Exploration.
+- Inspect the app and supplied references first. Before picking colors or looking at the bundled examples, use [layout selection](references/design.md#choose-a-layout-from-the-task) to choose an arrangement from the task. Consider a structurally different alternative. In Autopilot decide quietly and deliver one result per requested app. In Design Exploration compare alternatives for the same task.
+- For a quality benchmark, compare the finished draft to [Papel and Tinig](references/papel-tinig.png) when image viewing is available. Borrow standards for legibility, craft and useful interactions. Their shared pattern of large artwork above rows is a poor default for unrelated jobs.
+- For multiple products, check [layout differences](references/verify.md#compare-layouts) at the same viewport. Derive each independently. Inside one product retain its visual language and familiar navigation.
 
 ## Build, inspect and refine
 

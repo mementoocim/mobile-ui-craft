@@ -8,16 +8,22 @@ Open a supplied screen or screenshot when accessible. For a broad brief, look at
 
 For each, identify the first thing your eye lands on, the next useful tap, visible content before scrolling and one restraint worth carrying over. Decide which pattern helps this user and what would be distracting. Keep the project's own copy, brand and assets. Do not upload private screens, bypass access controls or bundle third-party captures.
 
-## Compose around one real moment
+## Choose a layout from the task
 
-Start with a specific situation. A commuter checking a live departure needs a platform and time. A rider planning tomorrow needs a route and date. Sketch both possible reading orders when the brief is broad, then choose by the user's immediate need. Keep existing routes intact.
+Ask what the person must see together and what must remain visible while they act. The same category can need opposite layouts. A commuter selecting a departure needs aligned times. A commuter finding the right exit needs landmarks and orientation. Let the task settle the choice, even when an app category suggests a familiar style.
 
-| Product moment | Give space to | Remove or defer when redundant |
+Before styling a new screen, sketch two possible arrangements in plain blocks. Change how the main content occupies space and where the user acts. Compare how much useful information fits, which context survives the first tap, and whether the main control is reachable. Choose the simpler arrangement that serves the task. Keep this exercise internal in Autopilot.
+
+| If the user needs to… | Consider | Check the first interaction |
 | --- | --- | --- |
-| Returning to a podcast | Episode art, remaining time and a working resume control | Welcome banner and listening statistics |
-| Finding a departure | Aligned times, platform changes and a readable line identifier | Map backdrop that hides the next departure |
-| Correcting a receipt | Source crop beside the uncertain field, with a reachable correction | Decorative summary tiles above the error |
-| Reading a saved article | Title, byline, text measure and a quiet place to resume | Oversized cover that forces the first sentence below the fold |
+| Locate or manipulate something in space | A continuous surface with controls at its edges and details on selection | Selecting an object keeps it visible and preserves orientation |
+| Compare many values | A shared scale, aligned columns or compact grouped rows with a persistent heading | Changing the period or sorting preserves the basis for comparison |
+| Choose by appearance | A contact sheet, full-width sequence or asymmetric spread with consistent crops | Opening and dismissing detail returns to the same position |
+| Follow time or sequence | A timeline, calendar or ordered path with a clear current position | The next step keeps preceding and upcoming context when needed |
+| Perform one concentrated task | A working area with direct manipulation and a small set of nearby controls | The result or feedback appears where attention already is |
+| Read or compose | A continuous document, intentional line length and contextual tools | Selection or the keyboard leaves the relevant text visible |
+
+Mix only where a second need justifies the space. These are possibilities, never a lookup table by industry. A list can be the whole screen. An illustration deserves a large area when inspecting it, recognizing it or acting on it is part of the task. Avoid adding a decorative top panel, summary grid, filter chips, floating action or tab bar by reflex. Keep established platform patterns and explicit brand constraints.
 
 Use real content shapes. Write short, specific labels. Align numbers and units. Choose a deliberate type scale, line lengths, contrast and crop. Check icon weight and optical alignment. Give a repeated collection a consistent rhythm. Save strong boundaries for things that move, act or belong together. Remove a greeting, ornamental gradient, pill, floating button or nested panel if the task works better without it. Keep native conventions where they help.
 
@@ -25,7 +31,7 @@ When imagery matters, use an authorized photo, illustration or a purpose-built a
 
 ## How to judge craft across products
 
-View [Papel B beside Tinig](papel-tinig.png) at phone size when a visual example helps. These are original prototypes with synthetic content. Use them to calibrate detail and legibility. Their aesthetics are specific to their jobs.
+After choosing the structure, view [Papel B beside Tinig](papel-tinig.png) at phone size when a visual comparison helps. These are original prototypes with synthetic content. Use them to calibrate detail and legibility. Their aesthetics are specific to their jobs.
 
 - **Papel B** makes the work visible. The three slips, pending count and peso total describe the same queue. Tapping the folder opens those items. Once cleared, the stack should disappear and saved receipts should move up. [Other Papel directions](papel.png) put reporting or capture first.
 - **Tinig** makes an episode recognizable through a scene from its title. The waveform shows a listening position and lets the listener seek. Cover art, duration and active status should change together when another episode starts. The illustration can disappear and the player must still make sense.
@@ -33,7 +39,7 @@ View [Papel B beside Tinig](papel-tinig.png) at phone size when a visual example
 
 ## Turn a one-line request into a usable screen
 
-Choose a representative record that could actually occur. Compose with it at final size before polishing. For a returning user, prioritize the unfinished task. For a first visit, show a useful starting point. In a comparison, put alternatives on a common axis. For exploration, let the material itself take up space. Test another reading order by changing what appears before the first scroll.
+Choose a representative record that could actually occur. Compose with it at final size before polishing. For a returning user, prioritize the unfinished task. For a first visit, show a useful starting point.
 
 Make the strongest visual element earn its space. If a picture is essential, choose or create a subject specific to the content and plan its crop. Check tiny thumbnails independently from the large cover. For text-heavy work, try alignment, editorial spacing or a distinctive control before adding art. Use a consistent icon family, optical weight and baseline. Avoid emoji substitutes for product artwork.
 

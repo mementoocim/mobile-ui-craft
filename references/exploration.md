@@ -2,6 +2,8 @@
 
 The deliverable is a comparison the user can see. Inspect the app read-only. Put prototypes in a separate scratch or deliverables directory outside the app. Leave source, configuration, dependencies and user data untouched while the choice is pending.
 
+A request for three different apps is a batch of three briefs. Produce one design per app in Autopilot unless the user also requests alternatives.
+
 ## Produce a fair comparison
 
 Apply the [design guidance](design.md) and [visual checks](verify.md) to each option. Compare the first thing seen and the first action taken in each. If two options still read the same with color removed, revisit their structure. Keep one coherent brand. When exploring separate jobs such as scanning and reviewing, label the different goals and avoid claiming a faster path without testing the same task.

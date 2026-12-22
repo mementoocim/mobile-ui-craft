@@ -2,13 +2,17 @@
 
 Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft detects the platform and framework, builds on your existing components, and reviews the result at phone size when it can render the screen.
 
-| [A · Spending](docs/images/papel-spending.png) | [B · Review inbox](docs/images/papel-review.png) | [C · Capture](docs/images/papel-capture.png) |
-| :---: | :---: | :---: |
-| ![Monthly spending above a chart and recent receipts](docs/images/papel-spending.png) | ![Blue folder holding three receipts with a button to review ₱2,707.50](docs/images/papel-review.png) | ![Simulated scanner framing a coffee receipt with a reachable shutter](docs/images/papel-capture.png) |
+![Three independent Home screens at 390 × 844. Tara uses a map with a destination sheet, Pitaka compares budget categories and Nihongo opens on a picture quiz.](docs/images/three-apps.png)
 
-**Why B works for Home.** Someone returning to finish their receipts can see how many are waiting, check the total and open the queue in one tap. The folder does all three jobs. A works well for checking monthly spending and C for scanning a new receipt.
+**Three short prompts, three layouts.** We ran each prompt in a separate session with the same skill. The design brief changed only the kind of app. Each session produced an interactive HTML prototype with sample data and a 390 × 844 preview. No screen was redesigned after comparing them.
 
-*Screenshots of Papel, a fictional iOS-style prototype with sample data and a simulated camera. Select a heading to open the full-size image.*
+| Prompt | What you can do on Home |
+| --- | --- |
+| Gawan mo ako ng home screen para sa ride-hailing app. | **Tara** keeps the pickup visible while you choose a destination and preview a simulated fare. |
+| Gawan mo ako ng home screen para sa budget tracker app. | **Pitaka** aligns spent and remaining amounts by category. Adding an expense updates the figures and gauge. |
+| Gawan mo ako ng home screen para sa language learning app. | **Nihongo** starts with a Japanese word and four illustrated answers. Tap one to get feedback. |
+
+The skill chooses a layout from what the person needs to see and do together. It checks the result against the same standards for readability, reachability, detail and feedback across products. These examples are browser prototypes. Results will vary with the brief, model and available tools.
 
 ## Choose a mode
 
@@ -76,6 +80,14 @@ $mobile-ui-craft Gawan mo ako ng home screen para sa podcast app.
 Papel opens a queue of receipts. Tinig lets listeners resume an episode at 12:34. The two mockups illustrate how the same skill can use different layouts, visual details and controls. Playback is simulated. A short prompt leaves those design decisions to the agent. Add constraints when they matter to your product.
 
 ### Build a Home screen like Papel B
+
+| [A · Spending](docs/images/papel-spending.png) | [B · Review inbox](docs/images/papel-review.png) | [C · Capture](docs/images/papel-capture.png) |
+| :---: | :---: | :---: |
+| ![Monthly spending above a chart and recent receipts](docs/images/papel-spending.png) | ![Blue folder holding three receipts with a button to review ₱2,707.50](docs/images/papel-review.png) | ![Simulated scanner framing a coffee receipt with a reachable shutter](docs/images/papel-capture.png) |
+
+**Why B works for Home.** Someone returning to finish their receipts can see how many are waiting, check the total and open the queue in one tap. The folder does all three jobs. A works well for checking monthly spending and C for scanning a new receipt.
+
+*Screenshots of Papel, a fictional iOS-style prototype with sample data and a simulated camera. Select a heading to open the full-size image.*
 
 ```text
 $mobile-ui-craft Redesign the receipt app's Home screen. Use Papel B as a
@@ -152,6 +164,14 @@ Use `python3` if needed. Append `--screen path/to/Screen.kt` to focus on a sourc
 Visual checks depend on the project's build tools and an available simulator, emulator, or device. Ask the agent to distinguish source review, successful builds, mockups, and runtime tests. Use synthetic records for screenshots.
 
 For a self-contained HTML mockup, ask the agent to compare phone sizes. The optional [size viewer](scripts/preview_sizes.py) builds a local page with three independently interactive frames at 320, 390 and 430 CSS pixels wide. See the [review instructions](references/verify.md#compare-standalone-mockups) for limits and usage.
+
+To compare several trusted, self-contained mockups at **the same size**, pass the first file, a new output path and the other files. This example uses the Codex install path. The viewer works with any project and includes a grayscale toggle.
+
+```sh
+python "$HOME/.agents/skills/mobile-ui-craft/scripts/preview_sizes.py" ride.html comparison.html --compare budget.html language.html
+```
+
+Open `comparison.html` locally. Check whether the screens still differ in structure and interaction with color removed. The file embeds each input, so keep it private when the prototypes contain private data.
 
 <details>
 <summary>See the same plant care screen at three sizes</summary>

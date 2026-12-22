@@ -19,6 +19,20 @@ Inspect the actual screenshot without the surrounding presentation. Compare the 
 4. **Stress the layout.** Inspect a compact viewport and a second relevant state such as zero pending items, long text or a missing image. Check what falls under the tab bar, camera frame, keyboard and safe areas. Verify the primary tap leads to the expected state when interactive.
 5. **Revise and recheck.** Fix visible failures at their source. Capture the changed state again and compare it at the same scale. Report a concrete observation and remaining gaps. Skip arbitrary quality scores. If rendering is unavailable, report source checks separately and leave visual review open.
 
+## Compare layouts
+
+For a batch of screens or a request for variety, view the actual first screens side by side at equal size. Ignore the illustrations, words, colors and logos. Trace the largest occupied area, the pattern of repeated items, and the location and effect of the primary control. Can a user tell these jobs apart by their structure and interaction?
+
+If unrelated tasks have converged on the same stack of blocks, revisit the weaker fit. Change how the user handles the content, then re-render. Switching gradients, adding a mascot or moving a button a few pixels does little. Keep shared conventions where the jobs truly match. Preserve consistency within a single app.
+
+Apply the same quality checks to every result. Inspect the typography, optical alignment, density, asset quality, reachability and feedback after the main action. A quiet data screen deserves the same care as an illustrated one. When reporting a test, distinguish initial outputs from revisions made after seeing the other results.
+
+For trusted, self-contained mockups, the [size viewer](../scripts/preview_sizes.py) can also show different files together. Use descriptive filenames. It labels each frame with its filename and uses 390 × 844 CSS pixels for all of them. Toggle Grayscale to check whether hierarchy survives the loss of color.
+
+```sh
+python "<skill-directory>/scripts/preview_sizes.py" first.html comparison.html --compare second.html third.html
+```
+
 ## Compare standalone mockups
 
 For a trusted, self-contained HTML preview with inline assets, use the [optional size viewer](../scripts/preview_sizes.py) if Python is available. Run from a scratch directory, resolving the script from the installed skill. Use a new output filename for each pass.
@@ -31,7 +45,7 @@ Open the result in a browser. Inspect the actual rendered frames at 320 × 640, 
 
 When artwork extends behind a header, inspect the pixels under the logo, status indicators and controls at both extremes. A fixed-height crop can move busy details under the text as the screen gets wider. Adjust the crop, focal point or reserved space, then recheck the neighboring content.
 
-The viewer embeds the input three times. Keep the file private if the input is private. The sandbox limits network resources and storage. Use the original preview for features that need them. A blank frame needs investigation. Generating the file alone verifies no visual behavior. For native UI, test the real target with its keyboard, dynamic text and safe areas.
+The viewer embeds each input in the output. Keep the file private if any input is private. The sandbox limits network resources and storage. Use the original preview for features that need them. A blank frame needs investigation. Generating the file alone verifies no visual behavior. For native UI, test the real target with its keyboard, dynamic text and safe areas.
 
 ## Checks by risk
 
