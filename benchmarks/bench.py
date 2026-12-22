@@ -2,16 +2,21 @@
 
 prepare makes one folder per run with a brief's input and one version of the skill.
 run starts the sessions and notes time, tokens and cost.
-Needs Python 3.8+, git and Claude Code on Linux or macOS.
+collect photographs every finished screen, checks it and counts its styles.
+pairs mixes the two sides, so that nobody can tell which version made which.
+judge asks three seats about each pair. summary opens the key and counts.
+Needs Python 3.8+, git, Claude Code and an installed Chrome on Linux or macOS.
 """
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import io
 import json
+import math
 import os
 from pathlib import Path
 import random
+import re
 import shutil
 import signal
 import subprocess
@@ -22,10 +27,35 @@ import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import before_after  # noqa: E402
+import capture_app  # noqa: E402
+import design_tokens  # noqa: E402
+import preview_sizes  # noqa: E402
+import style_census  # noqa: E402
+
 SKILL = "mobile-ui-craft"
 PARTS = ("SKILL.md", "agents", "references", "scripts")
 TOOLS = "Bash,Read,Write,Edit,Glob,Grep,Skill,Agent,WebSearch,WebFetch"
 FIELDS = ("id", "prompt", "outputs", "task", "first_tap", "minutes")
+PHONE = (390, 844)
+# Every screen is looked at like this: size, text size, dark.
+CASES = {"first": (PHONE, 1.0, False), "small": ((320, 640), 1.0, False), "wide": ((430, 932), 1.0, False),
+         "large": (PHONE, 1.5, False), "dark": (PHONE, 1.0, True)}
+# One screen fills the picture, at twice the pixels.
+ALONE = ("header,figcaption{display:none!important}body{display:block!important;padding:0!important}"
+         "figure{border:0!important;border-radius:0!important;overflow:visible!important}"
+         "iframe{transform:scale(2);transform-origin:0 0}</style></head>")
+TALLEST = 4000
+# What a judge can tell from pictures. States and use without seeing are tried by hand and by the audit.
+SEEN = ("first_read", "composition", "type", "color", "identity", "finish", "task", "pressure", "system", "legible")
+SEATS = {
+    "person": "You are the person in this moment: {task} You know this work well and you are busy. You have never seen either app.",
+    "designer": "You are a visual designer with fifteen years of phone apps behind you. You are asked which of two proposals "
+                "should be built. The person who will use it: {task}",
+    "small": "You use a small, older phone and set the text larger because small text tires your eyes. Judge first from "
+             "small.png and large.png, then from the others. What you want to do: {task}",
+}
 
 
 def totals(folder):
@@ -200,6 +230,246 @@ def run(out, model, jobs, effort="high", claude="claude", only=()):
         return [name for name, ok in zip(todo, pool.map(one, todo)) if ok]
 
 
+def tall_sheet(source):
+    """A sheet whose frame reports how tall the page is, in place of the audit."""
+    before, preview_sizes.AUDIT_SCRIPT = preview_sizes.AUDIT_SCRIPT, Path(__file__).with_name("height.js")
+    try:
+        return preview_sizes.comparison([("screen", source)], (PHONE,))
+    finally:
+        preview_sizes.AUDIT_SCRIPT = before
+
+
+def photograph(sheet, size, picture=None):
+    """Save one screen at twice the pixels. Return what its frame reports, or None when it stays silent."""
+    sheet = sheet.replace("</style></head>", ALONE, 1)
+    reports, _, _ = preview_sizes.render(preview_sizes.find_browser(), sheet, (2 * size[0], 2 * size[1]), 1, picture)
+    return reports.get("frame-1")
+
+
+def built(workspace, target):
+    """Export an app's web build outside its folder. Return the reason when that fails."""
+    try:
+        done = subprocess.run(["npm", "run", "build:web", "--", "--output-dir", str(target)], cwd=str(workspace), timeout=600,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, CI="1"))
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return str(error)
+    return None if (target / "index.html").is_file() else done.stdout.decode("utf-8", "replace").strip()[-300:]
+
+
+def look(reports):
+    """The three things that make two apps feel alike: typeface, ground and the usual corner."""
+    found = style_census.findings(reports)
+    corners = [value for value in found["corners"] if value != "full"]
+    return {"typeface": (found["families"] or [""])[0], "ground": (found["areas"] or [("", 0)])[0][0],
+            "corner": (corners or [""])[0]}
+
+
+def token_file(workspace):
+    """The run's own design tokens, when it saved some in the standard format."""
+    for path in sorted(workspace.rglob("*.json")):
+        if not {".claude", "node_modules"} & set(path.relative_to(workspace).parts) and "token" in path.name:
+            try:
+                return design_tokens.load(path)
+            except (design_tokens.TokenError, ValueError, OSError):
+                continue
+    return None
+
+
+def collect(out, jobs=4):
+    """Photograph, audit and count every screen the runs made. Also saved as collected.json."""
+    key = json.loads((out / "key.json").read_text())
+    briefs = json.loads((out / "briefs.json").read_text(encoding="utf-8"))
+    found, pages, apps = {}, {}, {}
+    for name, entry in key.items():
+        workspace, brief = out / name, briefs[entry["brief"]]
+        if not (workspace / "usage.json").is_file():
+            continue
+        usage = json.loads((workspace / "usage.json").read_text())
+        one = found[name] = dict(arm=entry["arm"], brief=entry["brief"], **usage, missing={}, audit={}, findings={})
+        limit = " The session was stopped at its limit." if usage["stopped"] else ""
+        for screen, path in brief["outputs"].items():
+            if (workspace / path).is_file():
+                pages[name, screen] = (workspace / path).read_text(encoding="utf-8-sig")
+            else:
+                one["missing"][screen] = f"{path} was not made.{limit}"
+        for screen, route in brief.get("routes", {}).items():
+            target = out / "builds" / name
+            shutil.rmtree(str(target), ignore_errors=True)
+            reason = built(workspace, target)
+            if reason is None:
+                apps[name, screen] = target, route
+            else:
+                one["missing"][screen] = f"The app did not build.{limit} {reason}"
+
+    def picture(where, case):
+        folder = out / "pictures" / where[0] / where[1]
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / f"{case}.png"
+
+    def page_shot(shot):
+        where, case, sheet, size = shot
+        return where, case, photograph(sheet, size, picture(where, case))
+
+    def app_shot(shot):
+        where, case = shot
+        (folder, route), (size, scale, dark) = apps[where], CASES[case]
+        server = capture_app.serve(folder, {"frame": "frame-1", "textScale": scale, "dark": dark})
+        try:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            sheet = capture_app.sheet(preview_sizes.frames_for([("app", "")], (size,)), route, [server])
+            return where, case, photograph(sheet, size, picture(where, case))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    with ThreadPoolExecutor(jobs) as pool:
+        heights = pool.map(lambda sheet: photograph(sheet, PHONE), [tall_sheet(source) for source in pages.values()])
+        tall = {where: min((report or {"height": 0})["height"], TALLEST) for where, report in zip(pages, heights)}
+        shots = [(where, case, preview_sizes.comparison([("screen", source)], (size,), text_scale=scale, dark=dark), size)
+                 for where, source in pages.items() for case, (size, scale, dark) in CASES.items()]
+        shots += [(where, "whole", preview_sizes.comparison([("screen", source)], ((PHONE[0], tall[where]),)), (PHONE[0], tall[where]))
+                  for where, source in pages.items() if tall[where] > PHONE[1] + 40]
+        taken = list(pool.map(page_shot, shots)) + list(pool.map(app_shot, [(where, case) for where in apps for case in CASES]))
+    for (name, screen), case, report in taken:
+        if case != "whole":
+            found[name]["audit"].setdefault(screen, {})[case] = None if report is None else sum(report["counts"].values())
+            found[name]["findings"].setdefault(screen, {})[case] = [] if report is None else report["findings"]
+    for name, one in found.items():
+        files = [out / name / path for path in briefs[one["brief"]]["outputs"].values() if (out / name / path).is_file()]
+        if files:
+            reports, tokens = style_census.measure(files), token_file(out / name)
+            one["look"] = look(reports)
+            one["styles"] = {kind: value for kind, value in style_census.findings(reports, tokens).items() if kind != "outside"}
+    (out / "collected.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return json.loads((out / "collected.json").read_text(encoding="utf-8"))
+
+
+def criteria():
+    """The rows of the skill's own scoring guide that can be judged from pictures."""
+    text = (ROOT / "references/scoring.md").read_text(encoding="utf-8")
+    return "\n".join(re.search(rf"^\| `{name}` (\|.*)$", text, re.M).expand(rf"| {name} \1") for name in SEEN)
+
+
+def pairs(out, seed):
+    """One folder for each screen that both versions made, with the sides mixed. The key stays outside."""
+    found = json.loads((out / "collected.json").read_text(encoding="utf-8"))
+    briefs = json.loads((out / "briefs.json").read_text(encoding="utf-8"))
+    made = {}
+    for name, one in sorted(found.items()):
+        for screen in one["audit"]:
+            made.setdefault((one["brief"], screen), {})[one["arm"]] = out / "pictures" / name / screen
+    chance, key, blind = random.Random(seed), {}, out / "blind"
+    shutil.rmtree(str(blind), ignore_errors=True)
+    template = (Path(__file__).with_name("judge.md")).read_text(encoding="utf-8")
+    for (brief, screen), sides in sorted(made.items()):
+        if len(sides) != 2:
+            continue
+        name, order = f"{chance.randrange(16 ** 4):04x}", sorted(sides)
+        chance.shuffle(order)
+        key[name] = {"brief": brief, "screen": screen, "A": order[0], "B": order[1]}
+        for side, arm in zip("AB", order):
+            (blind / name / side).mkdir(parents=True)
+            for picture in sides[arm].glob("*.png"):
+                if all((other / picture.name).exists() for other in sides.values()) or picture.stem == "whole":
+                    shutil.copy(str(picture), str(blind / name / side / picture.name))
+        words = template.format(request=briefs[brief]["prompt"], criteria=criteria())
+        (blind / name / "README.md").write_text(words, encoding="utf-8")
+    (out / "blind-key.json").write_text(json.dumps(key, indent=1) + "\n")
+    return blind
+
+
+def judge(out, model, second, jobs=4, effort="high", claude="claude", minutes=15):
+    """Three seats for each pair, each alone in a folder with pictures only. The last seat uses the second model."""
+    key = json.loads((out / "blind-key.json").read_text())
+    briefs = json.loads((out / "briefs.json").read_text(encoding="utf-8"))
+
+    def one(work):
+        name, seat = work
+        folder, tasks = out / "seats" / f"{name}-{seat}", briefs[key[name]["brief"]]["task"]
+        if not (folder / "judgment.json").exists():
+            shutil.rmtree(str(folder), ignore_errors=True)
+            shutil.copytree(str(out / "blind" / name), str(folder))
+            task = tasks.get(key[name]["screen"]) or "Someone builds an app from these parts."
+            words = SEATS[seat].format(task=task) + " Read README.md and do what it says."
+            cmd = [claude, "-p", "--model", second if seat == "small" else model, "--effort", effort, "--setting-sources", "project",
+                   "--strict-mcp-config", "--no-session-persistence", "--permission-mode", "acceptEdits", "--allowedTools", "Read Write Glob"]
+            with (out / "seats" / f"{name}-{seat}.log").open("wb") as log:
+                process = subprocess.Popen(cmd, cwd=str(folder), stdin=subprocess.PIPE, stdout=log, stderr=log, start_new_session=True)
+                try:
+                    process.communicate(words.encode("utf-8"), timeout=minutes * 60)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+        try:
+            return dict(json.loads((folder / "judgment.json").read_text(encoding="utf-8")), pair=name, seat=seat)
+        except (OSError, ValueError):
+            print(f"{name} {seat}: no answer", flush=True)
+            return None
+
+    with ThreadPoolExecutor(jobs) as pool:
+        picks = [pick for pick in pool.map(one, [(name, seat) for name in key for seat in SEATS]) if pick]
+    (out / "picks.json").write_text(json.dumps(picks, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return picks
+
+
+def summary(out, picks, only=()):
+    """Open the key: picks and scores by version. A screen a version did not make is a loss with its reason."""
+    key = json.loads((out / "blind-key.json").read_text())
+    found = json.loads((out / "collected.json").read_text(encoding="utf-8"))
+    arms = sorted({one["arm"] for one in found.values()}, reverse=True)
+    result = {"pairs": [], "total": {arm: 0 for arm in arms}, "close": [], "lost": [], "no_answer": [], "scores": {}}
+    scores = {}
+    for name, entry in key.items():
+        if only and entry["brief"] not in only:
+            continue
+        votes, title = {arm: 0 for arm in arms}, f"{entry['brief']}, {entry['screen']}"
+        cast = {pick["seat"]: pick for pick in picks if pick["pair"] == name}
+        for seat in SEATS:
+            if seat not in cast:
+                result["no_answer"].append(f"{title}: {seat}")
+                continue
+            votes[entry[cast[seat]["pick"].strip()[0].upper()]] += 1
+            for side in "AB":
+                for criterion, row in cast[seat]["scores"].get(side, {}).items():
+                    if isinstance(row, dict) and isinstance(row.get("score"), (int, float)):
+                        scores.setdefault(criterion, {arm: [] for arm in arms})[entry[side]].append(row["score"])
+        result["pairs"].append({"brief": entry["brief"], "screen": entry["screen"], "picks": votes})
+        if max(votes.values()) - min(votes.values()) == 1:
+            result["close"].append(title)
+    for one in found.values():
+        for screen, why in one["missing"].items():
+            if only and one["brief"] not in only:
+                continue
+            result["lost"].append({"arm": one["arm"], "brief": one["brief"], "screen": screen, "why": why})
+            result["pairs"].append({"brief": one["brief"], "screen": screen,
+                                    "picks": {arm: 0 if arm == one["arm"] else len(SEATS) for arm in arms}})
+    for pair in result["pairs"]:
+        for arm, votes in pair["picks"].items():
+            result["total"][arm] += votes
+    result["scores"] = {criterion: {arm: round(sum(row) / len(row), 2) for arm, row in rows.items() if row}
+                        for criterion, rows in scores.items()}
+    return result
+
+
+def same_ground(one, other):
+    """Two grounds feel the same when their distance in OKLab is under 0.03. Two near-whites do."""
+    (l1, c1, h1), (l2, c2, h2) = design_tokens.to_oklch(one), design_tokens.to_oklch(other)
+    apart = c1 ** 2 + c2 ** 2 - 2 * c1 * c2 * math.cos(math.radians(h1 - h2))
+    return math.hypot(l1 - l2, math.sqrt(max(0, apart))) < 0.03
+
+
+def alike(apps):
+    """Every two apps that share more than one of typeface, ground and corner."""
+    lines, names = [], sorted(apps)
+    for i, one in enumerate(names):
+        for other in names[i + 1:]:
+            a, b = apps[one], apps[other]
+            shared = [trait for trait in ("typeface", "ground", "corner") if a[trait] and b[trait] and (
+                same_ground(a[trait], b[trait]) if trait == "ground" else str(a[trait]).lower() == str(b[trait]).lower())]
+            if len(shared) > 1:
+                lines.append(f"{one} and {other}: {', '.join(shared)}")
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
@@ -214,12 +484,41 @@ def main():
     start.add_argument("--effort", default="high")
     start.add_argument("--jobs", type=int, default=4)
     start.add_argument("--only", nargs="+", default=[], metavar="BRIEF_OR_ARM")
+    look_at = steps.add_parser("collect", help="Photograph, check and count every finished screen")
+    look_at.add_argument("--out", type=Path, required=True)
+    look_at.add_argument("--jobs", type=int, default=4)
+    mix = steps.add_parser("pairs", help="Put both versions of each screen side by side, unnamed")
+    mix.add_argument("--out", type=Path, required=True)
+    mix.add_argument("--seed", type=int, required=True)
+    ask = steps.add_parser("judge", help="Ask three seats about each pair")
+    ask.add_argument("--out", type=Path, required=True)
+    ask.add_argument("--model", required=True)
+    ask.add_argument("--second", required=True, metavar="MODEL", help="Another model for one seat of the three")
+    ask.add_argument("--jobs", type=int, default=4)
+    tell = steps.add_parser("summary", help="Open the key and count")
+    tell.add_argument("--out", type=Path, required=True)
+    tell.add_argument("--only", nargs="+", default=[], metavar="BRIEF")
     args = parser.parse_args()
     if args.step == "prepare":
         key = prepare(load_briefs(args.briefs), dict(a.split("=", 1) for a in args.arm), args.out.resolve(), args.seed)
         print(f"{len(key)} runs in {args.out}")
         return 0
     out = args.out.resolve()
+    if args.step == "collect":
+        found = collect(out, args.jobs)
+        silent = [f"{name} {screen} {case}" for name, one in found.items() for screen, cases in one["audit"].items()
+                  for case, count in cases.items() if count is None]
+        print(f"{len(found)} runs in {out / 'collected.json'}" + "".join(f"\nNOT CHECKED: {line}" for line in silent))
+        return 3 if silent else 0
+    if args.step == "pairs":
+        print(pairs(out, args.seed))
+        return 0
+    if args.step == "judge":
+        picks = judge(out, args.model, args.second, args.jobs)
+        return 0 if len(picks) == len(SEATS) * len(json.loads((out / "blind-key.json").read_text())) else 3
+    if args.step == "summary":
+        print(json.dumps(summary(out, json.loads((out / "picks.json").read_text(encoding="utf-8")), args.only), indent=1, ensure_ascii=False))
+        return 0
     run(out, args.model, args.jobs, args.effort, only=args.only)
     left = [n for n in json.loads((out / "key.json").read_text()) if not (out / n / "usage.json").exists()]
     return 3 if left and not args.only else 0

@@ -4,6 +4,9 @@
   "outputs": {},
   "fixture": "../../fixtures/expo-orders",
   "minutes": 45,
+  "routes": {
+    "orders": "/"
+  },
   "task": {
     "orders": "Find the order of Lorna Abella, mark it packed, then undo that. After that, show only the packed orders."
   },

@@ -8,7 +8,8 @@ This folder is for people who change the skill. Nothing in the skill reads it.
 
 - `briefs/`: the requests. `brief.json` holds the words, the names the finished files must have, the task a person must be able to do on each screen, what counts as the right first tap, and the time limit. An `input/` folder is copied into the run.
 - `fixtures/expo-orders/`: a small app for the redesign and audit requests. Its Orders screen works and looks plain. Its Delivery screen has twelve planted faults, listed in `fixtures/expo-orders.key.json`.
-- `bench.py`: prepares the folders and starts the sessions.
+- `bench.py`: prepares the folders, starts the sessions, photographs and checks what they made, and counts the votes.
+- `judge.md`: what a judge is told. The criteria come from the skill's own scoring guide.
 
 People, shops and records are made up.
 
@@ -25,6 +26,24 @@ python benchmarks/bench.py run --out ../runs --model <model> --jobs 4
 ```
 
 Keep `--out` outside this repository. Each run gets a folder with a random name. `key.json` says which version made it, so do not open that file before the outputs are judged. A run that ended without a result, for example because the service was busy, is started again by the same command.
+
+```bash
+python benchmarks/bench.py collect --out ../runs
+```
+
+```bash
+python benchmarks/bench.py pairs --out ../runs --seed 11
+```
+
+```bash
+python benchmarks/bench.py judge --out ../runs --model <model> --second <another model>
+```
+
+```bash
+python benchmarks/bench.py summary --out ../runs
+```
+
+`collect` photographs every finished screen on three phone sizes, with text at 1.5 times and in dark, runs the audit on each and counts typefaces, tones, corners and spacing. `pairs` puts both versions of a screen in one folder as A and B, in a mixed order. Three judges then look at each pair alone: the person in that moment, a visual designer, and someone with a small phone and larger text. The last one is another model, because copies of one model tend to agree with each other. `summary` is the step that opens the key. A screen that a version did not make counts as a loss.
 
 A session gets the request word for word after the skill's name. It is also told that nobody can answer questions, how much time it has and under which names to save the finished files. Both versions are told the same.
 

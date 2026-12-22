@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -13,7 +14,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import bench  # noqa: E402
+import preview_sizes  # noqa: E402
 
 BRIEFS = sorted(p for p in (ROOT / "benchmarks/briefs").iterdir() if p.is_dir())
 IN_GIT = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(ROOT), stdout=subprocess.PIPE,
@@ -136,6 +139,179 @@ class Records(unittest.TestCase):
             (brief / "input/sale.json").write_text('{"items": [{"amount": 10}, {"amount": 5.5}], "total": 15}')
             with self.assertRaisesRegex(SystemExit, r"sale\.json.*15\.5"):
                 bench.load_briefs([brief])
+
+
+PAGE = """<!doctype html><!-- made by %s --><html><head><meta name="viewport" content="width=device-width"><style>
+body{margin:0;background:%s;color:#111;font:17px/24px Georgia}button{font:inherit;width:300px;height:52px;border:0;border-radius:14px;background:#0a4}
+p{margin:0;height:%dpx}</style></head><body><h1>Orders</h1><p>Two are due today.</p><button>Pack the first one</button></body></html>"""
+
+
+def finished(folder, runs, briefs, stopped=()):
+    """A folder as `run` leaves it. A run is {name: (arm, brief, {file: text})}."""
+    out = Path(folder)
+    (out / "key.json").write_text(json.dumps({n: {"arm": a, "brief": b, "commit": "c"} for n, (a, b, _) in runs.items()}))
+    (out / "briefs.json").write_text(json.dumps(briefs))
+    for name, (_, _, files) in runs.items():
+        for path, text in files.items():
+            (out / name / path).parent.mkdir(parents=True, exist_ok=True)
+            (out / name / path).write_text(text, encoding="utf-8")
+        (out / name).mkdir(exist_ok=True)
+        (out / name / "usage.json").write_text(json.dumps(
+            {"minutes": 3.5, "stopped": name in stopped, "turns": 9, "output_tokens": 700, "cost_usd": 0.4}))
+    return out
+
+
+def brief(name, outputs, **more):
+    return dict({"id": name, "prompt": f"Make the {name} screen", "outputs": outputs, "minutes": 1, "first_tap": {},
+                 "task": {screen: "Pack the first order." for screen in outputs}}, **more)
+
+
+@unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+class Collected(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        shop = {"shop": brief("shop", {"home": "final/home.html", "cart": "final/cart.html"})}
+        cls.out = finished(cls.tmp.name, {
+            "a1a1a1": ("old", "shop", {"final/home.html": PAGE % ("old", "#ffffff", 30), "final/cart.html": PAGE % ("old", "#ffffff", 1200)}),
+            "b2b2b2": ("new", "shop", {"final/home.html": PAGE % ("new", "#fdf6e3", 30)}),
+        }, shop, stopped=("b2b2b2",))
+        cls.found = bench.collect(cls.out)
+        cls.blind = bench.pairs(cls.out, seed=5)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_every_screen_is_photographed_in_every_condition(self):
+        folder = self.out / "pictures/a1a1a1/home"
+        self.assertEqual({p.stem for p in folder.iterdir()}, set(bench.CASES))
+        self.assertEqual(bench.before_after.png_size(folder / "small.png"), (640, 1280))
+        self.assertEqual({p.stem for p in (self.out / "pictures/a1a1a1/cart").iterdir()}, set(bench.CASES) | {"whole"})
+
+    def test_what_the_checks_found_stands_beside_the_cost(self):
+        one = self.found["a1a1a1"]
+        self.assertEqual((one["arm"], one["brief"], one["minutes"], one["output_tokens"]), ("old", "shop", 3.5, 700))
+        self.assertEqual(set(one["audit"]["home"]), set(bench.CASES))
+        self.assertEqual(one["look"], {"typeface": "Georgia", "ground": "#ffffff", "corner": "14px"})
+        self.assertEqual(json.loads((self.out / "collected.json").read_text()), self.found)
+
+    def test_a_missing_screen_is_named_with_its_reason(self):
+        self.assertEqual(self.found["a1a1a1"]["missing"], {})
+        self.assertEqual(self.found["b2b2b2"]["missing"], {"cart": "final/cart.html was not made. The session was stopped at its limit."})
+
+    def test_judges_see_two_sides_and_no_version(self):
+        key = json.loads((self.out / "blind-key.json").read_text())
+        self.assertEqual([(e["brief"], e["screen"], {e["A"], e["B"]}) for e in key.values()], [("shop", "home", {"old", "new"})])
+        folder = self.blind / next(iter(key))
+        self.assertEqual({p.name for p in folder.iterdir()}, {"A", "B", "README.md"})
+        self.assertEqual({p.name for p in (folder / "A").iterdir()}, {p.name for p in (folder / "B").iterdir()})
+        text = (folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Make the shop screen", text)
+        for name in bench.SEEN:
+            self.assertIn(f"| {name} |", text)
+        self.assertNotRegex(text, r"(?i)\b(old|version|skill|before|after)\b")
+
+
+@unittest.skipUnless(preview_sizes.find_browser() and shutil.which("npm"), "Needs a browser and npm")
+class App(unittest.TestCase):
+    def test_a_changed_app_is_built_and_photographed(self):
+        """The build command here copies a page, the way a web export leaves one."""
+        make = "node -e \"const f=require('fs'),d=process.argv.at(-1);f.mkdirSync(d,{recursive:true});f.copyFileSync('app.html',d+'/index.html')\" --"
+        package = json.dumps({"name": "x", "version": "1.0.0", "scripts": {"build:web": make}})
+        app = brief("app", {}, fixture="x", task={"orders": "Pack one."}, routes={"orders": "/"})
+        with tempfile.TemporaryDirectory() as folder:
+            out = finished(folder, {"c3c3c3": ("old", "app", {"package.json": package, "app.html": PAGE % ("old", "#fff", 30)}),
+                                    "d4d4d4": ("new", "app", {"package.json": '{"name":"x","version":"1.0.0"}'})}, {"app": app})
+            found = bench.collect(out)
+            self.assertEqual(set(found["c3c3c3"]["audit"]["orders"]), set(bench.CASES))
+            self.assertTrue((out / "pictures/c3c3c3/orders/first.png").is_file())
+            self.assertIn("The app did not build", found["d4d4d4"]["missing"]["orders"])
+
+
+class Judged(unittest.TestCase):
+    """Three seats for each pair, with a stand-in for the Claude Code command."""
+
+    def test_every_seat_answers_alone_and_one_uses_the_second_model(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = finished(folder, {}, {"shop": brief("shop", {"home": "final/home.html"})})
+            (out / "blind/0a0a/A").mkdir(parents=True)
+            (out / "blind/0a0a/README.md").write_text("Look at A and B")
+            (out / "blind-key.json").write_text(json.dumps({"0a0a": {"brief": "shop", "screen": "home", "A": "new", "B": "old"}}))
+            fake = out / "claude"
+            fake.write_text("#!/bin/sh\ncat > words.txt\necho \"$@\" > flags.txt\n[ -d A ] || exit 1\n"
+                            "echo '{\"pick\": \"A\", \"scores\": {}}' > judgment.json\n")
+            fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+            with contextlib.redirect_stdout(io.StringIO()):
+                picks = bench.judge(out, "first-model", "second-model", jobs=3, claude=str(fake))
+            self.assertEqual({(p["pair"], p["seat"], p["pick"]) for p in picks}, {("0a0a", seat, "A") for seat in bench.SEATS})
+            flags = [(out / "seats" / f"0a0a-{seat}/flags.txt").read_text() for seat in bench.SEATS]
+            self.assertEqual(sorted("second-model" in f for f in flags), [False, False, True])
+            words = (out / "seats/0a0a-person/words.txt").read_text()
+            self.assertIn("Pack the first order.", words)
+            self.assertNotRegex(words, r"(?i)\b(old|new|version)\b")
+
+
+def card(**scores):
+    return {name: {"score": score, "see": "x"} for name, score in scores.items()}
+
+
+class Summed(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        (self.out / "blind-key.json").write_text(json.dumps({
+            "0a0a": {"brief": "shop", "screen": "home", "A": "new", "B": "old"},
+            "0b0b": {"brief": "shop", "screen": "cart", "A": "old", "B": "new"}}))
+        (self.out / "collected.json").write_text(json.dumps({
+            "a1a1a1": {"arm": "old", "brief": "shop", "minutes": 4, "output_tokens": 900, "missing": {"pay": "final/pay.html was not made."}},
+            "b2b2b2": {"arm": "new", "brief": "shop", "minutes": 6, "output_tokens": 1100, "missing": {}}}))
+        self.picks = [
+            {"pair": "0a0a", "seat": "person", "pick": "A", "scores": {"A": card(type=3), "B": card(type=2)}},
+            {"pair": "0a0a", "seat": "designer", "pick": "A", "scores": {"A": card(type=3, color=2), "B": card(type=2, color=3)}},
+            {"pair": "0a0a", "seat": "small", "pick": "B", "scores": {}},
+            {"pair": "0b0b", "seat": "person", "pick": "B", "scores": {"A": card(type=2), "B": card(type=4)}},
+            {"pair": "0b0b", "seat": "designer", "pick": "B", "scores": {}},
+            {"pair": "0b0b", "seat": "small", "pick": "B", "scores": {}}]
+
+    def test_picks_are_counted_by_version(self):
+        found = bench.summary(self.out, self.picks)
+        self.assertEqual({p["screen"]: p["picks"] for p in found["pairs"]},
+                         {"home": {"old": 1, "new": 2}, "cart": {"old": 0, "new": 3}, "pay": {"old": 0, "new": 3}})
+        self.assertEqual(found["total"], {"old": 1, "new": 8})
+
+    def test_one_vote_apart_is_called_close(self):
+        self.assertEqual(bench.summary(self.out, self.picks)["close"], ["shop, home"])
+
+    def test_a_screen_nobody_made_is_a_loss_with_its_reason(self):
+        found = bench.summary(self.out, self.picks)
+        self.assertEqual(found["lost"], [{"arm": "old", "brief": "shop", "screen": "pay", "why": "final/pay.html was not made."}])
+
+    def test_scores_are_averaged_for_each_criterion(self):
+        self.assertEqual(bench.summary(self.out, self.picks)["scores"],
+                         {"type": {"old": 2.0, "new": 3.33}, "color": {"old": 3.0, "new": 2.0}})
+
+    def test_a_missing_vote_is_named_and_not_guessed(self):
+        found = bench.summary(self.out, self.picks[:-1])
+        self.assertEqual(found["no_answer"], ["shop, cart: small"])
+        self.assertEqual(found["total"], {"old": 1, "new": 7})
+
+    def test_some_briefs_can_be_kept_apart(self):
+        self.assertEqual(bench.summary(self.out, self.picks, only=["bank"])["pairs"], [])
+
+
+class Alike(unittest.TestCase):
+    def test_two_apps_may_share_one_trait_and_no_more(self):
+        apps = {"bus": {"typeface": "Archivo", "ground": "#ffffff", "corner": "12"},
+                "cinema": {"typeface": "Archivo", "ground": "#fbfbf9", "corner": "4"},
+                "crew": {"typeface": "Overpass", "ground": "#f0d9b5", "corner": "12"}}
+        self.assertEqual(bench.alike(apps), ["bus and cinema: typeface, ground"])
+
+    def test_near_whites_are_one_ground_and_a_tint_is_not(self):
+        self.assertTrue(bench.same_ground("#ffffff", "#f8f7f4"))
+        self.assertFalse(bench.same_ground("#ffffff", "#f2ecdf"))
+        self.assertFalse(bench.same_ground("#0b3b45", "#0b3b2a"))
 
 
 if __name__ == "__main__":
