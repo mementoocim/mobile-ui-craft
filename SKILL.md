@@ -1,39 +1,77 @@
 ---
 name: mobile-ui-craft
-description: Design, prototype, build, redesign or critique Android and iOS screens and flows, including short briefs like “gawan mo ako ng home screen para sa podcast app.” Detect SwiftUI, UIKit, Compose, Android Views, React Native, Expo, Flutter and shared mobile UI. Refine typography, assets and motion and review rendered screens. Autopilot by default. Excludes web-only and backend-only work.
+description: Use when designing, prototyping, building, redesigning, refining or critiquing a mobile app screen or flow for Android, iOS or a shared framework, including one-line briefs such as “make a home screen for a podcast app” or “gawan mo ako ng home screen”. Covers SwiftUI, UIKit, Jetpack Compose, Android Views, React Native, Expo, Flutter, Kotlin Multiplatform, Ionic, Capacitor, NativeScript, .NET MAUI and HTML phone mockups. Not for web-only pages or backend-only work.
 ---
 
 # Mobile UI Craft
+
+The screen's structure comes from what one person needs to do in one moment. Its identity comes from the product's own material. Neither comes from the app category.
 
 Use the user's language. Work on the requested screen or flow. A UI audit, discussion, research request or mockup request stays within that scope even in Autopilot. Preserve business logic, app data, permissions, integrations, navigation contracts, brand assets and unrelated edits. Never turn a design request into a release or platform migration.
 
 ## Choose the mode before editing
 
 - **Autopilot is the default.** For implementation requests, choose one direction, explain it briefly, implement it and verify it. No design approval checkpoint. Keep explicit limits such as “audit only” or “no dependency changes.”
-- **Design Exploration** activates on “explore”, “design exploration”, “show options first”, “tatlong design muna” or equivalent intent to compare alternatives. Use [the concept workflow](references/exploration.md). Show three distinct visual concepts by default, recommend one, then wait for a choice before editing the app. Respect an explicit count. If the user already delegated the choice and implementation, show the alternatives, select one and proceed.
+- **Design Exploration** activates on “explore”, “design exploration”, “show options first”, “tatlong design muna” or equivalent intent to compare alternatives. Follow [the concept workflow](references/exploration.md). Show three structurally different concepts by default, recommend one, then wait for a choice before editing the app. Respect an explicit count. If the user already delegated the choice and implementation, show the alternatives, select one and proceed.
 - Follow-ups inherit the prior selection. “B”, “option 2” or “combine A with C” after an implementation request authorizes that direction within the original scope. If the original request was mockups only, keep working on mockups. A fresh request defaults back to Autopilot.
 
-## Detect the target automatically
+## 1. Find the target
 
-For standalone concepts or a new app with no existing code, skip the scan. Use the specified platform or label a platform-neutral mockup. Distinguish supplied functionality from proposed ideas. Ask about the target only if required to implement the request.
+**No app code.** Skip detection. Make a viewable, self-contained HTML mockup with fictional content, even when no platform or palette was given. Use the named platform or stay platform-neutral. Do not send a style questionnaire. Never infer a phone OS from the development computer.
 
-1. For an existing app, start at the requested screen and its owning app module. Inspect project instructions, current changes and existing UI examples. From the app directory run `python "<skill-directory>/scripts/detect_mobile.py" .` or use `python3`. Resolve the skill directory from the loaded SKILL.md, using an absolute path. Optional `--screen path/to/Screen.kt` is relative to the app directory. The helper reads local files only. If unavailable, use [manual detection](references/platforms.md).
-2. Reconcile the helper's evidence with active build targets, dependencies, imports and the route that renders the screen. Folders alone can be wrappers. Confirm the installed versions, min OS and project conventions before selecting APIs. In a monorepo narrow the scan to the app. For shared targets, keep one brand and adapt interactions on each supported OS. When explicitly scoped to one platform, protect the other.
-3. Infer product, primary user action and constraints from real UI, strings and design tokens. State your target, evidence and design priority briefly. Ask only when unresolved choices materially affect the work, such as a blank project without a specified platform. Do not infer a phone OS from the development computer.
+**Existing app.** Start at the requested screen and its owning module.
 
-## Design from a short brief
+1. Read project instructions, current changes and neighboring screens. From the app directory run the read-only detector, or use [manual detection](references/platforms.md#detect-by-hand) without Python. `<skill>` is the directory that contains this SKILL.md, as an absolute path. Use `python` where `python3` is missing.
 
-For new screens, redesigns and concepts, read [design and iteration](references/design.md). Use this process in both modes. Keep small fixes scoped.
+   ```sh
+   python3 "<skill>/scripts/detect_mobile.py" . --screen path/to/Screen.kt
+   ```
 
-- Fill in routine visual choices yourself. Infer one plausible user moment, the content that matters now and what changes after the first tap. Use the user's constraints first. For a standalone request to see a screen, make a viewable mockup with fictional content, even if no platform or palette was specified. Do not request a style questionnaire.
-- Inspect the app and supplied references first. Before picking colors or looking at the bundled examples, use [layout selection](references/design.md#choose-a-layout-from-the-task) to choose an arrangement from the task. Consider a structurally different alternative. In Autopilot decide quietly and deliver one result per requested app. In Design Exploration compare alternatives for the same task.
-- For a quality benchmark, compare the finished draft to [Papel and Tinig](references/papel-tinig.png) when image viewing is available. Borrow standards for legibility, craft and useful interactions. Their shared pattern of large artwork above rows is a poor default for unrelated jobs.
-- For multiple products, check [layout differences](references/verify.md#compare-layouts) at the same viewport. Derive each independently. Inside one product retain its visual language and familiar navigation.
+2. Reconcile its evidence with build targets, imports and the route that renders the screen. Folders alone can be wrappers. Confirm installed versions and minimum OS before selecting APIs. In a monorepo narrow the scan to the app.
+3. Build in the app's own framework and components. Never deliver an HTML mockup when the user asked to change the app. For shared code keep one brand and adapt interactions on each OS. When scoped to one platform, protect the other.
 
-## Build, inspect and refine
+State the target, the evidence and the design priority in a sentence or two. Ask only when an unresolved choice materially changes the work, such as code for a blank project without a platform.
 
-- Use synthetic records for previews. Keep real invoices, private information and credentials out of screenshots. Never send project data to design services by default.
-- Preserve the app's components and typography where they work. Use the [platform catalog](references/platforms.md) for framework, library, icon, font and motion decisions. See [optional sources](references/sources.md) for precedents. No extra skill or service is required.
-- In an existing app, address the main friction in its actual framework. Preserve edits, confirmation steps and recovery. For standalone previews, prefer a self-contained file with the main interaction and realistic state changes. Respect explicit requests for static work. Label simulations.
-- For self-contained HTML mockups, use the [size viewer](scripts/preview_sizes.py) described in the verification guide when available. Exercise the layout at actual viewport widths. Scaling down one screenshot hides reflow problems.
-- Use the [verification checklist](references/verify.md). Inspect the rendered result at phone size, including a less flattering state. Revise visible issues and recheck. Provide the preview or screenshots when safe. State what you tested, assumptions and gaps. Keep mockup, build, simulator and device evidence separate. If rendering or viewing fails, report visual quality as unverified.
+## 2. Settle the structure before the style
+
+Read [design](references/design.md) for new screens, redesigns and concepts. Keep small fixes scoped. Then settle the layout note before any markup or styling. It needs no approval.
+
+**A mockup file starts with it**, right after the doctype. Follow-up requests and other agents read it there.
+
+```html
+<!doctype html>
+<!-- Layout note
+Moment: who is holding the phone, what just happened, what they need next
+Together: the information that must be visible at the same time
+Shape: the arrangement chosen, the structurally different one rejected, and why
+Pressure: what shrinks, wraps or scrolls away first, and what never leaves
+-->
+```
+
+**In an existing app**, put the same four lines in your reply and keep them out of the source. The Shape line can name the existing pattern you kept.
+
+## 3. Build it
+
+- Use synthetic records. Keep real documents, private information and credentials out of screenshots. Never send project data to design services by default.
+- Use the [platform guide](references/platforms.md) for framework, adaptive layout, icon, type and motion decisions. [Optional sources](references/sources.md) list outside precedents. No extra skill or service is required.
+- Make the main interaction work with realistic state changes. Respect explicit requests for static work. Label simulations.
+
+## 4. Look at it under pressure
+
+A good first screen at one size proves little. For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. The tool needs only Python and an installed Chrome, Chromium or Edge.
+
+```sh
+python3 "<skill>/scripts/preview_sizes.py" home.html r1.html --capture r1.png --audit
+python3 "<skill>/scripts/preview_sizes.py" home.html r2.html --text-scale 1.5 --capture r2.png --audit
+python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-action" --capture r3.png --audit
+```
+
+They show three phone sizes, larger system text, and the state after the main tap. Add `--dark` when the design has a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, request approval to run it or use the browser tool you have.
+
+For native and shared apps, use the project's previews, screenshot tests, simulator or emulator to look at the same three conditions.
+
+Then work through [the review](references/verify.md). Fix problems at their source and look again. An audit with nothing flagged is not a design verdict, so judge the picture too.
+
+## 5. Hand off
+
+Provide the preview or screenshots when safe. Say what changed, the key decision, what you tested and what remains untested. Keep mockup, build, simulator and device evidence separate. If rendering or viewing failed, report visual quality as unverified.

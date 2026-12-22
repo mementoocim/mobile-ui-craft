@@ -6,18 +6,31 @@ A request for three different apps is a batch of three briefs. Produce one desig
 
 ## Produce a fair comparison
 
-Apply the [design guidance](design.md) and [visual checks](verify.md) to each option. Compare the first thing seen and the first action taken in each. If two options still read the same with color removed, revisit their structure. Keep one coherent brand. When exploring separate jobs such as scanning and reviewing, label the different goals and avoid claiming a faster path without testing the same task.
+1. **Fix the constants.** Use the same screen, task, viewport, synthetic records and UI state for every option. Keep brand colors, the real logo when available, required fields, validation and confirmation steps.
+2. **Write one [layout note](../SKILL.md#2-settle-the-structure-before-the-style) per concept before drawing any.** Default to three, labeled A, B and C. Each must answer a different question about the task. If two Shape lines could describe the same screen, replace one. A new color, typeface or card style is not a new concept.
 
-1. Pick the same representative screen, task, viewport, realistic synthetic content and UI state for every option. Retain recognizable brand colors and the real logo when available. Respect required fields, privacy, validation and explicit confirmation steps.
-2. Default to three concepts labeled A, B and C. Change the information hierarchy, density, navigation or interaction pattern. Recoloring one layout is insufficient. Choose dimensions that fit the product.
-3. Render comparable visuals. Prefer working previews or an offline, responsive HTML comparison with three phone-sized artboards, inline assets, legible labels and a stacked narrow-screen layout. SVG or individual mockups are also useful. Show or link the result. Label simulations clearly. If no rendering or file tools exist, provide three structured screen wireframes directly in the response and disclose the limitation.
-4. Check each for clipping, hierarchy, reachability and fidelity to the task. State one advantage and one tradeoff per concept. Recommend one using the same user goal for all three. Ask which concept or combination to use, then stop before app changes unless the user already authorized choosing and implementing.
-5. Carry the selected hierarchy and interactions into the actual framework. Reuse components, verify against the chosen concept and explain necessary platform adaptations.
+   | Vary | For example |
+   | --- | --- |
+   | What leads | The next item, the whole set, or the exception |
+   | How content occupies space | A surface, a table, a sequence, a single object |
+   | Where the action happens | In place, in a dock, on a second step |
+   | How much is visible | Dense overview, or one thing with depth |
 
-## Example for invoice review
+3. **Render them side by side** and look at the picture. The second command blurs and grays the screens so only structure remains. If two still read the same, rework one.
 
-- **A · Quick review** puts supplier, date and total above editable fields and a persistent review action. Fast for routine scans, less space for the document.
-- **B · Document first** pairs the source preview with a draggable details sheet. Strong visual comparison, fewer fields visible at once.
-- **C · Exceptions first** leads with uncertain or missing values and groups verified fields below. Prioritizes corrections, requires reliable review flags. Use existing validation signals or label this as a proposed dependency.
+   ```sh
+   python3 "<skill>/scripts/preview_sizes.py" a.html compare.html --compare b.html c.html --capture compare.png --audit
+   python3 "<skill>/scripts/preview_sizes.py" a.html squint.html --compare b.html c.html --squint --capture squint.png
+   ```
 
-For another product derive the directions from its task. Do not hard-code invoice concepts or add invented AI confidence to a production interface.
+   Run the [pressure checks](../SKILL.md#4-look-at-it-under-pressure) on every option so none wins on polish alone. If no rendering or file tools exist, provide three structured wireframes in the response and disclose the limitation.
+4. **Recommend one.** Give one advantage and one tradeoff per concept, judged against the same user goal. Do not claim a faster path without testing the same task. Show or link the comparison, ask which concept or combination to use, then stop. Continue only if the user already authorized choosing and implementing.
+5. **Carry the choice into the real framework.** Reuse components, verify against the chosen concept and explain necessary platform adaptations.
+
+## Two worked examples
+
+**Reviewing a scanned document.** A, *quick review*, puts the key values above editable fields with a persistent action. Fast for routine scans, less room for the document. B, *document first*, pairs the source with a draggable details sheet. Strong for comparing, fewer fields at once. C, *exceptions first*, leads with missing or conflicting values and folds the rest. Best for corrections, but it depends on reliable flags. Use existing validation signals or label the flags as a proposed dependency.
+
+**Choosing a class at a gym.** A, *timetable*, aligns times down one edge and shows remaining spots. Best for a fixed free hour. B, *by coach*, leads with people and their next session. Best for regulars, slower for a given time. C, *my week*, shows open gaps around what is already booked. Best for planning, weak for a first visit.
+
+Derive directions from the product at hand. Do not reuse these layouts by habit or add invented AI confidence to a production interface.

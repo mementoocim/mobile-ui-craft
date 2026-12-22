@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 SKIP = set(".git .gradle .idea .dart_tool .expo .next node_modules build dist target vendor Pods DerivedData Carthage coverage .build .swiftpm .venv venv __pycache__ .cache .kotlin .pub-cache .cxx".split())
-META = set("package.json pubspec.yaml build.gradle build.gradle.kts AndroidManifest.xml project.pbxproj Podfile app.json settings.gradle.kts settings.gradle libs.versions.toml".split())
-SOURCE = set(".swift .kt .java .m .mm .xml .tsx .jsx .ts .js .dart .storyboard .xib".split())
+META = set("package.json pubspec.yaml build.gradle build.gradle.kts AndroidManifest.xml project.pbxproj Podfile app.json settings.gradle.kts settings.gradle libs.versions.toml Info.plist project.yml".split())
+SOURCE = set(".swift .kt .java .m .mm .xml .tsx .jsx .ts .js .dart .storyboard .xib .csproj .xaml .vue .svelte".split())
 RULES = {
     "SwiftUI": (".swift", r"\bimport\s+SwiftUI\b|:\s*SwiftUI\.View\b"),
     "UIKit": (".swift .m .mm .storyboard .xib", r"\bimport\s+UIKit|UIKit/|UIViewController|cocoaTouch|UIHostingController"),
@@ -15,15 +15,30 @@ RULES = {
     "Android Views": (".kt .java .xml", r"\b(setContentView|ViewBinding|findViewById)\b|import android\.widget\.|<androidx\.|<((Linear|Relative|Frame|Constraint)Layout|TextView|Button|ScrollView|layout)\b"),
     "React Native": (".js .jsx .ts .tsx", r"""(?:from\s*|require\(\s*)['"]react-native['"]"""),
     "Expo": (".js .jsx .ts .tsx", r"""(?:from\s*|require\(\s*)['"]expo(?:-router)?['"]"""),
+    "Capacitor": (".ts .js .jsx .tsx .vue .svelte", r"""(?:from\s*|require\(\s*)['"]@capacitor/"""),
+    "Ionic": (".ts .js .jsx .tsx .vue .svelte", r"""(?:from\s*|require\(\s*)['"]@ionic/"""),
+    "NativeScript": (".ts .js .vue .svelte .xml", r"""['"]@nativescript/core|nativescript\.org/tns"""),
+    ".NET MAUI": (".csproj .xaml", r"<UseMaui>\s*true|dotnet/2021/maui"),
     "Flutter": (".dart", r"package:flutter/"),
     "Compose Multiplatform": (".kts .gradle .toml", r"org\.jetbrains\.compose\b|compose\.multiplatform"),
     "Kotlin Multiplatform": (".kts .gradle .toml", r"kotlin\(.multiplatform.|org\.jetbrains\.kotlin\.multiplatform|kotlin-multiplatform"),
 }
+PACKAGES = {"react-native":"React Native","expo":"Expo","@capacitor/core":"Capacitor","@ionic/react":"Ionic","@ionic/vue":"Ionic","@ionic/angular":"Ionic","@nativescript/core":"NativeScript","cordova-android":"Cordova","cordova-ios":"Cordova"}
+SHARED = ("React Native","Flutter","Expo","Kotlin Multiplatform","Compose Multiplatform","Capacitor","Ionic","Cordova","NativeScript",".NET MAUI")
+WEBVIEW = ("Capacitor","Ionic","Cordova")
+# Declared minimum OS. A variable or build setting can still override it.
+MINIMUMS = (
+    ("Android minSdk", (".gradle",".kts"), r"\bminSdk(?:Version)?\s*(?:=|\(|\s)\s*(\d{2})\b"),
+    ("Android minSdk", (".toml",), r"(?mi)^\s*(?:android-?)?min-?sdk\s*=\s*[\"'](\d{2})[\"']"),
+    ("iOS", (".pbxproj",), r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*([\d.]+)"),
+    ("iOS", (".swift",), r"\.iOS\(\s*\.v(\d+(?:_\d+)?)\s*\)|\.iOS\(\s*\"([\d.]+)\""),
+    ("iOS", ("Podfile",), r"platform\s*:ios\s*,\s*['\"]([\d.]+)"),
+)
 def linked(p):
     return p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction()) or bool(getattr(p.lstat(), "st_file_attributes", 0) & 1024)
 
 def inspect(root, screen=None, limit=3500):
-    evidence, targets, versions, warnings = {}, {}, {}, []
+    evidence, targets, versions, minimums, warnings = {}, {}, {}, {}, []
     files, skipped = [], 0
     if screen:
         screen = (root / screen).resolve()
@@ -78,10 +93,10 @@ def inspect(root, screen=None, limit=3500):
                 if isinstance(cfg,dict):
                     record(evidence,"Expo")
                     platforms=cfg.get("platforms")
-                    if isinstance(platforms,list):
-                        for key,label in (("android","Android"),("ios","iOS")):
-                            if key in platforms:
-                                record(targets,label)
+                    # Expo builds for both phones when the list is omitted.
+                    for key,label in (("android","Android"),("ios","iOS")):
+                        if not isinstance(platforms,list) or key in platforms:
+                            record(targets,label)
             except ValueError:
                 warnings.append("Unreadable manifest: "+rel)
         if p.name=="package.json":
@@ -91,18 +106,35 @@ def inspect(root, screen=None, limit=3500):
             except (ValueError,TypeError,AttributeError):
                 warnings.append("Unreadable manifest: "+rel)
                 continue
-            for key,label in (("react-native","React Native"),("expo","Expo")):
+            for key,label in (("@capacitor/android","Android"),("cordova-android","Android"),("@nativescript/android","Android"),("@capacitor/ios","iOS"),("cordova-ios","iOS"),("@nativescript/ios","iOS")):
+                if key in deps:
+                    record(targets,label)
+            for key,label in PACKAGES.items():
                 if key in deps:
                     record(evidence,label)
-            for key in ("react-native","expo","@expo/ui","react-native-reanimated","react-native-gesture-handler","react-native-skia","@shopify/react-native-skia","nativewind","tamagui"):
+            for key in ("react-native","expo","@expo/ui","react-native-reanimated","react-native-gesture-handler","react-native-skia","@shopify/react-native-skia","nativewind","tamagui","@capacitor/core","@ionic/react","@ionic/vue","@ionic/angular","@nativescript/core"):
                 ver=deps.get(key)
                 if isinstance(ver,str) and re.fullmatch(r"[~^<>=*0-9.a-zA-Z +|-]{1,50}",ver):
                     versions.setdefault(rel,{})[key]=ver
         if p.name=="pubspec.yaml" and re.search(r"(?m)^\s*sdk:\s*flutter\b",s):
             record(evidence,"Flutter")
+            sdk=re.search(r"(?m)^\s*flutter:\s*[\"']?([~^<>=.\d ]+\d)",s)
+            if sdk:
+                versions.setdefault(rel,{})["flutter"]=sdk.group(1).strip()
+        if p.suffix==".csproj" and "<UseMaui>" in s:
+            for key,label in (("-android","Android"),("-ios","iOS")):
+                if key in s:
+                    record(targets,label)
+        for label,suffixes,pattern in MINIMUMS:
+            if p.suffix in suffixes or p.name in suffixes:
+                for found in re.finditer(pattern,s):
+                    value=next(g for g in found.groups() if g).replace("_",".")
+                    paths=minimums.setdefault(label,{}).setdefault(value,[])
+                    if len(paths)<4 and rel not in paths:
+                        paths.append(rel)
         if p.name=="AndroidManifest.xml" or (p.suffix in (".gradle",".kts",".toml") and re.search(r"com\.android\.(application|library)|androidTarget\s*\(|android\s*\{|libs\.plugins\.android\.",s)):
             record(targets,"Android")
-        if (p.name=="project.pbxproj" and re.search(r"iphoneos|IPHONEOS_DEPLOYMENT_TARGET|iphonesimulator",s,re.I)) or (p.name=="Podfile" and re.search(r"platform\s*:ios",s)) or (p.suffix in (".gradle",".kts") and re.search(r"\bios(?:X64|Arm64|SimulatorArm64)?\s*\(",s)) or (p.suffix==".swift" and "os(iOS)" in s):
+        if (p.name=="project.pbxproj" and re.search(r"iphoneos|IPHONEOS_DEPLOYMENT_TARGET|iphonesimulator",s,re.I)) or (p.name=="Podfile" and re.search(r"platform\s*:ios",s)) or (p.suffix in (".gradle",".kts") and re.search(r"\bios(?:X64|Arm64|SimulatorArm64)?\s*\(",s)) or (p.suffix==".swift" and re.search(r"os\(iOS\)|\.iOS\(\s*[.\"]",s)) or (p.name=="Info.plist" and re.search(r"LSRequiresIPhoneOS|UILaunchScreen|UISupportedInterfaceOrientations",s)) or (p.name=="project.yml" and re.search(r"(?m)^\s*(?:platform|deploymentTarget):.*\biOS\b|^\s*iOS:",s)):
             record(targets,"iOS")
         for label,(suffixes,pattern) in RULES.items():
             if p.suffix in suffixes.split() and re.search(pattern,s):
@@ -113,10 +145,14 @@ def inspect(root, screen=None, limit=3500):
         warnings.append(f"{skipped} files sampled only through 512 KiB")
     if not targets:
         warnings.append("No confirmed platform manifest. Inspect build settings and requested scope.")
-    if any(k in evidence for k in ("React Native","Flutter","Expo","Kotlin Multiplatform","Compose Multiplatform")):
+    if any(k in evidence for k in SHARED):
         warnings.append("Check shared code and platform overrides. Native hosts may be wrappers.")
+    if any(k in evidence for k in WEBVIEW):
+        warnings.append("Screens render in a WebView. Edit the web source, not the generated native host.")
+    if any(len(v)>1 for v in minimums.values()):
+        warnings.append("Several minimum OS versions declared. Use the one on the target that owns the screen.")
     selected=[k for k,paths in evidence.items() if screen and screen.relative_to(root).as_posix() in paths]
-    return dict(target_evidence=targets,stack_evidence=evidence,screen_signals=selected,declared_ranges=versions,warnings=warnings)
+    return dict(target_evidence=targets,stack_evidence=evidence,screen_signals=selected,declared_ranges=versions,declared_minimums=minimums,warnings=warnings)
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
