@@ -132,6 +132,15 @@ class Capture(Fixture):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertGreater(before_after.png_size(shot)[1], 844)
 
+    def test_the_picture_is_sharp_and_ends_with_the_sheet(self):
+        """People open it on screens with two pixels to a point, often on a phone."""
+        shot = self.dir / "both.png"
+        done = self.run_tool("--pair", "Row", picture(self.dir / "a.png", 780, 600), picture(self.dir / "b.png", 780, 600), "--capture", shot)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        width, height = before_after.png_size(shot)
+        self.assertEqual(width, 2 * (2 * 390 + 64))
+        self.assertLess(height, 2 * (300 + 260))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from before_after import png_size  # noqa: E402
 from capture_app import serve  # noqa: E402
 from preview_sizes import find_browser  # noqa: E402
 
@@ -110,6 +111,8 @@ class CaptureTests(unittest.TestCase):
         "css": ({"head": '<link rel="stylesheet" href="/app.css">', "css": CSS}, "/", ["--audit", "--dark"]),
         "tap": ({}, "/", ["--audit", "--tap", "#add"]),
         "policy": ({"head": POLICY}, "/", ["--audit"]),
+        "sizes": ({}, "/", ["--sizes", "390x844,430x932"]),
+        "narrow": ({}, "/", ["--sizes", "240x480"]),
     }
 
     @classmethod
@@ -130,6 +133,18 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertTrue((self.folder / "late/shot.png").is_file())
         self.assertIn("small-target", done.stdout)
+
+    def test_one_size_gives_the_screen_alone(self):
+        """No caption and no margin, so two of these make a before and after pair."""
+        self.assertEqual(png_size(self.folder / "late/shot.png"), (780, 1688))
+        self.assertEqual(png_size(self.folder / "narrow/shot.png"), (720, 1440))
+
+    def test_one_size_with_a_tap_is_the_screen_after_it(self):
+        self.assertEqual(png_size(self.folder / "tap/shot.png"), (780, 1688))
+        self.assertNotEqual((self.folder / "tap/shot.png").read_bytes(), (self.folder / "late/shot.png").read_bytes())
+
+    def test_several_sizes_share_a_sheet(self):
+        self.assertGreater(png_size(self.folder / "sizes/shot.png")[0], 390 + 430)
 
     def test_blank_app_is_not_a_pass(self):
         done = self.done["missing"]

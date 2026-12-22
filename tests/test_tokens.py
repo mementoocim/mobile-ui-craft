@@ -99,6 +99,19 @@ class Checking(Fixture):
         weak["color"]["light"]["inkSoft"] = color("#9A9A9A")
         self.assertIn("light: inkSoft on ground is 2.81, needs 4.5", problems(self.read(weak)))
 
+    def test_a_line_can_carry_a_pale_accent(self):
+        """A yellow button on a pale ground is plain to see when a dark line runs around it."""
+        yellow = changed("color.light.accent", color("#FFC929"))
+        yellow["color"]["light"]["onAccent"] = color("#1B1500")
+        found = problems(self.read(yellow))
+        self.assertEqual([line.split(" is ")[0] for line in found], ["light: accent on ground", "light: accent on raised"])
+        self.assertIn("accentEdge", " ".join(found))
+        yellow["color"]["light"]["accentEdge"], yellow["color"]["dark"]["accentEdge"] = color("#1B1500"), color("#EAF3EE")
+        self.assertEqual(problems(self.read(yellow)), [])
+        yellow["color"]["light"]["accentEdge"] = color("#E9C46A")
+        self.assertEqual([line.split(" is ")[0] for line in problems(self.read(yellow))],
+                         ["light: accentEdge on ground", "light: accentEdge on raised"])
+
     def test_see_through_text_is_measured_as_it_looks(self):
         weak = changed("color.light.inkSoft", color("#00000066"))      # 40% black on white looks like #999999
         self.assertIn("light: inkSoft on raised is 2.84, needs 4.5", problems(self.read(weak)))

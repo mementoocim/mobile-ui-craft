@@ -2,9 +2,10 @@
 
 For Expo, Flutter, Ionic, Capacitor and any other app with a web build in a folder. It opens
 the route you name, waits until the screen stands still, then uses the same checks as
-preview_sizes.py. Nothing outside the folder is loaded unless you add --network, because a tap
-in a build that reaches real servers changes real data. Needs an installed Chrome, Chromium or
-Edge. Python 3.8+, no extra package.
+preview_sizes.py. One size gives the screen alone and sharp, ready for before_after.py. Several
+sizes share a sheet with captions. Nothing outside the folder is loaded unless you add --network,
+because a tap in a build that reaches real servers changes real data. Needs an installed Chrome,
+Chromium or Edge. Python 3.8+, no extra package.
 """
 
 import argparse
@@ -25,6 +26,12 @@ import preview_sizes as sizes
 KINDS = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
          ".html": "text/html", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".woff2": "font/woff2"}
 NOTES = "/.mobile-ui-craft"
+ALONE = """
+body{padding:0;display:block;overflow:hidden}
+figure{border:0;border-radius:0;overflow:visible}
+figcaption{display:none}
+iframe{transform:scale(ZOOM);transform-origin:0 0}
+"""
 OFFLINE = "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; form-action 'self'"
 POLICY = re.compile(r"<meta[^>]+http-equiv\s*=\s*[\"']?content-security-policy[^>]*>", re.I)
 # Runs before the app: passes on what went wrong and answers the color scheme question.
@@ -127,9 +134,10 @@ def serve(folder, config):
     return server
 
 
-def sheet(frames, route, servers):
+def sheet(frames, route, servers, style=""):
     """One page with a frame for each size or tap. Every frame has its own address and storage."""
-    page = [sizes.HEADER.replace("frame-src about:;", "frame-src http://127.0.0.1:*;", 1), sizes.COLLECT]
+    page = [sizes.HEADER.replace("frame-src about:;", "frame-src http://127.0.0.1:*;", 1)
+            .replace("</style></head>", style + "</style></head>", 1), sizes.COLLECT]
     for i, (frame, server) in enumerate(zip(frames, servers), 1):
         label = html.escape(frame[0], quote=True)
         address = html.escape(f"http://127.0.0.1:{server.server_port}{route}", quote=True)
@@ -144,7 +152,7 @@ def main():
     parser.add_argument("route", help="Screen to open, for example /orders")
     parser.add_argument("output", type=Path, help="New .png file")
     parser.add_argument("--sizes", type=sizes.parse_sizes, default=sizes.SIZES, metavar="WxH,...",
-                        help="Viewports in CSS pixels, for example 390x844")
+                        help="Viewports in CSS pixels. One, such as 390x844, gives the screen alone, after any taps")
     parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR",
                         help="Click this element and show the result at one size. Repeat for a sequence")
     parser.add_argument("--text-scale", type=float, default=1.0, metavar="N", help="Approximate a larger system text size")
@@ -169,15 +177,20 @@ def main():
 
     route = quote("/" + args.route.lstrip("/"), safe="/?&=#%:,+@[]()!$'*;~")
     frames = sizes.frames_for([("app", "")], args.sizes, args.tap)
+    window = (max(560, sum(f[1] + 22 for f in frames) + 20 * (len(frames) + 1)), max(f[2] for f in frames) + 100)
+    style = ""
+    if len(args.sizes) == 1:
+        frames, (width, height) = frames[-1:], args.sizes[0]
+        zoom = 2 if width >= 280 else 3             # browsers keep a window at least 500 wide
+        window, style = (zoom * width, zoom * height), ALONE.replace("ZOOM", str(zoom))
     servers = [serve(args.build, {"frame": f"frame-{i}", "taps": frame[4], "textScale": args.text_scale,
                                   "dark": args.dark, "network": args.network}) for i, frame in enumerate(frames, 1)]
-    window = (max(560, sum(f[1] + 22 for f in frames) + 20 * (len(frames) + 1)), max(f[2] for f in frames) + 100)
     try:
         for server in servers:
             threading.Thread(target=server.serve_forever, daemon=True).start()
         if args.output.exists():
             args.output.unlink()
-        report, captured, log = sizes.render(browser, sheet(frames, route, servers), window, len(frames), args.output)
+        report, captured, log = sizes.render(browser, sheet(frames, route, servers, style), window, len(frames), args.output)
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f"The browser did not finish: {error}", file=sys.stderr)
         return 3

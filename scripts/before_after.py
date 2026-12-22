@@ -161,8 +161,11 @@ def main():
         print("No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER, or open the page yourself.", file=sys.stderr)
         return 3
     width, height = args.size[0]
-    tallest = max([height] + [round(png_size(p)[1] * width / png_size(p)[0]) for p in inputs if not is_page(p)])
+    tallest = max(height if is_page(p) else round(png_size(p)[1] * width / png_size(p)[0]) for p in inputs)
     window = (2 * width + 64, 70 + len(pairs) * (tallest + 150))
+    if 2 * window[1] <= 16000:                      # browsers draw no taller picture
+        page = page.replace("</style></head>", f"body{{width:{window[0] - 40}px;transform:scale(2);transform-origin:0 0}}</style></head>", 1)
+        window = (2 * window[0], 2 * window[1])
     frames = sum(map(is_page, inputs))
     try:
         if args.capture.exists():

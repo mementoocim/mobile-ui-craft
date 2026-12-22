@@ -16,10 +16,10 @@ import sys
 
 Token = namedtuple("Token", "type value source")     # source is the value as written, so a reference stays visible
 NEEDED = ("ground", "raised", "line", "ink", "inkSoft", "accent", "onAccent", "success", "warning", "danger")
-OPTIONAL = ("accentInk", "control", "sunken")
+OPTIONAL = ("accentInk", "accentEdge", "control", "sunken")
 PAIRS = ([(text, under, 4.5) for text in ("ink", "inkSoft", "accentInk", "success", "warning", "danger")
           for under in ("ground", "raised")] + [("onAccent", "accent", 4.5)]
-         + [(part, under, 3.0) for part in ("accent", "control") for under in ("ground", "raised")])
+         + [(part, under, 3.0) for part in ("accent", "accentEdge", "control") for under in ("ground", "raised")])
 WEIGHTS = {"thin": 100, "extra-light": 200, "light": 300, "normal": 400, "regular": 400, "medium": 500,
            "semi-bold": 600, "bold": 700, "extra-bold": 800, "black": 900}
 
@@ -242,10 +242,12 @@ def problems(tokens):
             found += [f"color.{one}.{role} is missing. color.{other} has it" for role in second if role not in first]
     for name, roles in (("light", light), ("dark", dark)):
         for top, under, need in PAIRS:
-            if top in roles and under in roles:
+            # A line around it can say where a pale accent ends, such as yellow on paper.
+            if top in roles and under in roles and not (top == "accent" and "accentEdge" in roles):
                 ratio = math.floor(contrast(roles[top], roles[under]) * 100) / 100
                 if ratio < need:
-                    found.append(f"{name}: {top} on {under} is {ratio:.2f}, needs {need}")
+                    found.append(f"{name}: {top} on {under} is {ratio:.2f}, needs {need}"
+                                 + (", or an accentEdge line around it" if top == "accent" else ""))
     return found
 
 
