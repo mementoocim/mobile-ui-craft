@@ -8,9 +8,11 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
+import design_tokens
 import preview_sizes
 
 
@@ -37,7 +39,61 @@ def drawn(report):
     return bool(report and report.get("letters") and not report.get("error"))
 
 
-def findings(reports):
+def chosen(tokens):
+    """The values a token file allows, by kind. A kind the file does not cover is left out."""
+    allowed = {kind: set() for kind in ("color", "size", "weight", "family", "corner", "spacing")}
+    colors = {t.value for t in tokens.values() if t.type == "color"}
+    solid = {c for c in colors if len(c) == 7}
+    # A partly transparent token shows up on the screen as its mix with what lies under it.
+    allowed["color"] = solid | {design_tokens.over(c, under) for c in colors - solid for under in solid}
+    for name, token in tokens.items():
+        if token.type == "typography":
+            allowed["size"].add(token.value.get("fontSize"))
+            allowed["weight"].add(token.value.get("fontWeight"))
+            allowed["family"].update(token.value.get("fontFamily", []))
+        elif token.type == "fontWeight":
+            allowed["weight"].add(token.value)
+        elif token.type == "fontFamily":
+            allowed["family"].update(token.value)
+        elif token.type == "dimension":
+            for kind, words in (("corner", "radius|round|corner"), ("spacing", "spac|gap|inset"), ("size", "font|text|type")):
+                if re.search(words, name, re.I):
+                    allowed[kind].add(token.value)
+                    break
+    return {kind: values - {None} for kind, values in allowed.items() if values - {None}}
+
+
+def is_chosen(kind, value, allowed):
+    if kind == "color":
+        want = design_tokens.channels(value)
+        return any(all(abs(a - b) < 1.5 / 255 for a, b in zip(want, design_tokens.channels(c))) for c in allowed)
+    if kind == "family":
+        return value.lower() in {name.lower() for name in allowed}
+    if kind == "corner" and value == "full":      # a circle, whatever its size
+        return True
+    return any(abs(float(str(value).replace("px", "")) - v) < 0.05 for v in allowed)
+
+
+def outside(reports, tokens):
+    """Values that are not in the tokens, by kind, and their share of all uses in percent."""
+    allowed, uses, strays = chosen(tokens), 0, {}
+    found = {kind: Counter() for kind in allowed}
+    kinds = {"sizes": "size", "weights": "weight", "families": "family", "ink": "color", "surfaces": "color",
+             "corners": "corner", "spacing": "spacing"}
+    for name, report in reports.items():
+        for source, kind in kinds.items():
+            if kind not in allowed or not drawn(report):
+                continue
+            for value, row in report[source].items():
+                uses += row["uses"]
+                if not is_chosen(kind, value, allowed[kind]):
+                    found[kind][value] += row["uses"]
+                    strays.setdefault((kind, value), f"{row['where']} on {name}")
+    share = round(100 * sum(sum(c.values()) for c in found.values()) / uses, 1) if uses else 0
+    return {kind: [value for value, _ in c.most_common()] for kind, c in found.items()}, share, strays
+
+
+def findings(reports, tokens=None):
     """Merge the screens. Lists run from most used to least, except sizes and weights (large to small) and spacing."""
     shown = [r for r in reports.values() if drawn(r)]
     total = {kind: Counter() for kind in KINDS}
@@ -56,10 +112,12 @@ def findings(reports):
         for color, share in report["areas"].items():
             areas[color] += share / len(shown)
     found["areas"] = [(color, round(share, 1)) for color, share in areas.most_common()]
+    if tokens is not None:
+        found["outside"], found["share"], _ = outside(reports, tokens)
     return found
 
 
-def describe(reports):
+def describe(reports, tokens=None):
     """Plain text, and how many screens could not be counted."""
     lines, found = [], findings(reports)
     silent = {name: r for name, r in reports.items() if not drawn(r)}
@@ -87,6 +145,12 @@ def describe(reports):
         if once:
             lines += ["Used on one screen only:"] + [f"  {line}" for line in once[:16]]
             lines += [f"  … and {len(once) - 16} more. --json lists them all."] if len(once) > 16 else []
+        if tokens is not None:
+            kinds, share, strays = outside(reports, tokens)
+            lines.append(f"Outside the token file: {share:g}% of uses")
+            lines += [f"  {kind} {value} at {where}" for (kind, value), where in strays.items()]
+            left = [kind for kind in ("color", "size", "weight", "family", "corner", "spacing") if kind not in kinds]
+            lines += [f"  Not compared, the file has none: {', '.join(left)}"] if left else []
     return "\n".join(lines), len(silent)
 
 
@@ -95,6 +159,7 @@ def main():
     parser.add_argument("screens", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")
     parser.add_argument("--size", type=preview_sizes.parse_sizes, default=((390, 844),), metavar="WxH")
     parser.add_argument("--dark", action="store_true", help="Count the prefers-color-scheme: dark version")
+    parser.add_argument("--tokens", type=Path, metavar="FILE", help="Also list the values that are not in this token file")
     parser.add_argument("--json", type=Path, metavar="FILE", help="Save every count, with one place where each value is used")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -105,15 +170,16 @@ def main():
         print("No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER.", file=sys.stderr)
         return 3
     try:
+        tokens = design_tokens.load(args.tokens) if args.tokens else None
         reports = measure(args.screens, args.size[0], args.dark)
-        text, missing = describe(reports)
+        text, missing = describe(reports, tokens)
         if args.json:
-            args.json.write_text(json.dumps({"findings": findings(reports), "screens": reports}, indent=1, ensure_ascii=False) + "\n",
+            args.json.write_text(json.dumps({"findings": findings(reports, tokens), "screens": reports}, indent=1, ensure_ascii=False) + "\n",
                                  encoding="utf-8")
     except subprocess.TimeoutExpired as exc:
         print(f"The browser did not finish: {exc}", file=sys.stderr)
         return 3
-    except (OSError, UnicodeError) as exc:
+    except (OSError, UnicodeError, design_tokens.TokenError) as exc:
         parser.error(str(exc))
     print(text)
     return 3 if missing else 0

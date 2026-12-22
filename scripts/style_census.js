@@ -51,8 +51,9 @@
   function census() {
     var out = { sizes: {}, weights: {}, families: {}, ink: {}, surfaces: {}, corners: {}, shadows: {}, spacing: {}, areas: {}, letters: 0 };
     function count(kind, value, el, amount) {
-      var row = out[kind][value] = out[kind][value] || { count: 0, where: name(el) };
-      row.count += amount || 1;
+      var row = out[kind][value] = out[kind][value] || { count: 0, uses: 0, where: name(el) };
+      row.count += amount || 1;      // letters for text, elements for the rest
+      row.uses += 1;
     }
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
     while ((node = walker.nextNode())) {
