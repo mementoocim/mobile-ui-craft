@@ -147,6 +147,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("Works", done.stdout)
         self.assertIn("color is 2", done.stdout)
         self.assertIn("Set it at 64 px", done.stdout)
+        self.assertRegex(done.stdout, r"Understood without seeing\s+3")
 
     def test_check_fails_on_a_score_without_evidence(self):
         card = filled()

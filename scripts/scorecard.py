@@ -114,17 +114,17 @@ def table(card):
     lines = [f"{card['screen']}, {'scored by a fresh reviewer' if card['judge'] == 'fresh' else 'self-scored'}"]
     for group, names in CRITERIA.items():
         given = [card["scores"][name]["score"] for name in names if card["scores"][name]["score"] is not None]
-        lines += ["", f"{GROUPS[group]:<27}{sum(given)} of {4 * len(given)}" if given else f"{GROUPS[group]:<27}not checked"]
+        lines += ["", f"{GROUPS[group]:<29}{sum(given)} of {4 * len(given)}" if given else f"{GROUPS[group]:<29}not checked"]
         for name in names:
             entry = card["scores"][name]
             if entry["score"] is None:
-                lines.append(f"  {LABELS[name]:<25}–  not checked")
+                lines.append(f"  {LABELS[name]:<27}–  not checked")
                 continue
-            lines.append(f"  {LABELS[name]:<25}{entry['score']}  {entry['see'].strip()} ({entry['where'].strip()})")
+            lines.append(f"  {LABELS[name]:<27}{entry['score']}  {entry['see'].strip()} ({entry['where'].strip()})")
             if said(entry.get("fix")):
-                lines.append(f"{'':<30}Fix: {entry['fix'].strip()}")
+                lines.append(f"{'':<32}Fix: {entry['fix'].strip()}")
             if entry["score"] == 4:
-                lines.append(f"{'':<30}Beside: {entry['beside'].strip()}")
+                lines.append(f"{'':<32}Beside: {entry['beside'].strip()}")
     name, reasons = verdict(card)
     lines += ["", f"Verdict: {name}"] + [f"  {reason}" for reason in reasons]
     return "\n".join(lines)
