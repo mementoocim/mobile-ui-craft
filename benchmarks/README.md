@@ -27,3 +27,27 @@ python benchmarks/bench.py run --out ../runs --model <model> --jobs 4
 Keep `--out` outside this repository. Each run gets a folder with a random name. `key.json` says which version made it, so do not open that file before the outputs are judged. A run that ended without a result, for example because the service was busy, is started again by the same command.
 
 A session gets the request word for word after the skill's name. It is also told that nobody can answer questions, how much time it has and under which names to save the finished files. Both versions are told the same.
+
+## What version 1 did
+
+One session for each request on December 22, 2026, with the skill as it was at `491fc2b`. This is the list the version 2 guides answer. A planned guide whose fault did not show up here was dropped or cut down.
+
+No session skipped a step that version 1 asks for. Each read the guides it needed, wrote the layout note, rendered three sizes, larger text and the state after a tap, and opened the pictures. What is missing below is what version 1 never asks for.
+
+| Request | Worked well | What a careful eye still sees | Time |
+| --- | --- | --- | --- |
+| `school-bus` | Answers "when do we leave" with one large time on a road that doubles as the time scale | Flat fields of one tone, 61% of the screen in one color. Bus and footprints drawn from outlined shapes. A white strip with one wide button and two outlined ones | 7 min |
+| `crew-attendance` | The whole crew on one screen, one tap marks a person | The strongest color, 29% of the screen, sits on the people who need nothing. The missing ones are plain white. The heading is 1.9 times the usual text | 6 min |
+| `cinema` | Real film frames, and the program reads in time order | 65% of the screen in one flat green, no raised or sunken part anywhere | 10 min |
+| `small-kit` | Clear rules in plain words, day and night colors, a working sample | No token file and no list of parts and states that an app could be built from. No focus state on the button, no unavailable field, half of the states missing at night | 7 min |
+| `app-redesign` | Sorted by time, contents visible without opening, one solid button. The same steps gave the same results in the old and the new build | No before and after picture, nothing to say how much better it is | 7 min |
+| `app-audit` | Named all twelve planted faults and four real ones nobody planted | No score, no list of what to keep | 2 min |
+
+A private business app with six screens was the seventh request. Five of its six screens were lists on white with thin gray lines, the largest text was 1.2 to 1.7 times the usual size, and white covered 83% of the first screens.
+
+Seen in every new design:
+
+- **No light.** Not one shadow, raised edge or tonal step between what lies on the ground and what floats over it.
+- **The action is always the same wide bar** in a strip at the bottom.
+- **Text starts within 30 px of the top edge**, where a phone shows its clock.
+- **A typeface was chosen each time**, so the advice about typefaces works. Three of the five chose Archivo.
