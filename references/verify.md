@@ -19,6 +19,20 @@ Inspect the actual screenshot without the surrounding presentation. Compare the 
 4. **Stress the layout.** Inspect a compact viewport and a second relevant state such as zero pending items, long text or a missing image. Check what falls under the tab bar, camera frame, keyboard and safe areas. Verify the primary tap leads to the expected state when interactive.
 5. **Revise and recheck.** Fix visible failures at their source. Capture the changed state again and compare it at the same scale. Report a concrete observation and remaining gaps. Skip arbitrary quality scores. If rendering is unavailable, report source checks separately and leave visual review open.
 
+## Compare standalone mockups
+
+For a trusted, self-contained HTML preview with inline assets, use the [optional size viewer](../scripts/preview_sizes.py) if Python is available. Run from a scratch directory, resolving the script from the installed skill. Use a new output filename for each pass.
+
+```sh
+python "<skill-directory>/scripts/preview_sizes.py" home.html sizes.html
+```
+
+Open the result in a browser. Inspect the actual rendered frames at 320 × 640, 390 × 844 and 430 × 932 CSS pixels. Look for clipped controls, surprising crops, collisions, unreadable text and excessive gaps. Scroll to the last item and check that it clears fixed navigation. Try the primary action in one frame and compare it to the untouched state in another. Correct visible failures and render again.
+
+When artwork extends behind a header, inspect the pixels under the logo, status indicators and controls at both extremes. A fixed-height crop can move busy details under the text as the screen gets wider. Adjust the crop, focal point or reserved space, then recheck the neighboring content.
+
+The viewer embeds the input three times. Keep the file private if the input is private. The sandbox limits network resources and storage. Use the original preview for features that need them. A blank frame needs investigation. Generating the file alone verifies no visual behavior. For native UI, test the real target with its keyboard, dynamic text and safe areas.
+
 ## Checks by risk
 
 - **Layout** Small phone, larger screen or split window where supported, rotation, safe areas and light/dark themes. Check long translated labels and large text. Scale content without hiding critical amounts or actions.

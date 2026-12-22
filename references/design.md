@@ -23,9 +23,23 @@ Use real content shapes. Write short, specific labels. Align numbers and units. 
 
 When imagery matters, use an authorized photo, illustration or a purpose-built asset at its real display size. Plan for missing media. A strong text layout or a useful control can carry the identity by itself. Preserve plain settings, error and utility screens where clarity matters most.
 
-### Worked example
+## How to judge craft across products
 
-Inspect [three original Papel mockups](papel.png) if helpful. They show different jobs in a fictional receipt app. A makes a spending pattern easy to see. B makes three pending receipts a single tappable folder. C keeps the document visible during capture. For clearing a backlog, choose B. When the queue reaches zero, remove the pending stack and bring saved receipts forward. For a different product, derive the focal point from its own data and controls. Leave Papel's colors, folder, chart and navigation behind.
+View [Papel B beside Tinig](papel-tinig.png) at phone size when a visual example helps. These are original prototypes with synthetic content. Use them to calibrate detail and legibility. Their aesthetics are specific to their jobs.
+
+- **Papel B** makes the work visible. The three slips, pending count and peso total describe the same queue. Tapping the folder opens those items. Once cleared, the stack should disappear and saved receipts should move up. [Other Papel directions](papel.png) put reporting or capture first.
+- **Tinig** makes an episode recognizable through a scene from its title. The waveform shows a listening position and lets the listener seek. Cover art, duration and active status should change together when another episode starts. The illustration can disappear and the player must still make sense.
+- **Transfer the reasoning.** In a quiet reading app the distinguishing detail might be a typeset excerpt that resumes at the saved paragraph. In a live score it could be how four changing numbers stay aligned. Avoid importing either example's folder, sunset, accent color or navigation by habit.
+
+## Turn a one-line request into a usable screen
+
+Choose a representative record that could actually occur. Compose with it at final size before polishing. For a returning user, prioritize the unfinished task. For a first visit, show a useful starting point. In a comparison, put alternatives on a common axis. For exploration, let the material itself take up space. Test another reading order by changing what appears before the first scroll.
+
+Make the strongest visual element earn its space. If a picture is essential, choose or create a subject specific to the content and plan its crop. Check tiny thumbnails independently from the large cover. For text-heavy work, try alignment, editorial spacing or a distinctive control before adding art. Use a consistent icon family, optical weight and baseline. Avoid emoji substitutes for product artwork.
+
+For the primary interaction, connect the visible data to one source of state. Check what changes, what stays fixed and how to get back. Keep titles, thumbnail, selection, totals and accessibility labels consistent. Motion can reveal where something went or confirm a change. Respect reduced motion. Do not invent a feature or production data source to justify a composition.
+
+Before handoff, substitute a less attractive item. A long name, a missing cover or a zero count should still leave a coherent layout and an obvious next action. If only the hero looks finished, give the rows, back path and secondary state the same care.
 
 ## First pass
 

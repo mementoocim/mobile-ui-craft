@@ -65,6 +65,16 @@ Replace “checkout” with a screen or source path in your app. In a monorepo, 
 
 Use either tool for any example. Swap only the first token between `$mobile-ui-craft` and `/mobile-ui-craft`.
 
+### Start with a short brief
+
+```text
+$mobile-ui-craft Gawan mo ako ng home screen para sa podcast app.
+```
+
+![Papel's review folder beside Tinig's illustrated episode and waveform](references/papel-tinig.png)
+
+Papel opens a queue of receipts. Tinig lets listeners resume an episode at 12:34. The two mockups illustrate how the same skill can use different layouts, visual details and controls. Playback is simulated. A short prompt leaves those design decisions to the agent. Add constraints when they matter to your product.
+
 ### Build a Home screen like Papel B
 
 ```text
@@ -140,6 +150,17 @@ python "$HOME/.agents/skills/mobile-ui-craft/scripts/detect_mobile.py" .
 Use `python3` if needed. Append `--screen path/to/Screen.kt` to focus on a source file relative to the app directory. The script lists evidence. The agent checks which target actually owns the screen.
 
 Visual checks depend on the project's build tools and an available simulator, emulator, or device. Ask the agent to distinguish source review, successful builds, mockups, and runtime tests. Use synthetic records for screenshots.
+
+For a self-contained HTML mockup, ask the agent to compare phone sizes. The optional [size viewer](scripts/preview_sizes.py) builds a local page with three independently interactive frames at 320, 390 and 430 CSS pixels wide. See the [review instructions](references/verify.md#compare-standalone-mockups) for limits and usage.
+
+<details>
+<summary>See the same plant care screen at three sizes</summary>
+
+The brief was “Gawan mo ako ng home screen para sa plant care app.” In this standalone trial, tapping a plant opens its care task. Checking it off updates both the illustration and the list. Notice how the longest instruction wraps on the smallest screen.
+
+![Sibol showing three plant care tasks on compact, medium and wide phone viewports](docs/images/sibol-sizes.png)
+
+</details>
 
 ## Update
 

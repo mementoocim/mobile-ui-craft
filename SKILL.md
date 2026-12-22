@@ -1,6 +1,6 @@
 ---
 name: mobile-ui-craft
-description: Design, build, redesign, critique or polish Android and iOS app screens, flows, onboarding, typography, components and motion. Detect SwiftUI, UIKit, Compose, Android Views, React Native, Expo, Flutter and shared UI. Use for requests like “pagandahin ang UI ng mobile app” or “show three mobile design concepts.” Autopilot by default. Excludes web-only and backend-only work.
+description: Design, prototype, build, redesign or critique Android and iOS screens and flows, including short briefs like “gawan mo ako ng home screen para sa podcast app.” Detect SwiftUI, UIKit, Compose, Android Views, React Native, Expo, Flutter and shared mobile UI. Refine typography, assets and motion and review rendered screens. Autopilot by default. Excludes web-only and backend-only work.
 ---
 
 # Mobile UI Craft
@@ -21,20 +21,18 @@ For standalone concepts or a new app with no existing code, skip the scan. Use t
 2. Reconcile the helper's evidence with active build targets, dependencies, imports and the route that renders the screen. Folders alone can be wrappers. Confirm the installed versions, min OS and project conventions before selecting APIs. In a monorepo narrow the scan to the app. For shared targets, keep one brand and adapt interactions on each supported OS. When explicitly scoped to one platform, protect the other.
 3. Infer product, primary user action and constraints from real UI, strings and design tokens. State your target, evidence and design priority briefly. Ask only when unresolved choices materially affect the work, such as a blank project without a specified platform. Do not infer a phone OS from the development computer.
 
-## Work from the actual experience
+## Design from a short brief
 
-For new screens, redesigns and visual concepts, use the [visual review process](references/design.md) in both modes, including Autopilot. Treat “Mobbin quality”, “production polish” and “ayoko ng AI slop” as requests to compare actual screens, make the product recognizable through its content and review the rendered result. Keep small fixes scoped.
+For new screens, redesigns and concepts, read [design and iteration](references/design.md). Use this process in both modes. Keep small fixes scoped.
 
-1. Look at the supplied references and existing app. Identify what gets attention first, what the person can do next and which detail belongs to this product. Resolve those three decisions before choosing libraries or colors.
-2. For open-ended work, consider two different ways to arrange the first viewport. Choose the one that serves the task in Autopilot. Keep the alternatives internal unless the user requests options.
-3. Render and **look at** the result at phone size when tools allow. Run the [visual checks](references/verify.md). If it still looks interchangeable, revise the layout or content and inspect it again. Share a safe screenshot or preview when possible. If you cannot see the result, state that visual quality is unverified.
+- Fill in routine visual choices yourself. Infer one plausible user moment, the content that matters now and what changes after the first tap. Use the user's constraints first. For a standalone request to see a screen, make a viewable mockup with fictional content, even if no platform or palette was specified. Do not request a style questionnaire.
+- Inspect the actual app and supplied references first. For open-ended work without a strong visual direction, or requests for “Mobbin quality” or “hindi AI slop”, view [Papel and Tinig](references/papel-tinig.png) if image tools are available. Compare how each gives its own content a purpose. Develop a fresh composition for this task.
+- Consider two different reading orders before committing. Choose the one that makes the next action easiest to find while giving the product a recognizable detail. Keep this choice internal in Autopilot. Use the comparison workflow for Design Exploration.
 
-If the user mentions Papel or asks for a quality benchmark, inspect [Papel B, the center screen](references/papel.png) when image viewing is available. Its distinctive element shows real task state and opens the next step. Apply that principle to the current product. Derive the visual treatment from the app's own content and brand.
+## Build, inspect and refine
 
-## Implement and verify
-
-- Identify the most costly friction first. Capture the existing screen if possible. Use synthetic records. Keep real invoices, personal information and credentials out of mockups and screenshots. Never send project data to design services by default.
-- Apply [design and iteration guidance](references/design.md) for visual decisions. Start from the project's existing components. For framework, library, icon, font and motion choices use [the platform catalog](references/platforms.md). For design precedents and optional specialist resources use [sources](references/sources.md). No outside skill, service or specific model is required.
-- For an implementation request, change the highest-value part first. Inspect the result with representative data. Refine hierarchy, unnecessary steps, interaction states and motion based on visible problems. Preserve entered values, confirmation steps and error recovery.
-- Use [the verification checklist](references/verify.md) proportionally. Fix demonstrated issues and recheck. Finish with the result, evidence, remaining limitations and any meaningful assumptions. Distinguish source inspection, mockup review, build results, simulator checks and real device tests. A successful build alone cannot establish visual quality.
-
+- Use synthetic records for previews. Keep real invoices, private information and credentials out of screenshots. Never send project data to design services by default.
+- Preserve the app's components and typography where they work. Use the [platform catalog](references/platforms.md) for framework, library, icon, font and motion decisions. See [optional sources](references/sources.md) for precedents. No extra skill or service is required.
+- In an existing app, address the main friction in its actual framework. Preserve edits, confirmation steps and recovery. For standalone previews, prefer a self-contained file with the main interaction and realistic state changes. Respect explicit requests for static work. Label simulations.
+- For self-contained HTML mockups, use the [size viewer](scripts/preview_sizes.py) described in the verification guide when available. Exercise the layout at actual viewport widths. Scaling down one screenshot hides reflow problems.
+- Use the [verification checklist](references/verify.md). Inspect the rendered result at phone size, including a less flattering state. Revise visible issues and recheck. Provide the preview or screenshots when safe. State what you tested, assumptions and gaps. Keep mockup, build, simulator and device evidence separate. If rendering or viewing fails, report visual quality as unverified.
