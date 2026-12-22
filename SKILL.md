@@ -1,6 +1,6 @@
 ---
 name: mobile-ui-craft
-description: Use when designing, prototyping, building, redesigning, refining or critiquing a mobile app screen or flow for Android, iOS or a shared framework, including one-line briefs such as “make a home screen for a podcast app” or “gawan mo ako ng home screen”. Covers SwiftUI, UIKit, Jetpack Compose, Android Views, React Native, Expo, Flutter, Kotlin Multiplatform, Ionic, Capacitor, NativeScript, .NET MAUI and HTML phone mockups. Not for web-only pages or backend-only work.
+description: Use when designing, prototyping, building, redesigning, refining or critiquing a mobile app screen or flow, or making an app's brand identity, design system, design tokens or UI kit, for Android, iOS or a shared framework, including one-line briefs such as “make a home screen for a podcast app” or “gawan mo ako ng home screen”. Covers SwiftUI, UIKit, Jetpack Compose, Android Views, React Native, Expo, Flutter, Kotlin Multiplatform, Ionic, Capacitor, NativeScript, .NET MAUI and HTML phone mockups. Not for web-only pages or backend-only work.
 ---
 
 # Mobile UI Craft
@@ -9,7 +9,16 @@ The screen's structure comes from what one person needs to do in one moment. Its
 
 Use the user's language. Work on the requested screen or flow. A UI audit, discussion, research request or mockup request stays within that scope even in Autopilot. Preserve business logic, app data, permissions, integrations, navigation contracts, brand assets and unrelated edits. Never turn a design request into a release or platform migration.
 
-## Choose the mode before editing
+## Choose what to deliver and who decides
+
+**What to deliver.** Take the mode the request names, in any language. Without one it is screen work, and the steps below are all it needs.
+
+| Mode | Asked for with | Delivers | Guide |
+| --- | --- | --- | --- |
+| **UI Kit Builder** | "UI kit", "component library", "gawan mo ng components" | Components, a sheet with every state, `COMPONENTS.md` | [UI kit](references/ui-kit.md) |
+| **Design System** | "design system", "tokens", "theme", "style guide" | One source of values, the theme file, `DESIGN.md` | [design system](references/design-system.md), and [identity](references/identity.md) without a brand |
+
+**Who decides.**
 
 - **Autopilot is the default.** For implementation requests, choose one direction, explain it briefly, implement it and verify it. No design approval checkpoint. Keep explicit limits such as “audit only” or “no dependency changes.”
 - **Design Exploration** activates on “explore”, “design exploration”, “show options first”, “tatlong design muna” or equivalent intent to compare alternatives. Follow [the concept workflow](references/exploration.md). Show three structurally different concepts by default, recommend one, then wait for a choice before editing the app. Respect an explicit count. If the user already delegated the choice and implementation, show the alternatives, select one and proceed.

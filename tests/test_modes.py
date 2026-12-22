@@ -1,9 +1,16 @@
 """Keep the version 2 guides complete and short. Python standard library only."""
 from pathlib import Path
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from design_tokens import load, problems  # noqa: E402
+from kit_check import LEAST, contract  # noqa: E402
+
 LINES = ("World", "Masses", "First read", "Type", "Color", "Shape and depth", "Signature")
 # The guides that were there before version 2. Every other guide keeps to the size limit.
 EARLIER = {"design.md", "exploration.md", "fonts.md", "platforms.md", "sources.md", "verify.md"}
@@ -49,6 +56,64 @@ class Guides(unittest.TestCase):
             for name in set(re.findall(r"scripts/([\w.]+\.(?:py|js))", path.read_text(encoding="utf-8"))):
                 with self.subTest(guide=path.name, script=name):
                     self.assertTrue((ROOT / "scripts" / name).is_file())
+
+    def test_every_option_a_guide_shows_is_real(self):
+        helps, shown = {}, 0
+        for path in [ROOT / "SKILL.md", *(ROOT / "references").glob("*.md")]:
+            code = "\n".join(re.findall(r"(?ms)^ *```sh\n(.*?)^ *```", path.read_text(encoding="utf-8")))
+            for name, rest in re.findall(r"scripts/([\w.]+\.py)\"?([^\n]*)", code):
+                step = re.match(r"\s+([a-z]+)(?=\s)", rest)
+                script = [str(ROOT / "scripts" / name)]
+                help_ = helps.setdefault(name, ask(script + ["--help"]))
+                if step and re.search(rf"\{{[^}}]*\b{step[1]}\b", help_):
+                    help_ = helps.setdefault((name, step[1]), ask(script + [step[1], "--help"]))
+                for option in re.findall(r"(?<=\s)--[a-z-]+", rest):
+                    shown += 1
+                    with self.subTest(guide=path.name, script=name, option=option):
+                        self.assertRegex(help_, rf"(?<![\w-]){option}(?![\w-])")
+        self.assertGreater(shown, 10)
+
+
+def ask(command):
+    return subprocess.run([sys.executable, *command], stdout=subprocess.PIPE, encoding="utf-8").stdout
+
+
+class Kit(unittest.TestCase):
+    def test_guide_and_tool_ask_for_the_same_states(self):
+        rows = re.findall(r"(?m)^\| `(\w+)` \|.*\| ([^|]+) \|$", read("references/ui-kit.md"))
+        self.assertEqual({kind: tuple(states.split(", ")) for kind, states in rows}, LEAST)
+
+    def test_the_contract_in_the_guide_can_be_read_by_the_tool(self):
+        blocks = re.findall(r"(?ms)^```markdown\n(.*?)^```", read("references/ui-kit.md"))
+        parts = contract(blocks[0])
+        self.assertTrue(parts)
+        for name, part in parts.items():
+            with self.subTest(component=name):
+                self.assertIn(part["kind"], LEAST)
+                self.assertTrue(set(LEAST[part["kind"]]) <= set(part["states"]))
+
+
+class System(unittest.TestCase):
+    def test_the_first_question_is_whether_the_app_has_a_source(self):
+        first = re.findall(r"(?m)^## (.+)$", read("references/design-system.md"))[0]
+        self.assertIn("already", first)
+
+    def test_the_sample_tokens_only_lack_roles(self):
+        sample = re.findall(r"(?ms)^```json\n(.*?)^```", read("references/design-system.md"))[0]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tokens.json"
+            path.write_text(sample, encoding="utf-8")
+            found = problems(load(path))
+        self.assertTrue(found)
+        self.assertEqual([line for line in found if not line.endswith("is missing")], [])
+
+    def test_every_trait_has_a_limit(self):
+        traits = re.search(r"(?m)^Traits: (.+)$", read("references/identity.md"))[1]
+        self.assertEqual(traits.count(", not "), 3)
+
+    def test_the_new_guides_are_reached_from_the_ones_before(self):
+        self.assertIn("design-system.md", read("references/platforms.md"))
+        self.assertIn("share one layout", read("references/exploration.md"))
 
 
 if __name__ == "__main__":

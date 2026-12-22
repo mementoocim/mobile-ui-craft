@@ -2,7 +2,7 @@
 
 [Detect by hand](#detect-by-hand) · [Adaptive layout](#adaptive-layout-by-framework) · [Android](#android) · [iOS](#ios) · [Shared UI](#shared-ui) · [Type and assets](#type-and-assets)
 
-A decision catalog, not an installation list. Reuse the app's design system and native controls first. Introduce a dependency only for a specific gap within scope. Check current first-party docs, lockfile version, platform support, maintenance, license, accessibility, app size and fallback behavior. Avoid framework migration, SDK upgrades or unrelated installs as side effects of styling.
+A decision catalog, not an installation list. Reuse the app's [design system](design-system.md) and native controls first. Introduce a dependency only for a specific gap within scope. Check current first-party docs, lockfile version, platform support, maintenance, license, accessibility, app size and fallback behavior. Avoid framework migration, SDK upgrades or unrelated installs as side effects of styling.
 
 ## Detect by hand
 
