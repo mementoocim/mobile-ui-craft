@@ -20,6 +20,7 @@ import sys
 import threading
 from urllib.parse import quote, unquote, urlsplit
 
+import console
 import preview_sizes as sizes
 
 
@@ -147,6 +148,7 @@ def sheet(frames, route, servers, style=""):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("build", type=Path, help="Folder of the exported web build, with index.html in it")
     parser.add_argument("route", help="Screen to open, for example /orders")
@@ -161,9 +163,6 @@ def main():
     parser.add_argument("--audit", action="store_true", help="Print measured layout problems")
     parser.add_argument("--force", action="store_true", help="Replace an earlier picture")
     args = parser.parse_args()
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
     if not (args.build / "index.html").is_file():
         parser.error(f"{args.build} has no index.html. Export the web build first, for example with npx expo export -p web")
     if args.output.suffix.lower() != ".png" or (args.output.exists() and not args.force):

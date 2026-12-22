@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 
+import console
 import design_tokens
 import preview_sizes
 
@@ -158,6 +159,7 @@ def describe(reports, tokens=None):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("screens", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")
     parser.add_argument("--size", type=preview_sizes.parse_sizes, default=((390, 844),), metavar="WxH")
@@ -165,8 +167,6 @@ def main():
     parser.add_argument("--tokens", type=Path, metavar="FILE", help="Also list the values that are not in this token file")
     parser.add_argument("--json", type=Path, metavar="FILE", help="Save every count, with one place where each value is used")
     args = parser.parse_args()
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
     if any(path.suffix.lower() not in {".html", ".htm"} for path in args.screens):
         parser.error("Use HTML files.")
     if not preview_sizes.find_browser():

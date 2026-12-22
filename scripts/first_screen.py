@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import console
 import preview_sizes
 
 
@@ -125,6 +126,7 @@ def describe(reports):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("page", type=Path, help="Trusted UTF-8 HTML with inline assets")
     parser.add_argument("--dark", action="store_true", help="Check the prefers-color-scheme: dark version")

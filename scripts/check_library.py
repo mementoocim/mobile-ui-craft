@@ -16,6 +16,8 @@ import urllib.error
 from urllib.parse import quote, quote_plus
 import urllib.request
 
+import console
+
 
 OLD = timedelta(days=548)     # 18 months
 FREE = {"mit", "mit-0", "apache-2.0", "apache 2.0", "bsd", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd", "unlicense", "cc0-1.0", "ofl-1.1"}
@@ -187,6 +189,7 @@ def report(registry, names, fetch, today):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("registry", choices=("npm", "pub"), help="npm for React Native, Expo, Ionic and the web, pub for Flutter")
     parser.add_argument("names", nargs="*", metavar="NAME", help="Package names")

@@ -142,6 +142,15 @@ class Document(Fixture):
         self.assertEqual(self.run_tool("document", self.file, path).returncode, 0)
         self.assertIn("#0B6E4F", path.read_text(encoding="utf-8"))
 
+    def test_a_document_in_another_encoding_is_named_and_kept(self):
+        path, before = self.dir / "DESIGN16.md", self.PROSE.encode("utf-16")
+        path.write_bytes(before)
+        done = self.run_tool("document", self.file, path)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+        self.assertIn("DESIGN16.md is not UTF-8 text", done.stderr)
+        self.assertEqual(path.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -26,6 +26,7 @@ from urllib.parse import urlencode, urljoin, urlparse
 import urllib.request
 
 import before_after
+import console
 import preview_sizes
 
 
@@ -285,6 +286,7 @@ def web_address(value):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path, help="New .html sheet")
     parser.add_argument("--search", action="append", default=[], metavar="WORDS",

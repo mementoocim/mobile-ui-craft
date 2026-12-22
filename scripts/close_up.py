@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import console
 import preview_sizes
 
 
@@ -58,6 +59,7 @@ def sheet(previews, size, taps=(), text_scale=1.0, dark=False):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path, help="New .png file")
     parser.add_argument("pages", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")

@@ -80,8 +80,8 @@ class KitTests(unittest.TestCase):
         cls.tmp.cleanup()
 
     def run_tool(self, components, sheet, *more):
-        (self.dir / "COMPONENTS.md").write_text(components, encoding="utf-8")
-        (self.dir / "kit.html").write_text(sheet, encoding="utf-8")
+        for name, content in (("COMPONENTS.md", components), ("kit.html", sheet)):
+            (self.dir / name).write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
         return subprocess.run([sys.executable, str(ROOT / "scripts/kit_check.py"), "COMPONENTS.md", "kit.html", *more],
                               cwd=self.dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
 
@@ -124,6 +124,14 @@ class KitTests(unittest.TestCase):
         self.assertIn("Chip needs a Kind line and a States line",
                       gaps(contract("## Chip\nSmall label.\n"), shown('<i data-part="Chip"></i>')))
         self.assertEqual(self.run_tool("# Components\n\nNothing yet.\n", FULL_SHEET).returncode, 2)
+
+    def test_a_file_in_another_encoding_gets_one_plain_line(self):
+        # Windows editors and PowerShell can save UTF-16.
+        for name, files in (("COMPONENTS.md", (FULL.encode("utf-16"), FULL_SHEET)), ("kit.html", (FULL, FULL_SHEET.encode("utf-16")))):
+            done = self.run_tool(*files)
+            self.assertEqual(done.returncode, 2, done.stderr)
+            self.assertNotIn("Traceback", done.stderr)
+            self.assertIn(f"{name} is not UTF-8 text", done.stderr)
 
     def test_a_sheet_without_marks_is_not_called_complete(self):
         # A sheet that a script draws has no marks in its markup.

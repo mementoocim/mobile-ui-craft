@@ -17,6 +17,7 @@ import struct
 import subprocess
 import sys
 
+import console
 import preview_sizes
 
 
@@ -116,6 +117,7 @@ class AddNote(argparse.Action):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path, help="New .html file")
     parser.add_argument("--pair", action="append", nargs=3, required=True, metavar=("TITLE", "BEFORE", "AFTER"),

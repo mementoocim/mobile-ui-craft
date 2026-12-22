@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 import sys
 
+import console
+
 
 Token = namedtuple("Token", "type value source")     # source is the value as written, so a reference stays visible
 NEEDED = ("ground", "raised", "line", "ink", "inkSoft", "accent", "onAccent", "success", "warning", "danger")
@@ -625,16 +627,25 @@ def save_export(args):
     return 0
 
 
+def text_of(path):
+    """What a text file says, or one line that names the file."""
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except UnicodeError:
+        raise TokenError(f"{path} is not UTF-8 text. Save it as UTF-8 and try again") from None
+
+
 def update_document(args):
     tokens = load(args.file)
     if not args.design.is_file():
         raise TokenError(f"{args.design} does not exist. Write the prose first, starting with a # heading")
-    args.design.write_text(document(tokens, args.design.read_text(encoding="utf-8-sig")), encoding="utf-8")
+    args.design.write_text(document(tokens, text_of(args.design)), encoding="utf-8")
     print(args.design)
     return 0
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
     step = steps.add_parser("check", help="Look for missing roles, broken references and weak contrast")

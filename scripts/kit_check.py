@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sys
 
+import console
 import design_tokens
 
 
@@ -112,6 +113,7 @@ def gaps(contract, shown, dark=False):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("components", type=Path, metavar="COMPONENTS.md")
     parser.add_argument("sheet", type=Path, metavar="kit.html")
@@ -122,13 +124,14 @@ def main():
             parser.error(f"{path} does not exist")
     try:
         dark = bool(args.tokens and design_tokens.theme(design_tokens.load(args.tokens), "dark"))
+        contents, sheet = design_tokens.text_of(args.components), design_tokens.text_of(args.sheet)
     except design_tokens.TokenError as exc:
         parser.error(str(exc))
-    parts = contract(args.components.read_text(encoding="utf-8-sig"))
+    parts = contract(contents)
     count = sum(bool(part["kind"]) for part in parts.values())
     if not count:
         parser.error(f"{args.components} has no component: a ## heading, then a Kind line and a States line")
-    examples = shown(args.sheet.read_text(encoding="utf-8-sig"))
+    examples = shown(sheet)
     if not examples:
         print(f"NOT CHECKED: {args.sheet} has no data-part mark in its markup. Examples that a script draws are not seen.")
         return 3

@@ -149,6 +149,12 @@ class CommandTests(unittest.TestCase):
         self.assertIn("Set it at 64 px", done.stdout)
         self.assertRegex(done.stdout, r"Understood without seeing\s+3")
 
+    def test_a_card_saved_by_powershell_is_read(self):
+        path = self.save("card.json", filled())
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+        done = self.run_card("check", path)
+        self.assertEqual(done.returncode, 0, done.stdout)
+
     def test_check_fails_on_a_score_without_evidence(self):
         card = filled()
         card["scores"]["finish"]["where"] = ""

@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import sys
 
+import console
+
 
 CRITERIA = {
     "looks": ("first_read", "composition", "type", "color", "identity", "finish"),
@@ -150,7 +152,7 @@ def compare(before, after):
 def load(path):
     """Read a card, or stop with one line that names the file."""
     try:
-        card = json.loads(path.read_text(encoding="utf-8"))
+        card = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as error:
         print(f"{path}: {error.strerror if isinstance(error, OSError) else 'not valid JSON'}", file=sys.stderr)
         sys.exit(2)
@@ -161,6 +163,7 @@ def load(path):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
     new = steps.add_parser("new", help="Write a blank card")
