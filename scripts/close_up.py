@@ -100,7 +100,11 @@ def main():
         print("The browser could not show every view.\n" + log[-600:], file=sys.stderr)
         return 3
     print(args.output)
-    return 0
+    names = [name if len(previews) > 1 else "" for name, _ in previews for _ in range(3)]
+    faults, missed = console.page_faults((name, reports[f"frame-{i}"]) for i, name in enumerate(names, 1))
+    if faults:
+        print("\n".join(faults))
+    return 3 if missed else 0
 
 
 if __name__ == "__main__":

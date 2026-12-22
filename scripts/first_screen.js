@@ -88,6 +88,15 @@
     return tidy(out.join(" "));
   }
 
+  // True when a screen reader skips this text or reads the label of the control or picture around it.
+  function silent(el) {
+    for (; el; el = el.parentElement) {
+      if (el.getAttribute("aria-hidden") === "true") return true;
+      if ((tidy(el.getAttribute("aria-label")) || el.hasAttribute("aria-labelledby")) &&
+        el.matches(CONTROLS.replace(",label,[onclick]", "") + ",[role=img]")) return true;
+    }
+    return false;
+  }
   // True when two pieces of text stand in boxes of their own, where a screen reader stops between them.
   function apart(from, to) {
     var both = document.createRange(), top;
@@ -171,7 +180,7 @@
       if (lines.some(function (r) { return sliced(el, r); })) out.cut.push(tidy(node.data));
       // The cents of an amount: they follow a digit on the same line.
       if (before && /^[.,]\d/.test(tidy(node.data)) && /\d$/.test(before.word) && Math.abs(lines[0].bottom - before.end.bottom) < lines[0].height &&
-        Math.abs(lines[0].left - before.end.right) < lines[0].height * 1.5 && apart(before.node, node)) out.apart.push(before.word + " | " + tidy(node.data));
+        Math.abs(lines[0].left - before.end.right) < lines[0].height * 1.5 && apart(before.node, node) && !silent(el)) out.apart.push(before.word + " | " + tidy(node.data));
       before = { node: node, word: tidy(node.data).split(" ").pop(), end: lines[lines.length - 1] };
       var tap = controls.filter(function (c) { return c.contains(el); })[0], block = tap || el;
       while (!tap && block !== document.body && /^(inline|contents)$/.test(getComputedStyle(block).display)) block = block.parentElement;

@@ -93,7 +93,7 @@ class OldCodePage(unittest.TestCase):
     def test_names_from_a_store_and_a_registry(self):
         item = {"title": "在庫 ₱", "note": "4.8", "page": "https://example.com"}
         with mock.patch.object(find_references, "gather", lambda *_: ([], [])), \
-                mock.patch.object(find_references, "search", lambda words: ([], [f"{item['title']}: skipped"])):
+                mock.patch.object(find_references, "search", lambda *_: ([], [f"{item['title']}: skipped"])):
             self.assertIn("在庫 ₱", self.said_inside(find_references, self.dir / "sheet.html", "--search", "stock"))
         with mock.patch.object(check_library, "report", lambda *_: ("在庫 → MIT", 0)):
             self.assertIn("在庫 → MIT", self.said_inside(check_library, "npm", "stock"))

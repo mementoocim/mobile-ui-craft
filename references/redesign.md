@@ -16,7 +16,7 @@ A redesign delivers the app's own screen, changed. Every function still works, b
 
 The old screen cannot be photographed once it is gone. Fix the data, the date and the state first, and note them.
 
-- **An app with a web build.** Export it to a folder outside the project and keep that folder. Expo: `npx expo export --platform web --output-dir <scratch>/before`. Flutter: `flutter build web`. Ionic and Capacitor: the project's own build command.
+- **An app with a web build.** Export it to a folder outside the project and keep that folder. Expo: `npx expo export --platform web --output-dir <scratch>/before`. Ionic and Capacitor: the project's own build command. Is a screen still loading in the picture? Add `--wait` and the seconds it needs.
 
   ```sh
   python3 "<skill>/scripts/capture_app.py" before /orders before.png --sizes 390x844
@@ -26,7 +26,7 @@ The old screen cannot be photographed once it is gone. Fix the data, the date an
 
   With one size the picture is the screen alone, after the taps, so it can stand in a pair.
 
-- **Native only.** Use the project's screenshot tests, a simulator or an emulator at one size.
+- **Native or Flutter.** Use the project's screenshot tests, a simulator or an emulator at one size. Flutter's web build is one canvas, so nothing in it can be tapped or measured from outside.
 - **HTML.** Keep a copy of the file.
 - **Only a picture from the user.** That is the before. Crop it to the screen.
 

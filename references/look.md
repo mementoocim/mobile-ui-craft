@@ -78,7 +78,7 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 
 ## Shape and action
 
-- Two or three corner sizes, one per kind of part. A corner inside another is the outer one minus the gap.
+- Two or three corner sizes, one per kind of part. A corner inside another is smaller by the gap.
 - 4 to 8 inside a group, 12 between the parts of a row, 28 to 40 between groups, and one larger empty area on purpose. Text stands on one or two vertical lines. One part may run to the edge of the screen.
 - **The actions of this moment stay under the thumb**, on a shelf that says in one line what they act on and why it is its turn: "A4, 14 cents flat". The next step is its strongest part, and the way out, such as call, change or undo, stands beside it in words. Header and shelf together take at most [a third of the height](design.md#plan-how-it-yields). What scrolls slides under a firm edge, not a fade, and no line of text lies on it at the checked sizes.
 - Words keep 8 px to every edge of their part, the longest one and larger text too. In a set of equal parts the longest name sets the size.

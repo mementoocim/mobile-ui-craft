@@ -1,9 +1,12 @@
 """Run from the skill directory with: python -m unittest tests.test_references"""
+import contextlib
 from datetime import date
 import http.server
+import io
 import json
 import os
 from pathlib import Path
+import socket
 import struct
 import subprocess
 import sys
@@ -74,12 +77,11 @@ class Site(http.server.BaseHTTPRequestHandler):
             self.reply(403, b"no")
         elif path == "/silent":
             time.sleep(4)
-        elif path == "/drip":
-            self.send_response(200)
-            self.end_headers()
+        elif path in ("/drip", "/drip-headers"):
+            self.wfile.write(b"HTTP/1.1 200 OK\r\n" + (b"\r\n" if path == "/drip" else b""))
             for _ in range(40):
                 try:
-                    self.wfile.write(b" ")
+                    self.wfile.write(b" " if path == "/drip" else b"X-Slow: 1\r\n")
                     self.wfile.flush()
                     time.sleep(0.1)
                 except OSError:
@@ -166,6 +168,22 @@ class Gather(Local):
         self.assertEqual(len(items), 1)
         self.assertEqual([line.split(": ", 1)[1] for line in skipped], ["skipped, no answer in time"] * 2)
 
+    def test_an_answer_that_never_begins_does_not_hold_the_work(self):
+        """No socket timeout ends headers that drip along or a name lookup that hangs."""
+        look_up = socket.getaddrinfo
+
+        def slow(host, *more, **named):
+            if host == "slow.example":
+                time.sleep(4)
+            return look_up(host, *more, **named)
+        with mock.patch.object(find_references, "WAIT", 1.5), mock.patch.object(find_references, "PATIENCE", 0.6), \
+                mock.patch.object(socket, "getaddrinfo", slow), mock.patch.dict(os.environ, {"no_proxy": "*", "NO_PROXY": "*"}):
+            began = time.monotonic()
+            items, skipped = find_references.gather([self.here + "/drip-headers", "http://slow.example/a", self.here + "/good"])
+            self.assertLess(time.monotonic() - began, 3)
+        self.assertEqual(len(items), 1)
+        self.assertEqual([line.split(": ", 1)[1] for line in skipped], ["skipped, no answer in time"] * 2)
+
     def test_phone_pictures_come_first_and_everyone_gets_a_turn(self):
         items, _ = find_references.gather([self.here + "/wide", self.here + "/good"], limit=2)
         self.assertEqual([(i["title"], i["width"]) for i in items], [("Wide", 390), ("Counting stock · Help", 1200)])
@@ -204,6 +222,33 @@ class Search(Local):
         with mock.patch.object(find_references, "STORE", self.here + "/refused"):
             found, skipped = find_references.search("stock count")
         self.assertEqual((found, skipped), ([f"{self.here}/good"], ["App Store search: skipped, the site answered 403. It limits searches, so try again in a minute"]))
+
+
+    def test_a_search_that_is_silent_or_refuses_is_asked_once_for_all_wordings(self):
+        for path, reason in (("/silent", "no answer in time"), ("/refused", "the site answered 403")):
+            Site.seen.clear()
+            wordings = ["--search", "stock count", "--search", "count stock", "--search", "counting stock"]
+            with self.subTest(path), mock.patch.object(find_references, "STORE", self.here + path), \
+                    mock.patch.object(find_references, "PATIENCE", 0.6), contextlib.redirect_stdout(io.StringIO()) as said, \
+                    mock.patch.object(sys, "argv", ["tool", str(self.dir / "sheet.html"), "--force", *wordings]):
+                began = time.monotonic()
+                find_references.main()
+                self.assertLess(time.monotonic() - began, 1.5)
+                self.assertEqual([seen[0].split("?")[0] for seen in Site.seen].count(path), 1)
+                self.assertEqual([seen[0] for seen in Site.seen].count("/library"), 3)
+                self.assertEqual(said.getvalue().count(f"App Store search: skipped, {reason}"), 1)
+                self.assertIn(f"{self.here}/good", said.getvalue())
+
+    def test_a_search_that_stops_answering_keeps_what_it_found(self):
+        """The first wording got its apps, so only the later ones are named as skipped."""
+        def store(words, until):
+            if words != "stock count":
+                raise TimeoutError
+            return [{"page": "https://apps.example/large", "title": "large", "note": "", "pictures": []}]
+        with mock.patch.object(find_references, "store", store):
+            found, skipped = find_references.search(["stock count", "count stock", "counting stock"])
+        self.assertEqual([page if isinstance(page, str) else page["title"] for page in found], ["large"] + [f"{self.here}/good"] * 3)
+        self.assertEqual(skipped, ['App Store search for "count stock", "counting stock": skipped, no answer in time'])
 
 
 class Sheet(Local):

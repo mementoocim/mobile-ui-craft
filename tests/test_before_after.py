@@ -106,6 +106,13 @@ class Sheet(Fixture):
         self.assertEqual(before_after.sheet(pairs, SIZE, seed=7)[1], before_after.sheet(pairs, SIZE, seed=7)[1])
         self.assertNotEqual(before_after.sheet(pairs, SIZE, seed=7)[1], before_after.sheet(pairs, SIZE, seed=8)[1])
 
+    def test_two_outputs_need_two_files(self):
+        """The key would replace the sheet that it belongs to."""
+        done = self.run_tool("--pair", "Home", self.page("old.html", "Old"), self.page("new.html", "New"), "--blind", self.dir / "sheet.html")
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("Two outputs have the same path", done.stderr)
+        self.assertFalse((self.dir / "sheet.html").exists())
+
     def test_the_key_is_saved_apart_and_kept(self):
         old, new, key = self.page("old.html", "OLD"), self.page("new.html", "NEW"), self.dir / "key.json"
         done = self.run_tool("--pair", "Home", old, new, "--blind", key)
@@ -123,6 +130,20 @@ class Capture(Fixture):
         done = self.run_tool("--pair", "Home", picture(self.dir / "a.png", 780, 1688), self.page("b.html", "New"), "--capture", shot)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertGreater(before_after.png_size(shot)[0], 780)
+
+    def test_a_side_that_fails_is_named(self):
+        sides = self.page("old.html", "Old"), self.page("new.html", "New", "<script>orders.map(String)</script>")
+        pairs = ["--pair", "Home", *sides, "--pair", "Row", picture(self.dir / "a.png", 390, 844), sides[1], "--capture", self.dir / "both.png"]
+        said = self.run_tool(*pairs).stdout
+        self.assertIn("1 · Home, after: Uncaught ReferenceError: orders is not defined", said)
+        self.assertIn("2 · Row, after: Uncaught ReferenceError", said)
+        self.assertNotIn("before:", said)
+        key = self.dir / "key.json"
+        said = self.run_tool(*pairs, "--force", "--blind", key, "--seed", "7").stdout
+        self.assertNotRegex(said, "before|after")
+        for number, sides in json.loads(key.read_text(encoding="utf-8")).items():
+            place = "left" if sides["left"] == "after" else "right"
+            self.assertRegex(said, rf"{number} · \w+, {place}: Uncaught ReferenceError")
 
     def test_two_pictures_need_no_waiting(self):
         shot = self.dir / "both.png"

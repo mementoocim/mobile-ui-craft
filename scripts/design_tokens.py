@@ -229,8 +229,15 @@ def load(path):
 
 
 def theme(tokens, name):
-    start = f"color.{name}."
-    return {key[len(start):]: token.value for key, token in tokens.items() if key.startswith(start)}
+    """The roles of one theme by the name they get in code: chart-1 is chart1, status.paid is statusPaid."""
+    start, roles, written = f"color.{name}.", {}, {}
+    for key, token in tokens.items():
+        if key.startswith(start):
+            role = camel(key[len(start):])
+            if role in roles:
+                raise TokenError(f"{written[role]} and {key} would both be {role} in code. Rename one")
+            roles[role], written[role] = token.value, key
+    return roles
 
 
 def problems(tokens):
@@ -246,7 +253,8 @@ def problems(tokens):
         for top, under, need in PAIRS:
             # A line around it can say where a pale accent ends, such as yellow on paper.
             if top in roles and under in roles and not (top == "accent" and "accentEdge" in roles):
-                ratio = math.floor(contrast(roles[top], roles[under]) * 100) / 100
+                surface = over(roles[under], roles.get("ground", roles[under]))     # a see-through one shows the ground
+                ratio = math.floor(contrast(roles[top], surface) * 100) / 100
                 if ratio < need:
                     found.append(f"{name}: {top} on {under} is {ratio:.2f}, needs {need}"
                                  + (", or an accentEdge line around it" if top == "accent" else ""))
@@ -368,9 +376,10 @@ def css(tokens):
     scheme = "light dark" if dark else "light"
     text = f"/* {MARK} file. */\n:root {{\n  color-scheme: {scheme};\n" + "\n".join(light + rest) + "\n}\n"
     if dark:
-        body = "\n".join(dark)
-        text += ('@media (prefers-color-scheme: dark) {\n:root:not([data-theme="light"]) {\n' + body + "\n}\n}\n"
-                 ':root[data-theme="dark"] {\n  color-scheme: dark;\n' + body + "\n}\n")
+        text += '@media (prefers-color-scheme: dark) {\n:root:not([data-theme="light"]) {\n' + "\n".join(dark) + "\n}\n}\n"
+        # On any element, so that one page can hold both themes, as the sheet of a UI kit does.
+        text += "".join(f'[data-theme="{name}"] {{\n  color-scheme: {name};\n' + "\n".join(colors) + "\n}\n"
+                        for name, colors in (("light", light), ("dark", dark)))
     return text
 
 

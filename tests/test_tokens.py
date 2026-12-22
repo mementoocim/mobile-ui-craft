@@ -116,6 +116,12 @@ class Checking(Fixture):
         weak = changed("color.light.inkSoft", color("#00000066"))      # 40% black on white looks like #999999
         self.assertIn("light: inkSoft on raised is 2.84, needs 4.5", problems(self.read(weak)))
 
+    def test_a_see_through_surface_is_measured_as_it_looks_on_the_ground(self):
+        glass = changed("color.dark.raised", color("#FFFFFF14"))        # 8% white looks like #222826 on the dark ground
+        self.assertEqual(problems(self.read(glass)), [])
+        pale = changed("color.light.accent", color("#0B6E4F66"))        # 40% green looks like #97C5B6 on the light one
+        self.assertIn("light: onAccent on accent is 1.91, needs 4.5", problems(self.read(pale)))
+
     def test_exit_codes(self):
         self.assertEqual(self.run_tool("check", saved(self.dir, GOOD)).returncode, 0)
         done = self.run_tool("check", saved(self.dir, changed("color.dark.warning", None)))

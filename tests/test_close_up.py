@@ -113,6 +113,18 @@ class Picture(Fixture):
         x, y = close_up.places(1, (320, 300))[0]["large"]
         self.assertEqual(rows[y + 200][x + 20], (0, 0, 255))
 
+    def test_a_tap_that_finds_nothing_names_its_page(self):
+        pages = self.page("a.html", '<button id="go">Go</button>'), self.page("b.html")
+        done = self.run_tool(self.dir / "shot.png", *pages, "--size", "320x300", "--tap", "#go")
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(done.stdout.count("b: Nothing to tap at #go"), 1, done.stdout)
+        self.assertNotIn("a: ", done.stdout)
+        self.assertTrue((self.dir / "shot.png").is_file())
+
+    def test_a_page_that_fails_is_said(self):
+        done = self.run_tool(self.dir / "shot.png", self.page(more="<script>orders.map(String)</script>"), "--size", "320x300")
+        self.assertIn("orders is not defined", done.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -169,6 +169,8 @@ def main():
     args = parser.parse_args()
     if any(path.suffix.lower() not in {".html", ".htm"} for path in args.screens):
         parser.error("Use HTML files.")
+    if args.json and (args.json.suffix.lower() != ".json" or (args.tokens and args.json.resolve() == args.tokens.resolve())):
+        parser.error("Use a .json path for --json that is not the token file.")
     if not preview_sizes.find_browser():
         print("No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER.", file=sys.stderr)
         return 3

@@ -1,11 +1,11 @@
 """Take pictures of an app's exported web build at real phone sizes, and measure them.
 
-For Expo, Flutter, Ionic, Capacitor and any other app with a web build in a folder. It opens
-the route you name, waits until the screen stands still, then uses the same checks as
-preview_sizes.py. One size gives the screen alone and sharp, ready for before_after.py. Several
-sizes share a sheet with captions. Nothing outside the folder is loaded unless you add --network,
-because a tap in a build that reaches real servers changes real data. Needs an installed Chrome,
-Chromium or Edge. Python 3.8+, no extra package.
+For Expo, Ionic, Capacitor and any other app with a web build in a folder. Not for Flutter, which
+draws on a canvas. It opens the route you name, waits until the screen stands still, then uses the
+same checks as preview_sizes.py. One size gives the screen alone and sharp, ready for
+before_after.py. Several sizes share a sheet with captions. Nothing outside the folder is loaded
+unless you add --network, because a tap in a build that reaches real servers changes real data.
+Needs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
 """
 
 import argparse
@@ -46,15 +46,28 @@ BEFORE = """<script>(function () {
     return real(String(query).replace(/\\(\\s*prefers-color-scheme\\s*:\\s*dark\\s*\\)/gi, "(min-width:0px)")
       .replace(/\\(\\s*prefers-color-scheme\\s*:\\s*light\\s*\\)/gi, "(max-width:0px)"));
   };
+  // The picture is taken after the measurement. A line that is gone by then: it shows another screen.
+  function watch() {
+    var lines = document.body.innerText.split("\\n").filter(function (line) { return /\\S/.test(line) && !/\\d/.test(line); });
+    (function again() {
+      var now = document.body.innerText, gone = lines.find(function (line) { return now.indexOf(line) < 0; });
+      if (gone) note("changed " + gone.trim()); else setTimeout(again, 50);
+    })();
+  }
   // Measure once the text has stood still for 0.6 seconds, or after 8. No text by then: nothing to measure.
-  // An app that failed and shows nothing gets 2.5 seconds.
-  var shown = "", began = Date.now(), since = began;
+  // A short text may be a loading line and gets 3 seconds. An app that failed and shows nothing gets 2.5.
+  var shown = "", began = Date.now(), since = began, wait = __WAIT__;
   (function look() {
     var text = document.body ? document.body.innerText.trim() : "", now = Date.now();
     if (text !== shown) { shown = text; since = now; }
+    var still = shown && now - since >= (shown.length < 120 ? 3000 : 600);
     var limit = !shown && (window.__mucErrors || []).length ? 2500 : 8000;
-    if (!(shown && now - since >= 600) && now - began < limit) return setTimeout(look, 100);
-    if (shown) return document.body.appendChild(document.createElement("script")).text = __AUDIT__;
+    if (now - began < wait || (!still && now - began < wait + limit)) return setTimeout(look, 100);
+    if (shown) {
+      if (!__TAPS__) setTimeout(watch, 1050);         // the audit measures 1.1 seconds after it has begun
+      return document.body.appendChild(document.createElement("script")).text = __AUDIT__;
+    }
+    note(document.querySelector("canvas,flutter-view,flt-glass-pane") ? "canvas" : "empty");
     (window.__mucErrors || []).forEach(function (error) { note("error " + error); });
     setTimeout(function () { parent.postMessage({mobileUiCraft: __FRAME__, report: null}, "*"); }, 200);
   })();
@@ -67,6 +80,7 @@ def dressed(source, config):
         {"frame": config["frame"], "taps": list(config.get("taps", ())), "textScale": config.get("textScale", 1.0)}), 1)
     inside = lambda value: json.dumps(value).replace("</", "<\\/")
     start = (BEFORE.replace("__DARK__", inside(bool(config.get("dark")))).replace("__NOTES__", NOTES)
+             .replace("__WAIT__", inside(1000 * config.get("wait", 0))).replace("__TAPS__", inside(bool(config.get("taps"))))
              .replace("__FRAME__", inside(config["frame"])).replace("__AUDIT__", inside(audit)))
     if config.get("dark"):
         start += "<style>:root{color-scheme:dark}</style>"
@@ -159,6 +173,7 @@ def main():
                         help="Click this element and show the result at one size. Repeat for a sequence")
     parser.add_argument("--text-scale", type=float, default=1.0, metavar="N", help="Approximate a larger system text size")
     parser.add_argument("--dark", action="store_true", help="Answer the app's color scheme question with dark")
+    parser.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="Give a slow screen this long before looking, up to 20")
     parser.add_argument("--network", action="store_true", help="Let the app reach its servers. Taps then change real data")
     parser.add_argument("--audit", action="store_true", help="Print measured layout problems")
     parser.add_argument("--force", action="store_true", help="Replace an earlier picture")
@@ -169,6 +184,8 @@ def main():
         parser.error("Choose a new .png path, or add --force.")
     if not 0.5 <= args.text_scale <= 4:
         parser.error("Use a text scale from 0.5 to 4.")
+    if not 0 <= args.wait <= 20:
+        parser.error("Use a wait from 0 to 20 seconds.")
     browser = sizes.find_browser()
     if not browser:
         print("No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER.", file=sys.stderr)
@@ -183,7 +200,7 @@ def main():
         zoom = 2 if width >= 280 else 3             # browsers keep a window at least 500 wide
         window, style = (zoom * width, zoom * height), ALONE.replace("ZOOM", str(zoom))
     servers = [serve(args.build, {"frame": f"frame-{i}", "taps": frame[4], "textScale": args.text_scale,
-                                  "dark": args.dark, "network": args.network}) for i, frame in enumerate(frames, 1)]
+                                  "dark": args.dark, "network": args.network, "wait": args.wait}) for i, frame in enumerate(frames, 1)]
     try:
         for server in servers:
             threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -203,18 +220,30 @@ def main():
     else:
         print("The browser could not take the picture.\n" + log[-600:], file=sys.stderr)
     text, missing = sizes.describe(frames, report)
+    faults, missed = console.page_faults(("", one) for one in report.values())
     if args.audit or missing:
         print(text)
+    elif faults:
+        print("\n".join(faults))
     notes = sorted({note for server in servers for note in server.notes})
     for title, lines in (
-            ("The app showed no text. It said", [n[6:] for n in notes if n.startswith("error ")]),
+            ("The app said", [n[6:] for n in notes if n.startswith("error ")]),
             ("Not in the build", sorted({path for server in servers for path in server.missing} - {"/favicon.ico"})),
             ("Not loaded", [n[8:] for n in notes if n.startswith("blocked ")])):
         if lines:
             print(f"{title}: {', '.join(lines)}")
     if any(n.startswith("blocked ") for n in notes):
         print("Pictures are taken offline. Use fixed sample data, or add --network if this build cannot change real records.")
-    return 0 if captured and not missing else 3
+    if "canvas" in notes:
+        print("This app draws on a canvas, as Flutter does, so nothing in it can be tapped or measured here. "
+              "Use the project's screenshot tests, a simulator or an emulator.")
+    if "empty" in notes:
+        print("The app showed no text. If it was still loading, add --wait and the seconds this screen needs.")
+    changed = [n[8:] for n in notes if n.startswith("changed ")]
+    if changed:
+        print(f"The screen changed between the measurement and the picture. It first said: {changed[0]}\n"
+              "Take it again with --wait and the seconds this screen needs.")
+    return 0 if captured and not (missing or missed or changed) else 3
 
 
 if __name__ == "__main__":

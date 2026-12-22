@@ -17,15 +17,25 @@ from preview_sizes import find_browser  # noqa: E402
 PAGE = """<!doctype html><html><head><title>Orders</title>{head}</head>
 <body style="margin:0"><noscript>You need JavaScript.</noscript><div id="root"></div>
 <script src="/app.js"></script></body></html>"""
-# The screen arrives late, names its own route and theme, and has one button that is too small.
+# The screen arrives late, names its own route and theme, and has one button that is too small. A short text could
+# be a loading line, which the tool gives more time, so this one has a sentence of its own.
 APP = """setTimeout(function () {
   var dark = matchMedia("(prefers-color-scheme: dark)").matches;
   document.getElementById("root").innerHTML = "<h1>Orders</h1><p style='font-size:9px'>" + location.pathname +
-    " dark: " + dark + "</p><button id='add' style='width:20px;height:20px;padding:0'>+</button>";
+    " dark: " + dark + "</p><p>Ring at the side door. The front stays locked until nine, and on market days until ten, " +
+    "so leave the crates where Dana can see them.</p><button id='add' style='width:20px;height:20px;padding:0'>+</button>";
   document.getElementById("add").onclick = function () { document.querySelector("h1").textContent = "Order added"; };
 }, 600);"""
-
-
+# A loading line stands still too. The screen follows after so many milliseconds, and the 600 of the app.
+LOADING = """document.getElementById("root").textContent = "Loading your orders…";
+setTimeout(function () {%s}, %d);"""
+# Here the screen follows as soon as the loading line has been measured, so before the picture.
+CHANGES = """document.getElementById("root").textContent = "Loading your orders…";
+var real = document.elementsFromPoint.bind(document);
+document.elementsFromPoint = function (x, y) {
+  setTimeout(function () { document.getElementById("root").textContent = "Orders"; });
+  return real(x, y);
+};"""
 CSS = """p{color:#fff}@media (prefers-color-scheme: dark){body{background:#fff}}
 @media not (prefers-color-scheme: dark){body{background:#000}}"""
 POLICY = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">"""
@@ -98,6 +108,11 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(done.returncode, 2)
         self.assertIn("index.html", done.stdout)
 
+    def test_a_wait_that_outlasts_the_browser_is_refused(self):
+        done = capture(self.build, self.folder / "shot.png", "--wait", "60")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("0 to 20 seconds", done.stdout)
+
 
 @unittest.skipUnless(find_browser(), "needs Chrome, Chromium or Edge")
 class CaptureTests(unittest.TestCase):
@@ -113,6 +128,16 @@ class CaptureTests(unittest.TestCase):
         "policy": ({"head": POLICY}, "/", ["--audit"]),
         "sizes": ({}, "/", ["--sizes", "390x844,430x932"]),
         "narrow": ({}, "/", ["--sizes", "240x480"]),
+        "gone": ({}, "/", ["--tap", "#gone"]),
+        "gone, audited": ({}, "/", ["--audit", "--tap", "#gone"]),
+        "bad selector": ({}, "/", ["--tap", "#add["]),
+        "half": ({"app": "document.getElementById('root').innerHTML = '<h1>Orders</h1>'; orders.map(String)"}, "/", []),
+        "loading": ({"app": LOADING % (APP, 1400)}, "/", ["--audit"]),
+        "waited for": ({"app": LOADING % (APP, 5000)}, "/", ["--audit", "--wait", "6"]),
+        "changed": ({"app": CHANGES}, "/", ["--audit"]),
+        "growing": ({"app": CHANGES.replace('"Orders"', '"Loading your orders… 4 of 12"')}, "/", ["--audit"]),
+        "empty": ({"app": "0"}, "/", []),
+        "canvas": ({"app": "document.getElementById('root').append(document.createElement('canvas'))"}, "/", ["--audit"]),
     }
 
     @classmethod
@@ -152,10 +177,36 @@ class CaptureTests(unittest.TestCase):
         self.assertIn("NOT CHECKED", done.stdout)
         self.assertIn("Not in the build: /app.js", done.stdout)
 
+    def test_an_app_that_shows_nothing_and_says_nothing_is_named(self):
+        done = self.done["empty"]
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn("The app showed no text", done.stdout)
+
     def test_a_crash_is_named(self):
         done = self.done["crash"]
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn("orders is not defined", done.stdout)
+
+    def test_a_loading_line_is_not_taken_for_the_screen(self):
+        for name in ("loading", "waited for"):
+            with self.subTest(name):
+                self.assertIn("small-target", self.done[name].stdout)
+                self.assertNotIn("Loading", self.done[name].stdout)
+
+    def test_a_screen_that_changed_before_the_picture_is_not_a_pass(self):
+        done = self.done["changed"]
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn("It first said: Loading your orders…", done.stdout)
+        self.assertIn("--wait", done.stdout)
+        for name in ("late", "route", "sizes", "growing"):          # a screen that only adds something is still the same one
+            with self.subTest(name):
+                self.assertEqual(self.done[name].returncode, 0, self.done[name].stdout)
+                self.assertNotIn("first said", self.done[name].stdout)
+
+    def test_an_app_that_draws_on_a_canvas_is_named(self):
+        done = self.done["canvas"]
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn("draws on a canvas, as Flutter does", done.stdout)
 
     def test_inner_route_opens_the_app(self):
         done = self.done["route"]
@@ -174,6 +225,19 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn("After tapping #add", done.stdout)
         self.assertNotIn("Nothing to tap", done.stdout)
+
+    def test_a_tap_that_finds_nothing_is_not_a_pass(self):
+        """After a redesign the button may have another name. The picture would show the screen before the tap."""
+        for name in ("gone", "gone, audited", "bad selector"):
+            done = self.done[name]
+            with self.subTest(name):
+                self.assertEqual(done.returncode, 3, done.stdout)
+                self.assertEqual(done.stdout.count("Nothing to tap at #"), 1, done.stdout)
+                self.assertTrue((self.folder / name / "shot.png").is_file())
+
+    def test_an_app_that_stops_halfway_is_said_without_an_audit(self):
+        self.assertIn("orders is not defined", self.done["half"].stdout)
+        self.assertEqual(self.done["narrow"].stdout.splitlines(), [str(self.folder / "narrow/shot.png")])       # nothing wrong, nothing said
 
     def test_the_apps_own_policy_does_not_stop_the_check(self):
         self.assertEqual(self.done["policy"].returncode, 0, self.done["policy"].stdout)

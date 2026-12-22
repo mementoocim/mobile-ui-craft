@@ -76,11 +76,13 @@ The kind decides the least a component must have. Add the product's own states t
 The sheet shows each component in each of its states, in light and in dark, with real words and amounts from the product. It opens with the parts at work in one real piece of a screen, without an introduction, and follows the phone's light or dark setting. In HTML it is one page, `kit.html`, and each example carries its name, because the check reads these marks in the markup as written:
 
 ```html
+<style>[data-theme] { background: var(--color-ground); color: var(--color-ink) }</style>
 <section data-theme="dark">
   <button class="button main" data-part="Button" data-state="loading" aria-busy="true">Saving</button>
 </section>
 ```
 
+- Inside an element with `data-theme`, the exported CSS gives every role its value for that theme. The element sets its own ground and ink, as above, or its words keep the color of the page around it.
 - Draw `pressed` and `focus` with a class, so they stand still in a picture.
 - Name every example in plain words, and group them by component. Put the longest real name, the largest amount and an empty value on the sheet too.
 - Each state differs by more than color: a word, a shape or a position. Unavailable keeps its shape and words at 3 to 1, and says why.

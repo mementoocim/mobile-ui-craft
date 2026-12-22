@@ -66,6 +66,17 @@ class Census(unittest.TestCase):
         self.assertIn("not a grade", done.stdout)
         self.assertEqual(json.loads((self.dir / "out.json").read_text())["findings"]["sizes"], [40.0, 16.0, 13.0])
 
+    def test_it_never_writes_over_what_it_reads(self):
+        page, tokens = self.dir / "home.html", self.dir / "tokens.json"
+        tokens.write_text("{}", encoding="utf-8")
+        for target, more in ((page, []), (tokens, ["--tokens", tokens])):
+            was = target.read_text(encoding="utf-8")
+            with self.subTest(target.name):
+                done = self.run_tool(page, *more, "--json", target)
+                self.assertEqual(done.returncode, 2)
+                self.assertIn("--json", done.stderr)
+                self.assertEqual(target.read_text(encoding="utf-8"), was)
+
     def test_a_silent_frame_is_not_clean(self):
         text, missing = style_census.describe({"home": None})
         self.assertEqual(missing, 1)

@@ -17,7 +17,7 @@ An audit delivers three things: a scorecard, the findings ranked by harm, and wh
 
    Otherwise use a simulator, or the screenshots the user sent.
 3. **Look and score** before you open the audit, the code or the maker's notes. First impressions cannot be had twice.
-4. **Then measure and read.** Go through the audit, `first_screen.py`, `style_census.py` and the code of the screen. Try the main action twice, offline and with an empty list. What this adds becomes a finding. It changes a score only when `see` says what was found.
+4. **Then measure and read.** Go through the audit and the code of the screen, and run `first_screen.py` and `style_census.py` on an HTML page. In an app, hold the small and the large-text picture against the usual one: what is gone, and what moved out of sight? Try the main action twice, offline and with an empty list. What this adds becomes a finding. It changes a score only when `see` says what was found.
 5. **Fill the card and check it**, then [write the report](#write-the-report).
 
 ## Fill the card

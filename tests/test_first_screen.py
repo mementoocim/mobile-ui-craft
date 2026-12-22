@@ -52,6 +52,12 @@ PAGES = {
         <p>Net pay <b>₱44,350<small>.34</small></b></p><p>Gas station <span class="apart"><span>−₱3,250</span><i>.00</i></span></p>
         <p>Kran <span class="apart"><span>1.250</span><i>,50 €</i></span></p><p>Reading <span class="apart"><span>4</span><i>.5 m³</i></span></p>
         <p class="apart"><span>Seat 12</span><span>.</span></p><div>Row 3</div><div>.25 mm</div><div>4:40</div><div>12</div>""",
+    "labelled amounts": """<style>.apart{display:inline-flex}.twin{position:absolute;clip-path:inset(50%)}</style>
+        <p>Twin <span class="apart" aria-hidden="true"><span>₱1,006</span><i>.00</i></span><span class="twin">₱1,006.00</span></p>
+        <p>Image <span class="apart" role="img" aria-label="₱1,007.00"><span>₱1,007</span><i>.00</i></span></p>
+        <button aria-label="Pay ₱1,500.00"><span class="apart">Pay ₱1,500<i>.00</i></span></button>
+        <button><span class="apart">Send ₱1,600<i>.00</i></span></button>
+        <p>A plain part keeps no label <span class="apart" aria-label="₱1,700.00"><span>₱1,700</span><i>.00</i></span></p>""",
     "broken": '<script>throw new Error("no data")</script>',
 }
 FOUND = {}
@@ -186,6 +192,10 @@ class Said(unittest.TestCase):
         self.assertEqual(FOUND["amounts"][0]["apart"], ["−₱3,250 | .00", "1.250 | ,50 €", "4 | .5 m³"])
         self.assertIn("Read out in two parts. Keep an amount in one run of text\n  amount   −₱3,250 | .00", first_screen.describe(FOUND["amounts"])[0])
         self.assertNotIn("two parts", first_screen.describe(FOUND["all in view"])[0])
+
+    def test_an_amount_that_is_read_out_whole_is_left_alone(self):
+        """A label or a hidden twin says it in one piece. A label on a part without a role is not read."""
+        self.assertEqual(FOUND["labelled amounts"][0]["apart"], ["₱1,600 | .00", "₱1,700 | .00"])
 
     def test_controls_that_are_only_words(self):
         self.assertEqual(FOUND["plain"][0]["plain"], ["8:45 The Far Acre", "Faint surface"])

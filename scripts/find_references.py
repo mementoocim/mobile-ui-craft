@@ -20,6 +20,7 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 from urllib.parse import urlencode, urljoin, urlparse
@@ -32,7 +33,7 @@ import preview_sizes
 
 STORE = "https://itunes.apple.com/search"
 LIBRARY = "https://www.lazyweb.com/mcp/public"
-WAIT, PATIENCE = 14, 5              # seconds for all pages together, and for one silent answer
+WAIT, PATIENCE = 14, 5              # seconds for all pages, and for one silent answer. A whole run waits no longer than both together
 SMALLEST = 240                      # pixels on the short side that still let someone read a screen
 FROM_ONE = 14                       # pictures looked at from one page, badges and logos among them
 PHONE, WIDE, TALL, GAP = 232, 480, 503, 16
@@ -52,22 +53,42 @@ def download(address, until, body=None, limit=15_000_000):
     left = min(PATIENCE, until - time.monotonic())
     if left <= 0:
         raise TimeoutError
+    result, begun, done = [], threading.Event(), threading.Event()
     headers = {"User-Agent": "design-reference-check/1.0",
                "Accept": "application/json, text/event-stream" if body else "text/html, application/json, image/webp, image/jpeg, image/png"}
     if body:
         headers["Content-Type"] = "application/json"
-    parts, size = [], 0
-    with urllib.request.urlopen(urllib.request.Request(address, data=body, headers=headers), timeout=left) as answer:
-        while True:
-            part = answer.read1(65536)
-            if not part:
-                return b"".join(parts)
-            parts.append(part)
-            size += len(part)
-            if time.monotonic() > until:
-                raise TimeoutError
-            if size > limit:
-                raise ValueError("the answer is too large")
+
+    def fetch():
+        parts, size = [], 0
+        with urllib.request.urlopen(urllib.request.Request(address, data=body, headers=headers), timeout=left) as answer:
+            begun.set()
+            while True:
+                part = answer.read1(65536)
+                if not part:
+                    return b"".join(parts)
+                parts.append(part)
+                size += len(part)
+                if time.monotonic() > until:
+                    raise TimeoutError
+                if size > limit:
+                    raise ValueError("the answer is too large")
+
+    def run():
+        try:
+            result.append(fetch())
+        except Exception as problem:        # raised again below, in the thread that waits for it
+            result.append(problem)
+        begun.set()
+        done.set()
+
+    # In a thread that can be left behind: a slow name lookup and headers that drip along heed no timeout.
+    threading.Thread(target=run, daemon=True).start()
+    if not begun.wait(left) or not done.wait(max(0, until - time.monotonic())):
+        raise TimeoutError
+    if isinstance(result[0], Exception):
+        raise result[0]
+    return result[0]
 
 
 def why(problem):
@@ -176,9 +197,9 @@ def readable(shot):
     return bool(shot) and min(shot[1:]) >= SMALLEST and not 0.87 < shot[1] / shot[2] < 1.15
 
 
-def gather(pages, limit=12):
+def gather(pages, limit=12, until=None):
     """Pictures from addresses or from what search() found, and a line for each source that gave none."""
-    until = time.monotonic() + WAIT
+    until = until or time.monotonic() + WAIT
     with ThreadPoolExecutor(8) as readers, ThreadPoolExecutor(8) as loaders:
         def load(address):
             try:
@@ -238,17 +259,25 @@ def library(words, until):
     return [page["url"] for page in pages if fits(page)][:2]
 
 
-def search(words):
-    """What the two searches found, ready for gather(), and a line for each that did not answer."""
-    until, found, skipped = time.monotonic() + PATIENCE, [], []
-    with ThreadPoolExecutor(2) as pool:
-        for name, asked in [(name, pool.submit(ask, words, until)) for name, ask in (("App Store", store), ("Lazyweb", library))]:
+def search(words, until=None):
+    """What the two searches found, ready for gather(), and a line for each that stopped answering. Takes one wording or several."""
+    wordings, found = [words] if isinstance(words, str) else words, {}
+    until = until or time.monotonic() + WAIT
+
+    def ask(name, site):
+        """All wordings one after another, up to the first that gets no answer."""
+        for i, wording in enumerate(wordings):
             try:
-                found += asked.result()
+                found[i, name] = site(wording, min(until, time.monotonic() + PATIENCE))
             except FAILED as problem:
+                left = " for " + ", ".join(f'"{one}"' for one in wordings[i:]) if i else ""
                 hint = ". It limits searches, so try again in a minute" if name == "App Store" and "answered" in why(problem) else ""
-                skipped.append(f"{name} search: skipped, {why(problem)}{hint}")
-    return found, skipped
+                return f"{name} search{left}: skipped, {why(problem)}{hint}"
+
+    names = ("App Store", "Lazyweb")
+    with ThreadPoolExecutor(2) as pool:
+        skipped = [line for line in pool.map(ask, names, (store, library)) if line]
+    return [page for i in range(len(wordings)) for name in names for page in found.get((i, name), [])], skipped
 
 
 def is_wide(item):
@@ -304,12 +333,12 @@ def main():
     for path in outputs:
         if path.exists() and not args.force:
             parser.error(f"{path} already exists. Add --force to replace it.")
-    pages, skipped = list(args.page), []
-    for words in args.search:
-        found, silent = search(words)
-        pages += [page for page in found if page not in pages]
-        skipped += silent
-    items, more = gather(pages, args.limit) if pages else ([], [])
+    until = time.monotonic() + WAIT + PATIENCE
+    pages, (found, skipped) = list(args.page), search(args.search, until)
+    for page in found:
+        if page not in pages:
+            pages.append(page)
+    items, more = gather(pages, args.limit, until) if pages else ([], [])
     for number, item in enumerate(items, 1):
         print("  ".join(part for part in (str(number), item["title"], item["note"], item["page"]) if part))
     print("\n".join(skipped + more))

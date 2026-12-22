@@ -22,7 +22,7 @@ The app ends with the same one source, now complete, checked and explained. No s
 
 1. **Read it all.** List every color, text style, size, corner, shadow and duration with its name in the code, and the themes it covers.
 2. **Check it.** In a scratch folder outside the project, copy its values into a token file under the [role names](#roles) and run `check`. The copy is thrown away after.
-3. **Find what goes around it.** Search the screens for typed values: `#`, `rgb`, `Color(0x`, `fontSize:`, `.dp`, `padding(`. For HTML or an exported web build, count what is drawn with `style_census.py`.
+3. **Find what goes around it.** Search the screens for typed values: `#`, `rgb`, `Color(0x`, `fontSize:`, `.dp`, `padding(`. In a self-contained HTML page `style_census.py` counts what is drawn. It cannot open an app's web build, so there search every screen.
 4. **Repair the source in its own style.** Add what its screens use and it lacks, such as a text style or a status color, with the names and format the file already uses. Fix pairs that are too weak to read. A theme the app does not have yet, such as dark, is something to offer, not to add. A change people will see goes in your summary with its before and after value.
 5. **Point typed values at the source** where a role has the same value. Where it is only close, list it and leave it.
 6. **Write [DESIGN.md](#designmd)** from it. Name the file and its roles, and leave the values in the code, so the page cannot go out of date.

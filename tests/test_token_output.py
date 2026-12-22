@@ -8,7 +8,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
-from design_tokens import TokenError, document, export, load, ramp  # noqa: E402
+from design_tokens import TokenError, document, export, load, problems, ramp  # noqa: E402
+import preview_sizes  # noqa: E402
+import style_census  # noqa: E402
 from token_files import GOOD, changed, color, saved  # noqa: E402
 
 ROLES = ("ground", "raised", "line", "ink", "inkSoft", "accent", "onAccent", "success", "warning", "danger")
@@ -105,6 +107,28 @@ class Export(Fixture):
         for target in ("dart", "swift", "kotlin"):
             self.assertNotRegex(export(tokens, target), r"[ .]2xl\b")
 
+    def test_a_role_of_the_product_gets_a_name_that_code_accepts(self):
+        tree = changed("color.light.status.paid", color("#1E7A45"))
+        tree["color"]["dark"]["status"] = {"paid": color("#6FD08F")}
+        for name in ("light", "dark"):
+            tree["color"][name].update({"chart-1": color("#8A5200"), "On hold": color("#B3261E")})
+        tokens = load(saved(self.dir, tree, "own.json"))
+        self.assertEqual(problems(tokens), [])
+        written = {"css": r"--color-([^:]+):", "ts": r"(?m)^    ([^:]+): '#", "dart": r"final Color ([^;]+);",
+                   "swift": r"static let ([^=]+) = Color\(light", "kotlin": r"val ([^:]+): Color,"}
+        for target, pattern in written.items():
+            names = re.findall(pattern, export(tokens, target))
+            with self.subTest(target):
+                self.assertLessEqual({"chart1", "status-paid", "on-hold"} if target == "css" else {"chart1", "statusPaid", "onHold"}, set(names))
+                self.assertEqual([name for name in names if not re.fullmatch(r"[a-z][\w-]*" if target == "css" else r"[a-z]\w*", name)], [])
+
+    def test_two_roles_with_one_name_in_code_are_named(self):
+        tree = changed("color.light.status.paid", color("#1E7A45"))
+        tree["color"]["light"]["statusPaid"] = color("#0B6E4F")
+        done = self.run_tool("export", saved(self.dir, tree, "twins.json"), "--to", "ts")
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("color.light.status.paid and color.light.statusPaid", done.stderr)
+
     def test_a_file_someone_wrote_is_not_replaced(self):
         out = self.dir / "theme.ts"
         run = lambda *more: self.run_tool("export", self.file, "--to", "ts", "--out", out, *more).returncode
@@ -113,6 +137,32 @@ class Export(Fixture):
         self.assertEqual(run(), 2)
         self.assertIn("mine", out.read_text())
         self.assertEqual(run("--force"), 0)
+
+
+@unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+class Halves(Fixture):
+    """The sheet of a UI kit shows both themes on one page, each half marked with data-theme."""
+
+    PAGE = """<!doctype html><html{}><head><style>{}
+section{{padding:16px;background:var(--color-ground);color:var(--color-ink)}}</style></head><body>
+<section data-theme="light">Light <input aria-label="Amount"></section>
+<section data-theme="dark">Dark <input aria-label="Amount"></section></body></html>"""
+
+    def test_each_half_is_drawn_in_its_own_colors(self):
+        want = {part: {self.tokens[f"color.{name}.{part}"].value.lower() for name in ("light", "dark")} for part in ("ink", "ground")}
+        pages = []
+        # An app's own switch stands on the html element.
+        for name, root in (("phone", ""), ("light", ' data-theme="light"'), ("dark", ' data-theme="dark"')):
+            pages.append(self.dir / f"{name}.html")
+            pages[-1].write_text(self.PAGE.format(root, export(self.tokens, "css")), encoding="utf-8")
+        for dark in (False, True):
+            for name, report in style_census.measure(pages, dark=dark).items():
+                with self.subTest(switch=name, dark_phone=dark):
+                    self.assertEqual(set(report["ink"]), want["ink"])
+                    fields = set(report["surfaces"]) - want["ground"]
+                    self.assertEqual(set(report["surfaces"]) - fields, want["ground"])
+                    self.assertIn("#ffffff", fields)            # the browser's own light field, and its dark one
+                    self.assertEqual(len(fields), 2, fields)
 
 
 class Document(Fixture):

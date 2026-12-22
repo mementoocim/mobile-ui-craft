@@ -142,6 +142,8 @@ def main():
         parser.error("Use a .html output and a .png path for --capture.")
     if {p.resolve() for p in outputs} & {p.resolve() for p in inputs}:
         parser.error("An output would replace an input. Choose another path.")
+    if len({p.resolve() for p in outputs}) < len(outputs):
+        parser.error("Two outputs have the same path. Choose another one.")
     if not args.force and any(p.exists() for p in outputs):
         parser.error("Output already exists. Choose a new path or add --force.")
     seed = args.seed if args.seed is not None or not args.blind else secrets.randbits(32)
@@ -180,6 +182,14 @@ def main():
         print("The browser could not show every side.\n" + log[-600:], file=sys.stderr)
         return 3
     print(args.capture)
+    names = []
+    for number, (title, before, after, _) in enumerate(pairs, 1):
+        sides = {"before": before, "after": after}
+        names += [f"{number} · {title}, {place}" for place, side in key.get(str(number), {"before": "before", "after": "after"}).items()
+                  if is_page(sides[side])]
+    faults, _ = console.page_faults((name, reports[f"frame-{i}"]) for i, name in enumerate(names, 1))
+    if faults:
+        print("\n".join(faults))
     return 0
 
 

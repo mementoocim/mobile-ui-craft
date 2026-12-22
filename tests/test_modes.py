@@ -7,12 +7,14 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from design_tokens import load, problems  # noqa: E402
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
+from design_tokens import export, load, problems  # noqa: E402
 import first_screen  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
+import preview_sizes  # noqa: E402
 from scorecard import CRITERIA  # noqa: E402
 import style_census  # noqa: E402
+from token_files import GOOD, saved  # noqa: E402
 
 LINES = ("World", "Masses", "First read", "Type", "Color", "Shape and depth", "Signature")
 # The guides that were there before version 2. Every other guide keeps to the size limit.
@@ -62,6 +64,24 @@ class Guides(unittest.TestCase):
                 with self.subTest(guide=path.name, script=name):
                     self.assertTrue((ROOT / "scripts" / name).is_file())
 
+    def test_the_tools_that_read_one_page_are_offered_for_html_only(self):
+        """They answer an app's build with NOT CHECKED, so a guide that sends one there leaves the app uncounted."""
+        for path in [ROOT / "SKILL.md", *(ROOT / "references").glob("*.md")]:
+            prose = re.sub(r"(?ms)^ *```.*?^ *```", "", path.read_text(encoding="utf-8"))
+            for sentence in re.split(r"(?<=[.:?!])\s+", prose):
+                if re.search(r"(style_census|first_screen)\.py", sentence):
+                    with self.subTest(guide=path.name, sentence=sentence):
+                        self.assertIn("HTML", sentence)
+                        self.assertNotIn("build", sentence)
+
+    def test_flutter_is_not_sent_to_the_web_capture(self):
+        """Its web build is one canvas, so nothing in it can be tapped or measured from outside."""
+        lines = (ROOT / "references/redesign.md").read_text(encoding="utf-8").splitlines()
+        web, native = [next(line for line in lines if line.startswith(start)) for start in ("- **An app with a web build", "- **Native")]
+        self.assertNotIn("Flutter", web)
+        self.assertIn("Flutter", native)
+        self.assertNotIn("Expo, Flutter", ask([str(ROOT / "scripts/capture_app.py"), "--help"]))
+
     def test_every_option_a_guide_shows_is_real(self):
         helps, shown = {}, 0
         for path in [ROOT / "SKILL.md", *(ROOT / "references").glob("*.md")]:
@@ -110,6 +130,15 @@ class Kit(unittest.TestCase):
                 self.assertIn(part["kind"], LEAST)
                 self.assertTrue(set(LEAST[part["kind"]]) <= set(part["states"]))
 
+    @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+    def test_the_dark_example_is_dark_with_the_exported_colors(self):
+        example = re.findall(r"(?ms)^```html\n(.*?)^```", read("references/ui-kit.md"))[0]
+        with tempfile.TemporaryDirectory() as folder:
+            tokens, page = load(saved(Path(folder), GOOD)), Path(folder) / "kit.html"
+            page.write_text(f"<!doctype html><style>{export(tokens, 'css')}</style>{example}<p data-theme=dark>Saved</p>", encoding="utf-8")
+            report = style_census.measure([page])["kit"]
+        self.assertIn(tokens["color.dark.ground"].value.lower(), report["surfaces"])
+        self.assertIn(tokens["color.dark.ink"].value.lower(), report["ink"])
 
     def test_the_sheet_is_checked_with_larger_text(self):
         check = read("references/ui-kit.md").split("## Check it")[1]
