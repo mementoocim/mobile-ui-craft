@@ -2,6 +2,31 @@
 
 Use the sequence demonstrated in [Bryl Lim’s build](https://www.youtube.com/watch?v=bH-hSIvMOek&t=3085s) as a practical starting point. Adapt individual choices to evidence from the current app.
 
+## Study the reference before styling
+
+Open a supplied screen or screenshot when accessible. For a broad brief, look at two relevant shipped screens when available. Start with neighboring screens in the current app, user examples or the [Mobbin Home gallery](https://mobbin.com/explore/mobile/screens/home). For a specific flow, prefer examples of the same task and state. If access is limited, use available material and say what you could inspect. A page title or a search snippet tells you nothing about spacing.
+
+For each, identify the first thing your eye lands on, the next useful tap, visible content before scrolling and one restraint worth carrying over. Decide which pattern helps this user and what would be distracting. Keep the project's own copy, brand and assets. Do not upload private screens, bypass access controls or bundle third-party captures.
+
+## Compose around one real moment
+
+Start with a specific situation. A commuter checking a live departure needs a platform and time. A rider planning tomorrow needs a route and date. Sketch both possible reading orders when the brief is broad, then choose by the user's immediate need. Keep existing routes intact.
+
+| Product moment | Give space to | Remove or defer when redundant |
+| --- | --- | --- |
+| Returning to a podcast | Episode art, remaining time and a working resume control | Welcome banner and listening statistics |
+| Finding a departure | Aligned times, platform changes and a readable line identifier | Map backdrop that hides the next departure |
+| Correcting a receipt | Source crop beside the uncertain field, with a reachable correction | Decorative summary tiles above the error |
+| Reading a saved article | Title, byline, text measure and a quiet place to resume | Oversized cover that forces the first sentence below the fold |
+
+Use real content shapes. Write short, specific labels. Align numbers and units. Choose a deliberate type scale, line lengths, contrast and crop. Check icon weight and optical alignment. Give a repeated collection a consistent rhythm. Save strong boundaries for things that move, act or belong together. Remove a greeting, ornamental gradient, pill, floating button or nested panel if the task works better without it. Keep native conventions where they help.
+
+When imagery matters, use an authorized photo, illustration or a purpose-built asset at its real display size. Plan for missing media. A strong text layout or a useful control can carry the identity by itself. Preserve plain settings, error and utility screens where clarity matters most.
+
+### Worked example
+
+Inspect [three original Papel mockups](papel.png) if helpful. They show different jobs in a fictional receipt app. A makes a spending pattern easy to see. B makes three pending receipts a single tappable folder. C keeps the document visible during capture. For clearing a backlog, choose B. When the queue reaches zero, remove the pending stack and bring saved receipts forward. For a different product, derive the focal point from its own data and controls. Leave Papel's colors, folder, chart and navigation behind.
+
 ## First pass
 
 - Name the user's immediate job and one observable success condition. For example, correcting an extracted total takes one tap to start editing and preserves all other values.

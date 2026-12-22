@@ -23,6 +23,16 @@ For standalone concepts or a new app with no existing code, skip the scan. Use t
 
 ## Work from the actual experience
 
+For new screens, redesigns and visual concepts, use the [visual review process](references/design.md) in both modes, including Autopilot. Treat “Mobbin quality”, “production polish” and “ayoko ng AI slop” as requests to compare actual screens, make the product recognizable through its content and review the rendered result. Keep small fixes scoped.
+
+1. Look at the supplied references and existing app. Identify what gets attention first, what the person can do next and which detail belongs to this product. Resolve those three decisions before choosing libraries or colors.
+2. For open-ended work, consider two different ways to arrange the first viewport. Choose the one that serves the task in Autopilot. Keep the alternatives internal unless the user requests options.
+3. Render and **look at** the result at phone size when tools allow. Run the [visual checks](references/verify.md). If it still looks interchangeable, revise the layout or content and inspect it again. Share a safe screenshot or preview when possible. If you cannot see the result, state that visual quality is unverified.
+
+If the user mentions Papel or asks for a quality benchmark, inspect [Papel B, the center screen](references/papel.png) when image viewing is available. Its distinctive element shows real task state and opens the next step. Apply that principle to the current product. Derive the visual treatment from the app's own content and brand.
+
+## Implement and verify
+
 - Identify the most costly friction first. Capture the existing screen if possible. Use synthetic records. Keep real invoices, personal information and credentials out of mockups and screenshots. Never send project data to design services by default.
 - Apply [design and iteration guidance](references/design.md) for visual decisions. Start from the project's existing components. For framework, library, icon, font and motion choices use [the platform catalog](references/platforms.md). For design precedents and optional specialist resources use [sources](references/sources.md). No outside skill, service or specific model is required.
 - For an implementation request, change the highest-value part first. Inspect the result with representative data. Refine hierarchy, unnecessary steps, interaction states and motion based on visible problems. Preserve entered values, confirmation steps and error recovery.

@@ -9,6 +9,16 @@ Pick checks that match the change. Use the project's existing commands and actua
 3. Run relevant build, lint and UI tests. Use [Android screenshot tests](https://developer.android.com/training/testing/ui-tests/screenshot), emulator or device for Android. Use [XCTest attachments](https://developer.apple.com/documentation/xctest/adding-attachments-to-tests-activities-and-issues), simulator or device for iOS. Use existing cross-platform tests when applicable. If one runtime is unavailable, complete the other checks and report the gap.
 4. Compare primary action visibility, clipping, duplicate controls, alignment, motion and recoverability. Fix the issues found and rerun affected checks. Stop when the request and testable acceptance criteria are met or a named limitation blocks further testing.
 
+## Visual checks at phone size
+
+Inspect the actual screenshot without the surrounding presentation. Compare the same state against the best relevant reference you could see. Use these checks for visual changes.
+
+1. **First glance.** Can you name the task and next tap before reading the helper copy? If a greeting or illustration dominates, give that space to the user's content.
+2. **Hide the logo.** Could the same layout serve three unrelated apps with just new labels? For a generic home screen, rebuild around the actual work, such as the active journey or the next correction. Keep standard controls and familiar layouts for routine forms and settings.
+3. **Remove decoration.** Mentally flatten the shadows and remove the accent color. Check reading order, aligned baselines, item grouping and status cues. Fix structure before adding effects.
+4. **Stress the layout.** Inspect a compact viewport and a second relevant state such as zero pending items, long text or a missing image. Check what falls under the tab bar, camera frame, keyboard and safe areas. Verify the primary tap leads to the expected state when interactive.
+5. **Revise and recheck.** Fix visible failures at their source. Capture the changed state again and compare it at the same scale. Report a concrete observation and remaining gaps. Skip arbitrary quality scores. If rendering is unavailable, report source checks separately and leave visual review open.
+
 ## Checks by risk
 
 - **Layout** Small phone, larger screen or split window where supported, rotation, safe areas and light/dark themes. Check long translated labels and large text. Scale content without hiding critical amounts or actions.

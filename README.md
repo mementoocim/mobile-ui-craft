@@ -1,15 +1,23 @@
 # Mobile UI Craft
 
-Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft identifies the framework, works with your existing components, and checks the result against the task a user needs to complete.
+Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft detects the platform and framework, builds on your existing components, and reviews the result at phone size when it can render the screen.
+
+| [A · Spending](docs/images/papel-spending.png) | [B · Review inbox](docs/images/papel-review.png) | [C · Capture](docs/images/papel-capture.png) |
+| :---: | :---: | :---: |
+| ![Monthly spending above a chart and recent receipts](docs/images/papel-spending.png) | ![Blue folder holding three receipts with a button to review ₱2,707.50](docs/images/papel-review.png) | ![Simulated scanner framing a coffee receipt with a reachable shutter](docs/images/papel-capture.png) |
+
+**Why B works for Home.** Someone returning to finish their receipts can see how many are waiting, check the total and open the queue in one tap. The folder does all three jobs. A works well for checking monthly spending and C for scanning a new receipt.
+
+*Screenshots of Papel, a fictional iOS-style prototype with sample data and a simulated camera. Select a heading to open the full-size image.*
+
+## Choose a mode
 
 | Mode | What happens |
 | --- | --- |
 | **Autopilot** · default | For implementation requests, the agent picks a direction, edits the screen, and verifies what it can. An audit stays read-only. |
 | **Design Exploration** | Ask for options first. The agent compares three visual concepts by default, explains the tradeoffs, and waits for your choice before editing the app. |
 
-![Three iOS invoice review mockups emphasizing the amount, the original invoice, or the merchant](docs/images/invoice-concepts.png)
-
-*Design Exploration with synthetic data. These are iOS mockups. For a quick total check, choose A. For comparison with the source document, choose B. For identifying the supplier first, choose C.*
+Both modes use the [visual review process](references/design.md). The agent studies available references, picks a layout around the user's next action, then [checks the rendered screen](references/verify.md) for hierarchy, clipping and generic elements. If it cannot inspect the result, it reports that gap.
 
 ## Install
 
@@ -57,6 +65,18 @@ Replace “checkout” with a screen or source path in your app. In a monorepo, 
 
 Use either tool for any example. Swap only the first token between `$mobile-ui-craft` and `/mobile-ui-craft`.
 
+### Build a Home screen like Papel B
+
+```text
+$mobile-ui-craft Redesign the receipt app's Home screen. Use Papel B as a
+reference. Make the review queue the first thing I see. Show the pending
+count and total on a folder that opens the queue in one tap. Keep recently
+saved receipts below it. Use the app's own branding. Check the layout with
+three pending receipts and again with none. Show me the rendered result.
+```
+
+For a different product, describe what the person is coming back to do. A podcast player might put the current episode, time remaining and resume button together.
+
 ### Improve a screen in Autopilot
 
 ```text
@@ -80,6 +100,8 @@ Use teal and the same merchant, date, and peso amount in each. Compare an
 amount-first layout, a document preview, and a merchant-first layout.
 Recommend one and wait for my choice before changing the app.
 ```
+
+![Three iOS invoice review mockups emphasizing the amount, the original invoice, or the merchant](docs/images/invoice-concepts.png)
 
 Continue in the same conversation with your selection.
 

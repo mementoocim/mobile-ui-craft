@@ -4,6 +4,8 @@ The deliverable is a comparison the user can see. Inspect the app read-only. Put
 
 ## Produce a fair comparison
 
+Apply the [design guidance](design.md) and [visual checks](verify.md) to each option. Compare the first thing seen and the first action taken in each. If two options still read the same with color removed, revisit their structure. Keep one coherent brand. When exploring separate jobs such as scanning and reviewing, label the different goals and avoid claiming a faster path without testing the same task.
+
 1. Pick the same representative screen, task, viewport, realistic synthetic content and UI state for every option. Retain recognizable brand colors and the real logo when available. Respect required fields, privacy, validation and explicit confirmation steps.
 2. Default to three concepts labeled A, B and C. Change the information hierarchy, density, navigation or interaction pattern. Recoloring one layout is insufficient. Choose dimensions that fit the product.
 3. Render comparable visuals. Prefer working previews or an offline, responsive HTML comparison with three phone-sized artboards, inline assets, legible labels and a stacked narrow-screen layout. SVG or individual mockups are also useful. Show or link the result. Label simulations clearly. If no rendering or file tools exist, provide three structured screen wireframes directly in the response and disclose the limitation.
