@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile UI Craft"
+  short_description: "Design and refine native Android and iOS interfaces"
+  default_prompt: "Use $mobile-ui-craft to improve this mobile screen in Autopilot mode and verify the result."
