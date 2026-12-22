@@ -10,10 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from design_tokens import load, problems  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
+from scorecard import CRITERIA  # noqa: E402
 
 LINES = ("World", "Masses", "First read", "Type", "Color", "Shape and depth", "Signature")
 # The guides that were there before version 2. Every other guide keeps to the size limit.
-EARLIER = {"design.md", "exploration.md", "fonts.md", "platforms.md", "sources.md", "verify.md"}
+EARLIER = {"design.md", "exploration.md", "fonts.md", "platforms.md", "verify.md"}
+MODES = {"Premium Design": "look.md", "UI Kit Builder": "ui-kit.md", "Design System": "design-system.md",
+         "Redesign": "redesign.md", "Design Audit": "scoring.md"}
 
 
 def read(path):
@@ -114,6 +117,43 @@ class System(unittest.TestCase):
     def test_the_new_guides_are_reached_from_the_ones_before(self):
         self.assertIn("design-system.md", read("references/platforms.md"))
         self.assertIn("share one layout", read("references/exploration.md"))
+
+
+class Modes(unittest.TestCase):
+    def test_five_modes_lead_to_their_guides(self):
+        for mode, guide in MODES.items():
+            with self.subTest(mode=mode):
+                self.assertRegex(read("SKILL.md"), rf"\*\*{mode}\*\*[^\n]*{guide}")
+
+    def test_the_order_of_authority_is_in_the_skill(self):
+        self.assertRegex(read("SKILL.md"), r"(?s)the user asked for.*own brand.*conventions.*layout note.*look guide.*outside")
+
+    def test_real_apps_are_opened_for_new_work_only(self):
+        line = next(line for line in read("SKILL.md").splitlines() if "references/research.md" in line)
+        self.assertRegex(line, r"new app.*new flow.*Premium Design.*Redesign")
+
+    def test_scores_are_given_only_where_they_belong(self):
+        text = read("references/verify.md")
+        self.assertNotIn("skip quality scores", text)
+        self.assertRegex(text, r"Score only in Premium Design, Redesign, Design Audit or on request")
+
+
+class Scores(unittest.TestCase):
+    def test_guide_and_tool_use_the_same_criteria(self):
+        rows = re.findall(r"(?m)^\| `(\w+)` \|", read("references/scoring.md"))
+        self.assertEqual(rows, [name for group in CRITERIA.values() for name in group])
+
+    def test_every_verdict_is_explained(self):
+        for verdict in ("Not ready", "Works", "Strong", "Premium"):
+            with self.subTest(verdict=verdict):
+                self.assertRegex(read("references/scoring.md"), rf"(?m)^\| {verdict} \|")
+
+
+class Redesigns(unittest.TestCase):
+    def test_before_comes_before_the_first_edit(self):
+        steps = re.findall(r"(?m)^## (.+)$", read("references/redesign.md"))
+        order = [next(i for i, step in enumerate(steps) if word in step.lower()) for word in ("before", "stay", "build", "after")]
+        self.assertEqual(order, sorted(order))
 
 
 if __name__ == "__main__":

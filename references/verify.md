@@ -71,4 +71,4 @@ When artwork extends behind a header, inspect the pixels under the title and con
 
 ## Report
 
-Say which targets and screens changed, the key decision, what was verified and what was not. Name concrete observations and skip quality scores. Keep speculative findings separate from reproduced defects.
+Say which targets and screens changed, the key decision, what was verified and what was not. Name concrete observations. Score only in Premium Design, Redesign, Design Audit or on request, with [the scorecard](scoring.md), and keep measurements apart from judgment. Keep speculative findings separate from reproduced defects.

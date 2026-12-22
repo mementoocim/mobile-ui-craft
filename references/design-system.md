@@ -104,7 +104,7 @@ Repeat `check` until every role is there and every pair can be read in both them
 | `ink`, `inkSoft` | Usual text and amounts, supporting text |
 | `accent`, `onAccent` | The next step or the current thing, and the text on it |
 | `success`, `warning`, `danger` | Status text, readable on `ground` and `raised` |
-| `accentInk`, `control`, `sunken` | Only when needed: the accent as text, the edge of a field, a track or well |
+| `accentInk`, `accentEdge`, `control`, `sunken` | Only when needed: the accent as text, the line around an accent as pale as the ground, the edge of a field, a track or well |
 
 Add a role when the product has a job of its own, such as `felt` for the string in hand. Name it after the job, not the color.
 

@@ -235,4 +235,4 @@ python -m unittest discover -s tests
 
 ## Inside the skill
 
-[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Exploration](references/exploration.md) · [Platform guide](references/platforms.md) · [Typefaces](references/fonts.md) · [Review](references/verify.md) · [Optional sources](references/sources.md)
+[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Exploration](references/exploration.md) · [Platform guide](references/platforms.md) · [Typefaces](references/fonts.md) · [Look](references/look.md) · [Premium](references/premium.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit and score](references/scoring.md) · [Real apps and libraries](references/research.md) · [Review](references/verify.md)
