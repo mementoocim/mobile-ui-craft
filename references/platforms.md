@@ -61,7 +61,7 @@ Cap text scaling only in compact bars, and only when the full label is available
 
 ## Type and assets
 
-- Reuse brand or system text styles first. System fonts already cover most scripts and scale correctly. For anything else check license, glyphs, weights and file size on the exact font file before bundling.
+- Reuse brand or system text styles first. System fonts already cover most scripts and scale correctly. For anything else check license, glyphs, weights and file size on the exact font file before bundling. [Choosing a typeface](fonts.md) covers the checks and each framework's settings.
 - Check the characters this product needs: its currency sign, accented letters, non-Latin scripts, real minus sign and decimal punctuation. A missing glyph falls back to another font mid-word.
 - For amounts and measurements, enable tabular digits, align by precision and preserve locale formatting. Test a narrow and a wide value such as 1,111.11 and 8,888.88, a seven-digit amount, a negative and zero, in the product's currency.
 - Use custom vector wordmarks and illustrations for identity. Give interactive icons localized names and adequate hit areas.

@@ -45,7 +45,7 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 
 Look for material the product already owns: its objects, documents, units, notation, tools, places and words. One idea from that world, used where it helps the task, does more than a palette. It can be a control, a data display, a way of ordering things or a typographic voice. Test it by asking whether it would make sense in an unrelated app. If it would, it is decoration.
 
-- **Type.** Use the brand or system styles first. Choose a small scale with clear jobs, and set body text at a comfortable reading size. Align numbers with tabular figures. Pick a different typeface only when it suits the subject and covers every glyph the language and currency need.
+- **Type.** Use the brand or system styles first. Choose a small scale with clear jobs, and set body text at a comfortable reading size. Align numbers with tabular figures. Pick a different typeface only when it suits the subject and covers every glyph the language and currency need. [Choosing a typeface](fonts.md) has candidates by voice and the checks to run.
 - **Color.** Define roles for surface, text, accent, success, warning and destructive in both themes. Use the accent for the current thing or the next action. Take it from the subject or brand.
 - **Images.** Use an authorized photo, illustration or purpose-built asset at its real display size. Check small thumbnails separately. Plan for missing media. The screen must still make sense without it.
 - **Icons.** Use one family with matching weight and baseline. Pair unfamiliar icons with a label.

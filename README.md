@@ -166,6 +166,21 @@ dapat puwedeng itama agad nang hindi nawawala ang ibang fields.
 Gamitin ang existing components at huwag magdagdag ng dependencies.
 ```
 
+## Fonts
+
+The skill keeps your app's typeface, or uses the phone's own. When a product needs its own voice, the [typeface guide](references/fonts.md) lists 18 free families by what they suit.
+
+![Twelve of the typefaces with sample text. Overpass shows a road exit, Andika a reading lesson, Newsreader a headline and IBM Plex Mono a serial number.](docs/images/fonts.png)
+
+Each listed family had the peso sign and digits of equal width when checked on December 22, 2026. Many popular ones, such as DM Sans, Figtree and Outfit, had no `₱`. The skill includes no font files. The agent gets the font when a design needs it and checks the file again.
+
+To ask for one, name it or describe the voice.
+
+```text
+/mobile-ui-craft Make a home screen for a jeepney route app.
+Try a road sign typeface for the route names.
+```
+
 ## How detection works
 
 The skill checks the app module, build targets, declared minimum OS, dependency versions, and the code that renders the screen. It recognizes Android Views, Jetpack Compose, SwiftUI, UIKit, React Native, Expo, Flutter, Kotlin or Compose Multiplatform, Ionic, Capacitor, Cordova, NativeScript and .NET MAUI. A shared project can have more than one target.
@@ -220,4 +235,4 @@ python -m unittest discover -s tests
 
 ## Inside the skill
 
-[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Exploration](references/exploration.md) · [Platform guide](references/platforms.md) · [Review](references/verify.md) · [Optional sources](references/sources.md)
+[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Exploration](references/exploration.md) · [Platform guide](references/platforms.md) · [Typefaces](references/fonts.md) · [Review](references/verify.md) · [Optional sources](references/sources.md)
