@@ -451,7 +451,9 @@ def summary(out, picks, only=()):
 
 
 def same_ground(one, other):
-    """Two grounds feel the same when their distance in OKLab is under 0.03. Two near-whites do."""
+    """Two grounds feel the same when their distance in OKLab is under 0.03. Two near-whites do. So do two pictures or gradients."""
+    if not (one.startswith("#") and other.startswith("#")):
+        return one == other
     (l1, c1, h1), (l2, c2, h2) = design_tokens.to_oklch(one), design_tokens.to_oklch(other)
     apart = c1 ** 2 + c2 ** 2 - 2 * c1 * c2 * math.cos(math.radians(h1 - h2))
     return math.hypot(l1 - l2, math.sqrt(max(0, apart))) < 0.03

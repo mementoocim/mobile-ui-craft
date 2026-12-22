@@ -313,6 +313,10 @@ class Alike(unittest.TestCase):
         self.assertFalse(bench.same_ground("#ffffff", "#f2ecdf"))
         self.assertFalse(bench.same_ground("#0b3b45", "#0b3b2a"))
 
+    def test_a_pictured_ground_is_only_like_another_one(self):
+        self.assertFalse(bench.same_ground("picture or gradient", "#ffffff"))
+        self.assertTrue(bench.same_ground("picture or gradient", "picture or gradient"))
+
 
 if __name__ == "__main__":
     unittest.main()
