@@ -43,7 +43,7 @@ python benchmarks/bench.py judge --out ../runs --model <model> --second <another
 python benchmarks/bench.py summary --out ../runs
 ```
 
-`collect` photographs every finished screen on three phone sizes, with text at 1.5 times and in dark, runs the audit on each and counts typefaces, tones, corners and spacing. `pairs` puts both versions of a screen in one folder as A and B, in a mixed order. Three judges then look at each pair alone: the person in that moment, a visual designer, and someone with a small phone and larger text. The last one is another model, because copies of one model tend to agree with each other. `summary` is the step that opens the key. A screen that a version did not make counts as a loss.
+`collect` photographs every finished screen on three phone sizes, with text at 1.5 times and in dark, runs the audit on each and counts typefaces, tones, corners, spacing and how much of the first screen is colored. `pairs` puts both versions of a screen in one folder as A and B, in a mixed order. Three judges then look at each pair alone: the person in that moment, a visual designer, and someone with a small phone and larger text. The last one is another model, because copies of one model tend to agree with each other. `summary` is the step that opens the key. A screen that a version did not make counts as a loss.
 
 A session gets the request word for word after the skill's name. It is also told that nobody can answer questions, how much time it has and under which names to save the finished files. Both versions are told the same.
 

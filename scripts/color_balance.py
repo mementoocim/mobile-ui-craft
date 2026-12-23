@@ -131,6 +131,11 @@ def families(areas):
     return [one[:2] for one in sorted(found, key=lambda one: -one[1])]
 
 
+def shares(areas):
+    """How much of the screen is neutral, soft and strong, in percent."""
+    return {kind: sum(area.share for area in areas if area.kind == kind) for kind in ("neutral", "soft", "strong")}
+
+
 def percent(share):
     return f"{share:.0f}%" if share >= 0.95 or share == 0 else "<1%"
 
@@ -140,7 +145,7 @@ def describe(name, areas):
     if not areas:
         return [name, "  Only a picture or a gradient. Nothing to count."]
     lines = [name] + [f"  {percent(area.share):>4}  {area.color}  {area.name}" for area in areas[:9]]
-    share = {kind: sum(area.share for area in areas if area.kind == kind) for kind in ("neutral", "soft", "strong")}
+    share = shares(areas)
     lines.append("  neutral {}, soft color {}, strong color {}".format(*map(percent, share.values())))
     if share["soft"] > SOFT_MOST:
         worst = next(area for area in areas if area.kind == "soft")

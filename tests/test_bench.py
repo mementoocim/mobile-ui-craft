@@ -203,8 +203,16 @@ class Collected(unittest.TestCase):
         one = self.found["a1a1a1"]
         self.assertEqual((one["arm"], one["brief"], one["minutes"], one["output_tokens"]), ("old", "shop", 3.5, 700))
         self.assertEqual(set(one["audit"]["home"]), set(bench.CASES))
-        self.assertEqual(one["look"], {"typeface": "Georgia", "ground": "#ffffff", "corner": "14px"})
+        self.assertEqual(one["look"], {"typeface": "Georgia", "accent": "green", "corner": "14px"})
         self.assertEqual(json.loads((self.out / "collected.json").read_text()), self.found)
+
+    def test_the_colors_of_the_first_screen_are_counted_from_its_picture(self):
+        white, cream = self.found["a1a1a1"]["color"], self.found["b2b2b2"]["color"]
+        self.assertEqual(set(white), {"home", "cart"})
+        self.assertGreater(white["home"]["neutral"], 90)
+        self.assertEqual(white["home"]["soft"], 0)
+        self.assertAlmostEqual(white["home"]["strong"], 4.7, delta=0.5)      # one button of 300 by 52
+        self.assertGreater(cream["home"]["soft"], 85)
 
     def test_a_missing_screen_is_named_with_its_reason(self):
         self.assertEqual(self.found["a1a1a1"]["missing"], {})
@@ -313,19 +321,15 @@ class Summed(unittest.TestCase):
 
 class Alike(unittest.TestCase):
     def test_two_apps_may_share_one_trait_and_no_more(self):
-        apps = {"bus": {"typeface": "Archivo", "ground": "#ffffff", "corner": "12"},
-                "cinema": {"typeface": "Archivo", "ground": "#fbfbf9", "corner": "4"},
-                "crew": {"typeface": "Overpass", "ground": "#f0d9b5", "corner": "12"}}
-        self.assertEqual(bench.alike(apps), ["bus and cinema: typeface, ground"])
+        apps = {"bus": {"typeface": "Archivo", "accent": "blue", "corner": "12px"},
+                "cinema": {"typeface": "archivo", "accent": "blue", "corner": "4px"},
+                "crew": {"typeface": "Overpass", "accent": "red", "corner": "12px"}}
+        self.assertEqual(bench.alike(apps), ["bus and cinema: typeface, accent"])
 
-    def test_near_whites_are_one_ground_and_a_tint_is_not(self):
-        self.assertTrue(bench.same_ground("#ffffff", "#f8f7f4"))
-        self.assertFalse(bench.same_ground("#ffffff", "#f2ecdf"))
-        self.assertFalse(bench.same_ground("#0b3b45", "#0b3b2a"))
-
-    def test_a_pictured_ground_is_only_like_another_one(self):
-        self.assertFalse(bench.same_ground("picture or gradient", "#ffffff"))
-        self.assertTrue(bench.same_ground("picture or gradient", "picture or gradient"))
+    def test_two_apps_without_a_color_are_alike_in_that(self):
+        apps = {"bus": {"typeface": "Archivo", "accent": "none", "corner": "12px"},
+                "crew": {"typeface": "Overpass", "accent": "none", "corner": "12px"}}
+        self.assertEqual(bench.alike(apps), ["bus and crew: accent, corner"])
 
 
 if __name__ == "__main__":

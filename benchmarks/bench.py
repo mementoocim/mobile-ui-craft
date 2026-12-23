@@ -12,7 +12,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import io
 import json
-import math
 import os
 from pathlib import Path
 import random
@@ -30,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import before_after  # noqa: E402
 import capture_app  # noqa: E402
+import color_balance  # noqa: E402
 import design_tokens  # noqa: E402
 import preview_sizes  # noqa: E402
 import style_census  # noqa: E402
@@ -266,12 +266,11 @@ def built(workspace, target):
     return None if (target / "index.html").is_file() else done.stdout.decode("utf-8", "replace").strip()[-300:]
 
 
-def look(reports):
-    """The three things that make two apps feel alike: typeface, ground and the usual corner."""
-    found = style_census.findings(reports)
+def look(reports, areas):
+    """The three things that make two apps feel alike: typeface, accent and the usual corner. A white ground is no trait."""
+    found, strong = style_census.findings(reports), color_balance.families(areas)
     corners = [value for value in found["corners"] if value != "full"]
-    return {"typeface": (found["families"] or [""])[0], "ground": (found["areas"] or [("", 0)])[0][0],
-            "corner": (corners or [""])[0]}
+    return {"typeface": (found["families"] or [""])[0], "accent": strong[0][0] if strong else "none", "corner": (corners or [""])[0]}
 
 
 def token_file(workspace):
@@ -345,10 +344,14 @@ def collect(out, jobs=4):
             found[name]["audit"].setdefault(screen, {})[case] = None if report is None else sum(report["counts"].values())
             found[name]["findings"].setdefault(screen, {})[case] = [] if report is None else report["findings"]
     for name, one in found.items():
+        first = {screen: out / "pictures" / name / screen / "first.png" for screen in one["audit"]}
+        first = {screen: path for screen, path in first.items() if path.is_file()}
+        areas = color_balance.measure(preview_sizes.find_browser(), first, PHONE)[0] if first else {}
+        one["color"] = {screen: {kind: round(share, 1) for kind, share in color_balance.shares(seen).items()} for screen, seen in areas.items() if seen}
         files = [out / name / path for path in briefs[one["brief"]]["outputs"].values() if (out / name / path).is_file()]
         if files:
             reports, tokens = style_census.measure(files), token_file(out / name)
-            one["look"] = look(reports)
+            one["look"] = look(reports, [area for seen in areas.values() for area in seen or []])
             one["styles"] = {kind: value for kind, value in style_census.findings(reports, tokens).items() if kind != "outside"}
     (out / "collected.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return json.loads((out / "collected.json").read_text(encoding="utf-8"))
@@ -460,23 +463,13 @@ def summary(out, picks, only=()):
     return result
 
 
-def same_ground(one, other):
-    """Two grounds feel the same when their distance in OKLab is under 0.03. Two near-whites do. So do two pictures or gradients."""
-    if not (one.startswith("#") and other.startswith("#")):
-        return one == other
-    (l1, c1, h1), (l2, c2, h2) = design_tokens.to_oklch(one), design_tokens.to_oklch(other)
-    apart = c1 ** 2 + c2 ** 2 - 2 * c1 * c2 * math.cos(math.radians(h1 - h2))
-    return math.hypot(l1 - l2, math.sqrt(max(0, apart))) < 0.03
-
-
 def alike(apps):
-    """Every two apps that share more than one of typeface, ground and corner."""
+    """Every two apps that share more than one of typeface, accent and corner."""
     lines, names = [], sorted(apps)
     for i, one in enumerate(names):
         for other in names[i + 1:]:
             a, b = apps[one], apps[other]
-            shared = [trait for trait in ("typeface", "ground", "corner") if a[trait] and b[trait] and (
-                same_ground(a[trait], b[trait]) if trait == "ground" else str(a[trait]).lower() == str(b[trait]).lower())]
+            shared = [trait for trait in ("typeface", "accent", "corner") if a[trait] and str(a[trait]).lower() == str(b[trait]).lower()]
             if len(shared) > 1:
                 lines.append(f"{one} and {other}: {', '.join(shared)}")
     return lines
