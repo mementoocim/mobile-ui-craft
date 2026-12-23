@@ -20,6 +20,8 @@ HOME = SHELL.format("""<div class="band"><h1>12,400</h1></div>
 <p style="display:none;font-size:99px">Hidden</p><svg width="40" height="40"><text y="20" font-size="77">Art</text></svg>""")
 LIST = SHELL.format("""<h2 style="font-size:18px;margin:16px">Stops</h2><p>Mercado Eatery</p><p>Dante Robles</p>
 <script>if (innerWidth < 300) document.querySelector("h2").style.fontSize = "33px"</script>""")
+FITS = SHELL.format("""<div style="width:300px"><b style="white-space:nowrap">₱1,248,406.00</b></div>
+<script>var b = document.querySelector("b"), w = b.parentNode; new ResizeObserver(function () { b.style.fontSize = "30px"; }).observe(w)</script>""")
 BROKEN = SHELL.format("""<div id="app"></div><script>document.getElementById("app").append(missing)</script>""")
 
 
@@ -29,9 +31,9 @@ class Census(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.tmp.name)
-        for name, source in (("home", HOME), ("list", LIST), ("broken", BROKEN)):
+        for name, source in (("home", HOME), ("list", LIST), ("fits", FITS), ("broken", BROKEN)):
             (cls.dir / f"{name}.html").write_text(source, encoding="utf-8")
-        cls.reports = style_census.measure([cls.dir / "home.html", cls.dir / "list.html"])
+        cls.reports = style_census.measure([cls.dir / f"{name}.html" for name in ("home", "list", "fits")])
         cls.home = style_census.findings({"home": cls.reports["home"]})
 
     @classmethod
@@ -60,8 +62,12 @@ class Census(unittest.TestCase):
         self.assertIsNone(self.reports["list"].get("error"))
         self.assertEqual(style_census.findings({"list": self.reports["list"]})["sizes"], [18.0, 16.0])
 
+    def test_a_page_that_fits_its_own_text_is_counted(self):
+        """The browser reports an observer that changes what it watches as an error, and the page works."""
+        self.assertIsNone(self.reports["fits"].get("error"))
+
     def test_two_screens_are_counted_together(self):
-        both = style_census.findings(self.reports)
+        both = style_census.findings({name: self.reports[name] for name in ("home", "list")})
         self.assertEqual(both["sizes"], [40.0, 18.0, 16.0, 13.0])
 
     def test_a_screen_that_did_not_report_is_not_clean(self):

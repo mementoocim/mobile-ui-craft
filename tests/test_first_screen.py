@@ -15,6 +15,7 @@ import preview_sizes  # noqa: E402
 PAGE = """<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>
 body{margin:0;background:#fff;color:#111;font:17px/24px sans-serif}button,a{font:inherit;color:inherit;background:none;border:0;padding:0}
 .box{border:1px solid #111;display:block;height:48px;width:200px}.bar{position:fixed;left:0;right:0;bottom:0;height:80px;background:#eee}
+.whole::after,.veil::after,.ground::before{content:"";position:absolute;inset:0}.veil::after,.ground::before{background:#fff}.ground::before{z-index:-1}.tile{display:inline-block;background:#eee;padding:0 6px}
 </style></head><body>%s</body></html>"""
 
 
@@ -113,14 +114,21 @@ SAYS = {
     "Add a note": '<button aria-label="Add a note">+</button>',
     "No time out": '<div style="display:contents">No time out</div>',
     "Row 7, seat 21": '<svg viewBox="0 0 200 12" width="400" height="24" style="display:block"><text y="10" font-size="10">Row 7, seat 21</text></svg>',
+    "04:27": '<div style="display:flex;gap:4px;font-size:40px;line-height:48px"><span>04</span>\n<span>:</span>\n<span>27</span></div>',
+    "02:53": '<p style="font-size:20px;line-height:24px"><b class="tile">02</b>:<b class="tile">53</b></p>',
+    "7,316": "<p>" + "".join(f'<i style="display:inline-block">{one}</i>' for one in "7,316") + "</p>",
+    "14 Acacia Street": '<p><input style="width:200px;letter-spacing:.5em" value="482915"> <input style="width:150px" value="14 Acacia Street"></p>',
+    "Order 77": '<div style="position:relative">Order 77 <a class="whole" href="#" style="background:#111;color:#fff">Open it</a></div>',
 }
 # Words that stand only inside other words and numbers, or where nobody can see them.
 LACKS = {
     "9": "<p>9:41</p>", "6": "<p>6:14 PM</p>", "12": "<p>12.75 kg</p>", "₱17": "<p>₱17,500</p><p>3 left</p>", "138": "<p>₱138.50</p>",
     "कम": "<p>कमी</p>", "GCash": "<p><select><option>Cash<option>GCash</select></p>", "Undo": '<button><span style="display:none">Undo</span>Back</button>',
     "8 of 20": "<progress>8 of 20</progress>", "43": "<table><td>4<td>3</table>", "Teflon tape": '<p style="color:transparent">Teflon tape</p>',
+    "85": '<div style="display:flex;gap:12px"><b>8</b><b>5</b></div>',
 }
 OVER = "position:absolute;left:0;right:0;top:0;bottom:0;"
+DRAWING = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3C{}/%3E%3C/svg%3E"
 # Words that are on the page and out of sight.
 COVERED = {
     "₱1,406.00": '<div style="position:relative"><a href="#" style="display:block;position:relative;height:130px">Order 138<b style="position:absolute;left:0;'
@@ -132,10 +140,29 @@ COVERED = {
     "Gate 10": f'<div style="position:relative">Gate 10<i style="{OVER}background:linear-gradient(#111,#222)"></i></div>',
     "Gate 11": f'<div style="position:relative">Gate 11<i style="{OVER}background:#ffffff8c;backdrop-filter:blur(20px)"></i></div>',
     "Leave at the gate": '<div style="position:absolute;top:1400px"><textarea>Leave at the gate</textarea></div>',
+    "Gate 12": f'<div style="position:relative">Gate 12<i style="{OVER}background:linear-gradient(to top in oklab,#fff calc(100% - 4px),#0000)"></i></div>',
+    "Gate 13": f'<div style="position:relative">Gate 13<i class="ground" style="{OVER}z-index:1"></i></div>',
+    "Gate 14": '<div class="veil" style="position:relative"><p>Gate 14</p></div>',
+    "Gate 15": f"""<div style="position:relative">Gate 15<img alt="" style="{OVER}width:100%;height:100%" src="{DRAWING.format("rect width='40' height='20'")}"></div>""",
 }
-# Layers that hide nothing where the words stand: a closed one, a thin one, a sheen, and one that is solid only at its foot.
-CLEAR = "".join(f'<div style="position:fixed;inset:0;pointer-events:none;{style}"></div>' for style in (
-    "background:#000;opacity:0", "background:#000;opacity:.3", "background:linear-gradient(#fff3,#0000)", "background:linear-gradient(#0000 60%,#fff 80%)"))
+# Layers that hide nothing where the words stand: a closed one, a thin one, a sheen, one that is solid only at its foot, a single
+# ruled line, a canvas with nothing on it and a cut-out picture.
+CLEAR = "".join(f'<{one} style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;{style}"></{one}>' for one, style in (
+    ("div", "background:#000;opacity:0"), ("div", "background:#000;opacity:.3"), ("div", "background:linear-gradient(#fff3,#0000)"),
+    ("div", "background:linear-gradient(#0000 60%,#fff 80%)"), ("canvas", ""),
+    ("div", "background:linear-gradient(90deg,#0000 calc(50% - .5px),#111 calc(50% - .5px),#111 calc(50% + .5px),#0000 calc(50% + .5px))")))
+CLEAR += f"""<img alt="" style="position:fixed;inset:0;width:100%;height:100%" src="{DRAWING.format("circle cx='36' cy='16' r='3'")}">"""
+# A sheet over the page. What stands above it can still be read, and nothing there can be tapped.
+BEHIND = '<h1 style="margin:0">Order 138</h1><p>₱1,406.00 due</p><p style="position:absolute;bottom:40px">Leave at the gate</p>'
+SHEETS = {
+    "modal": BEHIND + """<dialog id="sheet" style="margin:auto 0 0;border:0;width:100%;max-width:none;height:240px;box-sizing:border-box">Pay with
+        <button class="box">Cash</button></dialog><script>sheet.showModal()</script>""",
+    "sleeping page": f'<main inert>{BEHIND}</main><div class="bar" style="height:240px">Pay with <button class="box">Cash</button></div>',
+}
+DARK = {name: SHEETS["modal"] + f"<style>dialog::backdrop{{{style}}}</style>" for name, style in
+        {"dark backdrop": "background:#000c", "blurred backdrop": "backdrop-filter:blur(9px)"}.items()}
+FITS = """<div id="w" style="width:300px"><b id="a" style="white-space:nowrap;font-size:72px;line-height:1.1">₱1,248,406.00</b></div>
+    <script>new ResizeObserver(function () { for (var s = 72; s > 20; s--) { a.style.fontSize = s + "px"; if (a.offsetWidth <= w.clientWidth) return } }).observe(w)</script>"""
 CHAT = """<div style="height:100vh;display:flex;flex-direction:column"><h1 style="font-size:20px;margin:0;padding:12px">Rita, florist</h1>
     <div id="list" style="flex:1;overflow:auto;padding:0 12px">%s<p>Running late?</p></div><div style="height:64px">Write</div></div>
     <script>list.scrollTop = list.scrollHeight</script>""" % "".join(f"<p>Message {i}, a line of the chat</p>" for i in range(30))
@@ -151,6 +178,9 @@ Together: in view at once
   May come first: "none"
   Waiting: none
 Shape: rows, not "tiles"
+-->"""
+UNSPACED = """<!-- Layout note
+Together: “合计”和“支付”, "合計"と"支払う"
 -->"""
 FOUND = {}
 
@@ -172,10 +202,12 @@ def setUpModule():
         pages.update({"promised": noted(NOTE, PROMISED), "kept": noted(KEPT, PAGES["all in view"]), "silent": noted(SILENT, PAGES["all in view"]),
                       "small": noted(SMALL, FAINT), "says": noted(quoting(SAYS), "".join(SAYS.values())), "lacks": noted(quoting(LACKS), "".join(LACKS.values())),
                       "covered": noted(quoting(COVERED), "".join(COVERED.values())), "marks": noted(MARKS, PAGES["all in view"]),
+                      "marks without spaces": noted(UNSPACED, PAGES["all in view"]), "fits": PAGE % FITS,
                       "clear": noted(quoting(["Platform 2", "Platform 9"]), '<p>Platform 2</p><p style="position:absolute;top:790px">Platform 9</p>' + CLEAR),
                       "chat": noted(quoting(["Running late?", "Write"]), CHAT), "turn": noted(quoting(["Total"]), TURN),
                       "sizes": noted(quoting(["Last dose 9:40", "138", "12 minutes away", "Gate 7", "Skip the queue"]), SIZES),
                       "note in one line": noted('<!-- Layout note. Moment: a queue. Together: "Go". Shape: "rows" -->', PAGES["all in view"])})
+        pages.update({name: noted(quoting(["Order 138", "₱1,406.00 due", "Leave at the gate", "Pay with", "Cash"]), body) for name, body in {**SHEETS, **DARK}.items()})
         sheets = [first_screen.sheet(page) for page in pages.values()]
         with ThreadPoolExecutor(4) as pool:
             FOUND.update(zip(pages, pool.map(first_screen.measure, sheets)))
@@ -304,6 +336,19 @@ class Together(unittest.TestCase):
         self.assertEqual([self.states("clear", case)["Platform 2"] for case in range(3)], ["in view"] * 3)
         self.assertEqual(self.states("clear")["Platform 9"], "below")
 
+    def test_words_behind_an_open_sheet_are_seen_where_it_ends(self):
+        for name in SHEETS:
+            for case in range(3):
+                with self.subTest(sheet=name, case=case):
+                    self.assertEqual(self.states(name, case), {"Order 138": "in view", "₱1,406.00 due": "in view", "Leave at the gate": "below",
+                                                               "Pay with": "in view", "Cash": "in view"})
+
+    def test_words_behind_a_dark_or_blurred_backdrop_are_not_seen(self):
+        for name in DARK:
+            with self.subTest(sheet=name):
+                self.assertEqual(self.states(name, 0), {"Order 138": "below", "₱1,406.00 due": "below", "Leave at the gate": "below",
+                                                        "Pay with": "in view", "Cash": "in view"})
+
     def test_a_list_that_stands_at_its_newest_line_keeps_it(self):
         self.assertEqual([self.states("chat", case) for case in range(3)], [{"Running late?": "in view", "Write": "in view"}] * 3)
         self.assertNotIn("Opens", first_screen.describe(FOUND["chat"])[0])
@@ -323,6 +368,9 @@ class Together(unittest.TestCase):
         """Any language's marks, with an inch mark inside, only under Together. "none" and an empty form line promise nothing."""
         self.assertEqual([words for words, _, _ in FOUND["marks"][0]["together"]], ["Payer", "Weiter", "Go", "支払う", '3/4" pipe, 4"'])
         self.assertEqual([words for words, _, _ in FOUND["note in one line"][0]["together"]], ["Go"])
+
+    def test_quotations_in_writing_without_spaces(self):
+        self.assertEqual([words for words, _, _ in FOUND["marks without spaces"][0]["together"]], ["合计", "支付", "合計", "支払う"])
 
     def test_words_that_only_one_case_lacks_come_with_the_case(self):
         cases = [dict(FOUND["kept"][0], together=[["Go", state, 17]]) for state in ("in view", "nowhere", "in view")]
@@ -381,6 +429,10 @@ class Said(unittest.TestCase):
 
     def test_a_half_covered_part_comes_with_its_share(self):
         self.assertRegex(first_screen.describe(FOUND["half covered"])[0], r"320 × 640 loses\n  control  Seats, [45]\d% in view")
+
+    def test_a_page_that_fits_its_own_text_is_checked(self):
+        """The browser reports an observer that changes what it watches as an error, and the page works."""
+        self.assertEqual([first_screen.drawn(case) for case in FOUND["fits"]], [True] * 3, FOUND["fits"][0].get("error"))
 
     def test_nothing_lost_is_said_plainly(self):
         self.assertEqual(first_screen.describe(FOUND["all in view"])[0].count("keeps everything"), 2)

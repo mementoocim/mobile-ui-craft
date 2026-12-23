@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import before_after  # noqa: E402
 import capture_app  # noqa: E402
 import color_balance  # noqa: E402
+import console  # noqa: E402
 import design_tokens  # noqa: E402
 import preview_sizes  # noqa: E402
 import style_census  # noqa: E402
@@ -251,7 +252,7 @@ def page_sheet(source):
 
 def photograph(sheet, size, picture=None):
     """Save one screen at twice the pixels. Return what its frame reports, or None when it stays silent."""
-    sheet = sheet.replace("</style></head>", ALONE, 1)
+    sheet = console.late(sheet.replace("</style></head>", ALONE, 1))
     reports, _, _ = preview_sizes.render(preview_sizes.find_browser(), sheet, (2 * size[0], 2 * size[1]), 1, picture)
     return reports.get("frame-1")
 

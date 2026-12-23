@@ -41,37 +41,133 @@
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] + 0.05;
   }
 
+  // Parts of a CSS value between marks that stand outside of brackets.
+  function split(text, mark) {
+    var out = [""], deep = 0;
+    Array.from(text).forEach(function (one) {
+      deep += (one === "(") - (one === ")");
+      if (one === mark && !deep) out.push(""); else out[out.length - 1] += one;
+    });
+    return out.map(tidy).filter(Boolean);
+  }
+  // Where a color of a gradient stands, in px. The browser works out calc().
+  function place(text, length) {
+    if (/^-?[\d.]+(%|px)$/.test(text)) return parseFloat(text) * (/%$/.test(text) ? length / 100 : 1);
+    var line = document.createElement("div"), mark = line.appendChild(document.createElement("div"));
+    line.style.cssText = "all:initial;position:fixed;left:0;top:0;height:1px;width:" + length + "px";
+    mark.style.cssText = "all:initial;position:absolute;left:" + text;
+    document.body.appendChild(line);
+    var at = mark.getBoundingClientRect().left - line.getBoundingClientRect().left;
+    line.remove();
+    return at;
+  }
   // The alpha of a gradient at a part of its height. One that does not run straight up or down counts with its thinnest color.
   function fade(text) {
-    var way = "", stops = [];
-    text.slice(text.indexOf("(") + 1, -1).match(/(?:[^,()]|\([^()]*\))+/g).forEach(function (one) {
-      var cut = /^\s*(.*?)((?:\s+-?[\d.]+(?:%|px))*)\s*$/.exec(one);
-      if (!CSS.supports("color", cut[1])) way = way || tidy(one);
-      else (cut[2].match(/\S+/g) || [""]).forEach(function (at) { stops.push([rgba(cut[1])[3], at]); });
+    var way = "", stops = [], known = {};
+    split(text.slice(text.indexOf("(") + 1, -1), ",").forEach(function (one) {
+      var bits = split(one, " "), color = CSS.supports("color", bits[0]) && rgba(bits[0]);
+      if (color) (bits[1] ? bits.slice(1) : [""]).forEach(function (at) { stops.push([color[3], at]); });
+      else if (!stops.length) way = tidy(one.replace(/\bin .*/, ""));
     });
-    var straight = /^linear/.test(text) && /^(|to bottom|180deg|to top|0deg)$/.test(way), up = /^(to top|0deg)$/.test(way);
-    return function (part, height) {
-      if (!straight) return Math.min.apply(null, stops.map(function (one) { return one[0]; }));
-      var here = up ? 1 - part : part, at = stops.map(function (one, i) {
-        return one[1] ? parseFloat(one[1]) / (/%$/.test(one[1]) ? 100 : height) : i / (stops.length - 1);
-      }), next = at.findIndex(function (place) { return place > here; });
-      if (next < 1) return stops[next < 0 ? stops.length - 1 : 0][0];
+    var straight = /^linear/.test(text) && /^(|to bottom|180deg|to top|0deg)$/.test(way), up = /^(to top|0deg)$/.test(way), last = stops.length - 1;
+    function places(height) {
+      var at = stops.map(function (one, i) { return one[1] ? place(one[1], height) : i === last ? height : i ? null : 0; });
+      at.forEach(function (here, i) {
+        for (var next = i; at[next] === null; next++);
+        if (here === null) here = at[i - 1] + (at[next] - at[i - 1]) / (next - i + 1);
+        at[i] = i ? Math.max(here, at[i - 1]) : here;
+      });
+      return at;
+    }
+    function alpha(part, height) {
+      if (!straight || last < 0) return last < 0 ? 0 : Math.min.apply(null, stops.map(function (one) { return one[0]; }));
+      var here = (up ? 1 - part : part) * height, at = known[height] = known[height] || places(height), next = at.findIndex(function (one) { return one > here; });
+      if (next < 1) return stops[next < 0 ? last : 0][0];
       return stops[next - 1][0] + (stops[next][0] - stops[next - 1][0]) * (here - at[next - 1]) / (at[next] - at[next - 1]);
+    }
+    alpha.most = Math.max.apply(null, stops.map(function (one) { return one[0]; }).concat(0));
+    return alpha;
+  }
+  // The alpha of a picture or a canvas at a point, read from a small copy. One that cannot be read counts as solid.
+  function picture(el, s) {
+    var SIDE = 64, copy = document.createElement("canvas").getContext("2d"), box = el.getBoundingClientRect(), data;
+    var w = el.naturalWidth || el.width, h = el.naturalHeight || el.height, at = s.objectPosition.split(" ").map(parseFloat);
+    var by = { cover: Math.max(box.width / w, box.height / h), contain: Math.min(box.width / w, box.height / h), "scale-down": Math.min(1, box.width / w, box.height / h), none: 1 }[s.objectFit];
+    var wide = by ? w * by : box.width, high = by ? h * by : box.height;
+    try {
+      copy.canvas.width = copy.canvas.height = SIDE;
+      copy.scale(SIDE / box.width, SIDE / box.height);
+      copy.drawImage(el, (box.width - wide) * at[0] / 100, (box.height - high) * at[1] / 100, wide, high);
+      data = copy.getImageData(0, 0, SIDE, SIDE).data;
+    } catch (e) { return function () { return 1; }; }
+    return function (x, y) {
+      var across = Math.floor((x - box.left) / box.width * SIDE), down = Math.floor((y - box.top) / box.height * SIDE);
+      return data[(down * SIDE + across) * 4 + 3] / 255;
     };
   }
-  // How solid an element is over what lies under it, from 0 to 1, at one height of the screen.
-  var surfaces = new Map();
-  function solid(el, y) {
-    var it = surfaces.get(el), r;
-    if (!it) {
-      var s = getComputedStyle(el);
-      it = { all: 1, flat: rgba(s.backgroundColor)[3], fades: (s.backgroundImage.match(/[a-z-]+gradient\((?:[^()]|\([^()]*\))*\)/g) || []).map(fade) };
-      if (/^(img|video|canvas|iframe)$/i.test(el.tagName) || /blur/.test(s.backdropFilter)) it.flat = 1;
-      for (var n = el; n; n = n.parentElement) it.all *= +getComputedStyle(n).opacity;
-      surfaces.set(el, it);
+  // What an element, or its ::before or ::after, is painted with, and the most that this can hide.
+  var paints = new Map();
+  function paint(el, part) {
+    var kept = paints.get(el) || {}, s, it;
+    paints.set(el, kept);
+    if (kept[part]) return kept[part];
+    s = getComputedStyle(el, part || null);
+    it = kept[part] = { all: +s.opacity, flat: rgba(s.backgroundColor)[3], picture: null };
+    it.fades = split(s.backgroundImage, ",").filter(function (one) { return /^[a-z-]+gradient\(/.test(one); }).map(fade);
+    if (/blur/.test(s.backdropFilter)) it.flat = 1;
+    if (part) { if (/^(none|normal)$/.test(s.content) || s.visibility !== "visible") it.all = 0; }
+    else if (/^(img|canvas)$/i.test(el.tagName)) it.picture = picture(el, s);
+    else if (/^(video|iframe)$/i.test(el.tagName)) it.flat = 1;
+    for (var n = part ? el : el.parentElement; n; n = n.parentElement) it.all *= +getComputedStyle(n).opacity;
+    it.most = it.all * Math.max.apply(null, it.fades.map(function (one) { return one.most; }).concat(it.picture ? 1 : it.flat));
+    return it;
+  }
+  // How solid that is at a point of its box, from 0 to 1.
+  function solid(it, box, x, y) {
+    return it.all * Math.max.apply(null, it.fades.map(function (one) { return one((y - box.top) / box.height, box.height); }).concat(it.picture ? Math.max(it.flat, it.picture(x, y)) : it.flat));
+  }
+  // The box of an element that holds this point. A ::before or ::after can reach out of it, and so can words.
+  function room(el, x, y) {
+    return Array.prototype.filter.call(el.getClientRects(), function (r) { return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; })[0];
+  }
+  // The height that a ::before or ::after takes at this point when it lies over the words there. Only the two can be hit while this looks.
+  var only = document.createElement("style");
+  only.textContent = "*,*::before,*::after{pointer-events:none!important}[data-muc-over='::before']::before,[data-muc-over='::after']::after,[data-muc-words]{pointer-events:auto!important}";
+  function reach(other, part, el, x, y) {
+    var s = getComputedStyle(other, part), top = y, bottom = y, height = parseFloat(s.height), hit;
+    if (s.boxSizing !== "border-box") ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].forEach(function (one) { height += parseFloat(s[one]); });
+    function there(at) { return at >= 0 && at < innerHeight && document.elementFromPoint(x, at) === other; }
+    document.head.appendChild(only); other.setAttribute("data-muc-over", part); el.setAttribute("data-muc-words", "");
+    if ((hit = there(y))) { while (there(top - 1)) top--; while (there(bottom + 1)) bottom++; }
+    only.remove(); other.removeAttribute("data-muc-over"); el.removeAttribute("data-muc-words");
+    return hit ? { top: top < 1 ? bottom - height : top, height: height || bottom - top } : null;
+  }
+  // How solid the parts of another element are that lie over these words: its own box, unless the words are in it, its ::before and its ::after.
+  function over(other, el, x, y) {
+    var box = !other.contains(el) && room(other, x, y), most = box ? solid(paint(other, ""), box, x, y) : 0;
+    ["::before", "::after"].forEach(function (part) {
+      var it = paint(other, part);
+      box = most <= 0.6 && it.most > 0.6 && reach(other, part, el, x, y);
+      if (box) most = solid(it, box, x, y);
+    });
+    return most;
+  }
+  // Behind an open sheet the browser hits nothing, though it is in sight. What is awake and over it has been looked at,
+  // so the backdrop, the bars that sleep too and the edges of its own boxes are left.
+  var bars;
+  function asleep(el, x, y) {
+    var sheet = Array.prototype.find.call(document.querySelectorAll("dialog[open]"), function (one) { return one.matches(":modal"); }), s;
+    if (!el.closest("[inert]") && (!sheet || sheet.contains(el))) return false;
+    s = sheet && getComputedStyle(sheet, "::backdrop");
+    if (s && (rgba(s.backgroundColor)[3] * s.opacity > 0.6 || /blur/.test(s.backdropFilter))) return false;
+    bars = bars || Array.prototype.filter.call(document.querySelectorAll("body *"), function (one) { return /fixed|sticky/.test(getComputedStyle(one).position); });
+    if (bars.some(function (one) { return !one.contains(el) && !el.contains(one) && drawn(one) && room(one, x, y) && over(one, el, x, y) > 0.6; })) return false;
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      s = getComputedStyle(n);
+      if (s.overflow !== "visible" && !room(n, x, y)) return false;
+      if (s.position === "fixed") break;
     }
-    r = it.fades.length && el.getBoundingClientRect();
-    return it.all * Math.max.apply(null, it.fades.map(function (one) { return one((y - r.top) / r.height, r.height); }).concat(it.flat));
+    return true;
   }
   // True when nothing solid lies over this point of the element, and no edge cuts it off. For words only their own element counts, because a part of it can lie over them.
   function seen(el, x, y, own) {
@@ -79,9 +175,9 @@
     var stack = document.elementsFromPoint(x, y);
     for (var i = 0; i < stack.length; i++) {
       if (stack[i] === el || !own && el.contains(stack[i])) return true;
-      if (!stack[i].contains(el) && solid(stack[i], y) > 0.6) return false;
+      if (over(stack[i], el, x, y) > 0.6) return false;
     }
-    return false;
+    return asleep(el, x, y);
   }
   function share(el, r, across, down, own) {
     var hits = 0;
@@ -169,8 +265,9 @@
         .split(/(?:\n|[.;,]\s)[\s*\u2022-]*(?:moment|shape|pressure)\s*:/i)[0];
       text = text.replace(/[\u300c\u300e]/g, ' "').replace(/[\u300d\u300f]/g, '" ').replace(/[\u201c-\u201f\u00ab\u00bb]/g, '"')
         .replace(/:\s*"none"/gi, ":").replace(/(?<![\p{L}\p{N}])""/gu, "");
-      // An inch mark closes nothing: behind the mark that does, the next one opens, so no letter or number stands before it.
-      return Array.from(text.matchAll(/(?<![\p{L}\p{N}"])"([^]+?)"(?=[^"]*(?:$|(?<![\p{L}\p{N}"])"))/gu), function (found) { return tidy(found[1]); })
+      // An inch mark closes nothing: behind the mark that does, the next one opens, so no letter or number stands before it, unless its writing has no spaces.
+      var opens = '(?<!"|(?!' + UNSPACED.source + ')[\\p{L}\\p{N}])"';
+      return Array.from(text.matchAll(new RegExp(opens + '([^]+?)"(?=[^"]*(?:$|' + opens + "))", "gu")), function (found) { return tidy(found[1]); })
         .filter(function (words) { return thin(spell([], words)).length; });
     }
     return null;
@@ -233,8 +330,15 @@
     return by;
   }
   function wide(text, s) {
-    pen.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" "); pen.letterSpacing = s.letterSpacing;
+    pen.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" "); pen.letterSpacing = s.letterSpacing === "normal" ? "0px" : s.letterSpacing;
     return pen.measureText(text).width;
+  }
+  // True when two letters from boxes of their own stand side by side with less room between them than a space takes, as the digits of a timer do.
+  // A colon may stand further off, between two tiles.
+  function close(from, to) {
+    var a = from && spot(from), b = spot(to), most = from && /:/.test(from.letter + to.letter) ? 0.8 : 0.2;
+    return !!(a && b) && Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top) > Math.min(a.height, b.height) / 2 &&
+      Math.abs(Math.max(b.left - a.left - a.width, a.left - b.left - b.width)) < most * Math.min(parseFloat(getComputedStyle(from.el).fontSize) * scale(from.el), parseFloat(getComputedStyle(to.el).fontSize) * scale(to.el));
   }
   // What the page shows as text, letter by letter in the order of the document, the content of its fields included.
   function reading() {
@@ -253,13 +357,15 @@
       }
       s = getComputedStyle(el);
       if (!drawn(el) || rgba(s.webkitTextFillColor)[3] < 0.05 && !/text/.test(s.backgroundClip) && !parseFloat(s.webkitTextStrokeWidth)) continue;
-      spell(list, text, { node: node, el: el }, gap || field || last && (last.nodeType === 1 || apart(last, node)));
+      var first = list.length, boxed = !field && last && last.nodeType === 3 && apart(last, node);
+      spell(list, text, { node: node, el: el }, gap || field || last && last.nodeType === 1);
+      if (boxed && list[first]) list[first].gap = !close(list[first - 1], list[first]);
       gap = /\s$/.test(text); last = node;
     }
     return thin(list);
   }
   // Where a letter stands on the screen. Null when it takes no room, false when a field cuts it off.
-  function room(one) {
+  function spot(one) {
     if (one.node.nodeType === 1) {      // a field keeps its text to itself, so the place is worked out from the font
       var s = getComputedStyle(one.el), r = one.el.getBoundingClientRect(), text = one.el.selectedOptions ? one.el.selectedOptions[0].text : one.el.value || one.el.placeholder;
       if (one.el.tagName === "TEXTAREA") return one.el.scrollHeight <= one.el.clientHeight + 1 && r;
@@ -283,7 +389,7 @@
   function shown(part) {
     var any = false;
     return part.every(function (one) {
-      var r = room(one);
+      var r = spot(one);
       if (r === null) return true;
       any = true;
       return r && !(one.node.nodeType === 3 && trimmed(one.el, r)) && [0.2, 0.8].every(function (x) {
@@ -448,7 +554,8 @@
     var report;
     (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { try { a.finish(); } catch (e) { /* endless */ } });
     try { report = look(); } catch (e) { report = { controls: [], texts: [], plain: [], cut: [], apart: [], page: [], pinned: null, letters: 0, error: String(e) }; }
-    if (errors.length) report.error = String(errors[0]).slice(0, 160);
+    var real = errors.filter(function (one) { return !/^ResizeObserver loop/.test(one); });      // a notice about a page that fits its own text
+    if (real.length) report.error = String(real[0]).slice(0, 160);
     parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
   }
   function start() {

@@ -146,9 +146,10 @@ class Capture(Fixture):
             self.assertRegex(said, rf"{number} · \w+, {place}: Uncaught ReferenceError")
 
     def test_the_page_finds_the_size_of_the_phone_when_it_loads(self):
-        turned = self.page("a.html", "Old", '<script>if (innerWidth < 300) missing()</script>'), self.page("b.html", "New")
+        turned = self.page("a.html", "Old", "<script>if (innerWidth < 300) narrow()</script>"), self.page("b.html", "New", "<script>if (innerWidth > 300) wide()</script>")
         done = self.run_tool("--pair", "Home", *turned, "--capture", self.dir / "both.png")
-        self.assertNotIn("missing is not defined", done.stdout)
+        self.assertNotIn("narrow is not defined", done.stdout)
+        self.assertIn("wide is not defined", done.stdout)
 
     def test_two_pictures_need_no_waiting(self):
         shot = self.dir / "both.png"

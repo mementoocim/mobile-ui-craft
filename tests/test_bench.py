@@ -188,6 +188,8 @@ class Collected(unittest.TestCase):
         }, shop, stopped=("b2b2b2",))
         cls.found = bench.collect(cls.out)
         cls.blind = bench.pairs(cls.out, seed=5)
+        page = (PAGE % ("new", "#ffffff", 30)).replace("Georgia", "Arial") + "<script>if (innerWidth < 300) document.body.style.height = '2000px'</script>"
+        cls.other = bench.photograph(bench.page_sheet(page), bench.PHONE)
 
     @classmethod
     def tearDownClass(cls):
@@ -213,6 +215,10 @@ class Collected(unittest.TestCase):
         self.assertLessEqual(set("0123456789"), set(old))
         self.assertTrue(all(200 < width < 1100 for width in old.values()), old)
         self.assertEqual(old, new)
+        self.assertNotEqual(self.other["letters"], old)
+
+    def test_the_page_finds_the_size_of_the_phone_when_it_is_photographed(self):
+        self.assertLess(self.other["height"], 900)
 
     def test_the_colors_of_the_first_screen_are_counted_from_its_picture(self):
         white, cream = self.found["a1a1a1"]["color"], self.found["b2b2b2"]["color"]

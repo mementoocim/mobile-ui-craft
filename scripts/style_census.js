@@ -102,7 +102,8 @@
     var report;
     (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { try { a.finish(); } catch (e) { /* endless */ } });
     try { report = census(); } catch (e) { report = { letters: 0, error: String(e) }; }
-    if (errors.length) report.error = String(errors[0]).slice(0, 160);
+    var real = errors.filter(function (one) { return !/^ResizeObserver loop/.test(one); });      // a notice about a page that fits its own text
+    if (real.length) report.error = String(real[0]).slice(0, 160);
     parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
   }
   function start() { setTimeout(function () { document.fonts.ready.then(send, send); }, 600); }
