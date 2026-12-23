@@ -52,6 +52,7 @@ python3 "<skill>/scripts/design_tokens.py" ramp "#C4262E" --chroma 0.005
 | `raised` | White, with a line or a shadow | 4 to 6 points lighter than the ground |
 | `sunken`, second surface | Step 97 | 3 points darker than the ground |
 | `line` | Step 93 or 87 | Step 36 |
+| `control`, the edge of a field or an outlined button | Step 52 | Lightness 56 |
 | `inkSoft` | Step 52 | Step 70 or a little lighter |
 | `ink` | Step 24 or 17 | Step 97 or 93 |
 
@@ -82,7 +83,7 @@ Every state is a step of a color that is already there, never a new one.
 | --- | --- |
 | Pressed | The same color, 6 points darker. In a dark theme 6 lighter |
 | Selected | Ink with white words, or a tint of the accent at step 97 with `accentInk`. One way in the whole app |
-| Unavailable | Light gray with its words at 3 to 1, not the accent made pale |
+| Unavailable | Light gray with its words at 4.5 to 1, not the accent made pale |
 | Focus | A 2 px ring in ink, 2 px away |
 
 ## When one hue is not enough
@@ -96,7 +97,7 @@ Every state is a step of a color that is already there, never a new one.
 
 ## Mix the dark theme
 
-Mix it again, from near black: navy, forest and brown grounds are colors too. Parts in front are lighter, not shadowed. The accent keeps its hue, 3 to 8 points lighter and a little weaker, with its deepest shade for the words on it. A solid part larger than a button would glare at night: make it a raised near-black card, with the accent on its figure or its button. Status words sit at lightness 75 to 82 on tints of 25 to 30.
+Mix it again, from near black: navy, forest and brown grounds are colors too. Parts in front are lighter, not shadowed. The accent keeps its hue, a little weaker and at lightness 65 or more, with its deepest shade for the words on it. A solid part larger than a button would glare at night: make it a raised near-black card, with the accent on its figure or its button. Status words sit at lightness 75 to 82 on tints of 25 to 30.
 
 The app follows the phone's own setting. In a mockup a switch for light and dark stands beside the phone, on a wide window only.
 

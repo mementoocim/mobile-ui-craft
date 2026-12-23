@@ -13,7 +13,7 @@ Masses: the 60, the 30 and the 10, each with its color, its share of the first s
 First read: what the eye lands on, its size and how many times the usual text that is, then what comes second
 Type: how letters are made in the World, the family drawn that way and the one it beat, then each size with its job
 Color: the accent with its source and its one job, the neutrals mixed from its hue, how dark differs
-Shape and depth: where the light comes from, how edges are cut in the World, so the corner of each part, buttons too, what is raised and what is sunk
+Shape and depth: where the light comes from, the corner of the button, the field and the card in px, each with the edge in the World it copies, what is raised and what is sunk
 Signature: the part made for this product, the data that drives it and what it makes faster
 -->
 ```
@@ -36,13 +36,13 @@ Masses: white ground 60%, light gray 26% under the strings already done, felt re
 First read: "−14" cents at 88 px, 5.2 times the text, then the note, A4
 Type: letters there are cast in the iron. Besley, a heavy slab, beat Saira, which read as a car dashboard. 88 the figure, 22 the note, 17 rows, 14 support
 Color: fresh felt red is the only color, on the string in hand and the step after it. Grays and ink share its hue so faintly that they read as gray and black. Sharp and flat are words. At night the ground is near black and the red one step lighter
-Shape and depth: work lamp from above. Pins are round, panels have 3 px corners. The string in hand is raised, tuned ones lie flat
+Shape and depth: work lamp from above. The button is round like the pins, fields and panels have 3 px like the cast rim. The string in hand is raised, tuned ones lie flat
 Signature: all 88 notes as one curve of cents above and below true, solid up to the string in hand. It shows where the piano drifts, and a tap goes there
 ```
 
 ## Try two looks on a strip
 
-A product without a look of its own gets one by comparison. Set four parts twice, in two small files: the first read, one ordinary row, the main action and a piece of the signature, with real words and amounts. The second look starts from another thing on the list and another family.
+A product without a look of its own gets one by comparison. Set four parts twice, in two small files: the first read, one row, the main action and a piece of the signature, with real words and amounts. The second look starts from another thing on the list and another family.
 
 Capture both at twice the size. Keep the one that someone in the trade would know with the words covered and that reads faster.
 
@@ -50,7 +50,7 @@ Capture both at twice the size. Keep the one that someone in the trade would kno
 
 Blurred, a finished screen still shows two or three areas that differ in tone and size.
 
-- **Plan three.** The ground, a second area and one strong spot, about 60, 30 and 10 percent. The strong spot may grow to 25 as one solid part.
+- **Plan three.** The ground, a second area and one strong spot, about 60, 30 and 10 percent.
 - **The strongest tone goes on what matters now**: the current item, the exception or the next step. What is done or normal steps back toward the ground.
 - **One light, from above.** The ground, buttons, tags and cards are each one flat tone. A raised part is one step lighter than what it lies on, with two shadows in the ink's hue, `0 1px 2px` at 12 to 18 percent and `0 10px 28px` at 8 to 14. A sunk part, such as a field or a track, is one step darker with a soft inner edge at the top. In a dark theme a raised part has a 1 px white line at 8 to 12 percent inside its top edge.
 - Separate with space first, then tone, then a line of ink at 10 to 14 percent. A box is for something that moves, opens or belongs together.
@@ -60,7 +60,7 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 - The first read answers the question inside the user's request. A potter waiting for a kiln asks when it can be opened, not how hot it is. Set it at 2.5 to 5 times the usual text. Everything else shares two or three sizes and two weights.
 - Neighbor levels differ in at least two of size, weight, tone and space.
 - Usual text is 16 or 17, supporting text one size from 13 to 15. Large sizes take a line height of 1 to 1.1 and tracking of −1 to −3 percent.
-- Quiet its neighbors by size, weight and space, and keep their ink full. What can be tapped also has an edge, a surface, an underline or an arrow. What is unavailable keeps its shape and words at 3 to 1, and says why.
+- Quiet its neighbors by size, weight and space, and keep their ink full. What can be tapped also has an edge, a surface, an underline or an arrow. What is unavailable keeps its shape and words at 4.5 to 1, and says why.
 - Set the currency sign and cents at 55 to 65 percent of the figure, in one text run with nothing between them. Use tabular digits and the real minus sign. Units and dates take the supporting size on the figure's baseline.
 - **Big parts give way first.** Cap the first read and the signature by width and by height, such as `clamp(2.5rem, min(18vw, 10vh), 88px)`. On a small phone and with larger text the signature becomes a strip or moves below, so this moment's facts and actions stay in view. No word leaves the page.
 

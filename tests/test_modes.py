@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import color_balance  # noqa: E402
-from design_tokens import contrast, export, load, problems, ramp, theme  # noqa: E402
+from design_tokens import contrast, export, from_oklch, load, problems, ramp, theme, to_oklch  # noqa: E402
 import first_screen  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
 import preview_sizes  # noqa: E402
@@ -48,12 +48,19 @@ class Notes(unittest.TestCase):
         step = read("SKILL.md").split("## 5.")[1].split("## 6.")[0]
         self.assertRegex(step, r"first_screen\.py` ends with an error while")
         self.assertIn("Change the screen, not the note", step)
+        self.assertIn("Only the wording of a quotation may follow the screen", step)
+
+    def test_an_open_question_is_promised_with_its_answers(self):
+        """A note that quoted only the total and one button got a screen that hid both answers behind an arrow."""
+        self.assertRegex(self.NOTE, r"Next step: [^\n]*each answer to the open question")
+        self.assertRegex(self.NOTE, r"Waiting: [^\n]*each case still open, its figures and its action or answers")
 
 
 class Look(unittest.TestCase):
     def test_look_note_has_seven_lines(self):
         note = re.search(r"```html\n<!-- Look note\n(.*?)\n-->\n```", read("references/look.md"), re.S)
         self.assertEqual(re.findall(r"(?m)^([A-Z][\w ]+): ", note.group(1)), list(LINES))
+        self.assertRegex(note.group(1), r"Shape and depth: [^\n]*corner of the button, the field and the card in px, each with the edge in the World it copies")
 
     def test_worked_example_fills_every_line(self):
         example = re.search(r"```text\n(World: .*?)\n```", read("references/look.md"), re.S)
@@ -128,15 +135,30 @@ class Parts(unittest.TestCase):
 
     def test_every_part_that_went_wrong_has_a_row(self):
         self.assertEqual(re.findall(r"(?m)^\| ([A-Z][\w ]+) \| ", self.TABLE)[1:],
-                         ["Row", "Field in use", "Number to change", "Result", "Choice", "Main step that has to wait", "Person to call", "Page"])
+                         ["Row", "Field in use", "Number to change", "Value already filled in", "Result", "Total", "One open question", "Several open questions",
+                          "Choice", "Main step that cannot be done yet", "Photo or scan to check against", "Bar or chart", "Person to call", "Page"])
 
     def test_marks_stand_on_one_line_and_a_page_opens_at_its_top(self):
         self.assertIn("on one vertical line at the edge", self.TABLE)
         self.assertIn("Opens at its top", self.TABLE)
 
     def test_what_can_be_changed_or_called_looks_like_it(self):
-        self.assertRegex(self.TABLE, r"\| Number to change \| In a box")
-        self.assertRegex(self.TABLE, r"\| Person to call \| A button with a phone sign")
+        self.assertRegex(self.TABLE, r"\| Number to change \| In a box[^|]*all boxes equally wide")
+        self.assertRegex(self.TABLE, r"\| Value already filled in \| Plain text")
+        self.assertRegex(self.TABLE, r"\| Person to call \| A button with a phone sign[^|]*Outlined while another step comes first")
+
+    def test_answers_stand_open(self):
+        self.assertRegex(self.TABLE, r"\| One open question \| Its answers are the buttons on the shelf, in the place of the main step")
+        self.assertRegex(self.TABLE, r"\| Several open questions \| Each stands open under its own facts")
+
+    def test_a_scan_shows_the_doubtful_part(self):
+        self.assertRegex(self.TABLE, r"\| Photo or scan to check against \| Only the part in question, from edge to edge")
+
+    def test_the_step_that_waits_can_still_be_read(self):
+        """It says what is missing, so its words need the contrast of any other sentence."""
+        for guide in ("color.md", "look.md", "ui-kit.md"):
+            with self.subTest(guide=guide):
+                self.assertRegex(read("references/" + guide), r"[Uu]navailable[^.\n]*words at 4\.5 to 1")
 
     def test_the_switch_for_light_and_dark_is_not_a_part_of_the_app(self):
         self.assertIn("beside the phone", read("references/color.md").split("## Mix the dark theme")[1].split("\n## ")[0])
@@ -245,6 +267,22 @@ class Colors(unittest.TestCase):
         check = read("references/color.md").split("## Check it")[1]
         self.assertRegex(check, r"4\.5 to 1.*3 to 1")
         self.assertIn('design_tokens.py" check', check)
+
+    def test_the_lightness_named_for_an_edge_and_for_the_dark_accent_is_enough(self):
+        guide = read("references/color.md")
+        light, dark = [[int(n) for n in re.findall(r"\d+", cell)] for cell in re.search(r"(?m)^\| `control`[^|]*\|([^|]*)\|([^|]*)\|", guide).groups()]
+        gray = lambda step, hue=30: from_oklch(step / 100, 0.005, hue)
+        for steps, grounds in ((light, (97, 99, 100)), (dark, (15, 18, 22, 24))):
+            for step, ground in ((s, g) for s in steps for g in grounds):
+                with self.subTest(edge=step, ground=ground):
+                    self.assertGreaterEqual(contrast(gray(step), gray(ground)), 3)
+        least = int(re.search(r"at lightness (\d+) or more", guide.split("## Mix the dark theme")[1])[1])
+        for accent in sorted(set(re.findall(r"`(#[0-9A-F]{6})`", guide.split("## Choose the accent")[1].split("\n## ")[0]))):
+            l, chroma, hue = to_oklch(accent)
+            shown = from_oklch(max(l, least / 100), 0.9 * chroma, hue)
+            for ground in (15, 18, 22, 24):
+                with self.subTest(accent=accent, ground=ground):
+                    self.assertGreaterEqual(contrast(shown, gray(ground, hue)), 4.5)
 
     def test_the_samples_stand_on_a_neutral_ground(self):
         note = re.search(r"```text\n(World: .*?)\n```", read("references/look.md"), re.S)[1]

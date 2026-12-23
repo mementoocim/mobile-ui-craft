@@ -35,7 +35,7 @@ These are starting points, never a lookup by industry. Mix two only where a seco
 Decide this before writing layout code. Most attractive mockups fail here, at 320 px wide or with larger text.
 
 1. **Rank the content, and drop none of it.** Decoration and illustration shrink first, then a large figure or drawing. A date, a comparison, a hint or a legend wraps below or opens with a tap that says so. The current item, its critical values and the main action stay in view.
-2. **Let text set the height.** Use minimum heights and padding so rows grow. Stack side-by-side pairs, such as a title with a time or two fields, once they stop fitting.
+2. **Let text set the height.** Use minimum heights and padding so rows grow. Stack side-by-side pairs, such as a title with a time or two fields, once they stop fitting, and then in every row of that list.
 3. **Wrap between words.** Give names the full row before allowing a break. A medicine, person or address split inside a word can be misread. Reserve break-anywhere rules for URLs and codes. An amount, its sign included, is never broken or cut. It moves to its own row, then shrinks to the width there is, as `adjustsFontSizeToFit`, `minimumScaleFactor`, `autoSize` and `FittedBox` do.
 4. **Keep pinned areas small.** What stays while the rest scrolls, from the clock row to the tab bar, takes at most a third of the height together, and two fifths on a small phone and with larger text. A keypad is not counted. To get there, let the header scroll away, turn the second button into a text link before two buttons stack, and move details into the part that scrolls. Tab labels stay on one line.
 5. **Keep the main action and the way out reachable** in all of these states. Someone who has to call, change or undo needs it most on a bad day. If larger text pushes them away, pin them or shorten what sits above.
@@ -47,11 +47,17 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 | --- | --- |
 | Row | What sets this record apart, such as a note, a gap or a warning, stands in words on the row. The arrow, plus or box at its end stands on one vertical line at the edge, however long the words are. An arrow opens, a plus adds |
 | Field in use | Its name above it, a box or a line as wide as the answer, the caret, and the figure large. The number it is held against stands beside it in full ink |
-| Number to change | In a box, on every row that has one. A tap opens minus, plus or the keypad on that row. A number without a box only reports |
+| Number to change | In a box, on every row that has one, all boxes equally wide. A tap opens minus, plus or the keypad on that row. A number without a box only reports |
+| Value already filled in | Plain text on a row with an arrow. A tap turns it into a field |
 | Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
+| Total | One line, at the top or beside the button that acts on it. It says "so far" while a case is open |
+| One open question | Its answers are the buttons on the shelf, in the place of the main step, each with what it changes: "Repair now, €180", "Wait until spring, €0" |
+| Several open questions | Each stands open under its own facts, with all its answers and what each changes. No row, arrow or button leads there first |
 | Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Nothing that costs money is chosen beforehand |
-| Main step that has to wait | The step that unlocks it takes its place, by name |
-| Person to call | A button with a phone sign, the name and the role: "Call Amina, night vet" |
+| Main step that cannot be done yet | The step that unlocks it takes its place, by name. With several questions open above, it stays, quiet, and says what is missing |
+| Photo or scan to check against | Only the part in question, from edge to edge, its letters at least as large as the text beside it. The doubtful spot and each reading of it carry the same mark. A tap opens the whole |
+| Bar or chart | Every part has its name and value on it or beside it. Without them the figures do the job alone |
+| Person to call | A button with a phone sign, the name and the role: "Call Amina, night vet". Outlined while another step comes first |
 | Page | Opens at its top. To show the newest line, only the list scrolls |
 
 ## Replace the generic tells

@@ -85,7 +85,7 @@ The sheet shows each component in each of its states, in light and in dark, with
 - Inside an element with `data-theme`, the exported CSS gives every role its value for that theme. The element sets its own ground and ink, as above, or its words keep the color of the page around it.
 - Draw `pressed` and `focus` with a class, so they stand still in a picture.
 - Name every example in plain words, and group them by component. Put the longest real name, the largest amount and an empty value on the sheet too.
-- Each state differs by more than color: a word, a shape or a position. What the thing is, such as ripe, and what became of its record, such as not saved, never share one shape and tone. Unavailable keeps its shape and words at 3 to 1, and says why.
+- Each state differs by more than color: a word, a shape or a position. What the thing is, such as ripe, and what became of its record, such as not saved, never share one shape and tone. Unavailable keeps its shape and words at 4.5 to 1, and says why.
 - In an app the sheet is a gallery screen or a set of previews in its own framework, labeled with the same names. Take pictures of it in both themes.
 
 ## Check it

@@ -52,7 +52,7 @@ State the target, the evidence and the design priority. Ask only when an open ch
 
 For a new app, a new flow, Premium Design or a Redesign, first open [three to five real screens](references/research.md) for the same job. Anything else takes its pattern from the screens around it.
 
-Read [design](references/design.md) for new screens, redesigns and concepts. Keep small fixes scoped. Settle the layout note before markup or styling. It needs no approval.
+Read [design](references/design.md) for new screens, redesigns and concepts. Settle the layout note before markup or styling.
 
 **A mockup file starts with it**, right after the doctype. Step 5 checks each word in quotation marks.
 
@@ -62,16 +62,16 @@ Read [design](references/design.md) for new screens, redesigns and concepts. Kee
 Moment: who is holding the phone, what just happened, what they need next
 Together: in view at once on every phone, in the screen's own words
   Facts: "…" the answer, and the figures it is worked out from
-  Next step: "…"
+  Next step: "…" the main button, or each answer to the open question
   May come first: "…" what else this person can do before it
-  Waiting: "…" each case still open, its figures and its action
+  Waiting: "…" each case still open, its figures and its action or answers
   Way out: "…" call, with name and role, change or undo
 Shape: the arrangement chosen, the structurally different one rejected, and why
 Pressure: what shrinks, wraps or moves below first. Nothing from Together moves, and nothing is dropped
 -->
 ```
 
-A line with nothing to say gets "none". **In an existing app**, put the lines in your reply, not in the source. Shape can name the pattern you kept.
+A line with nothing to say gets "none". **In an existing app**, put the lines in your reply, not in the source.
 
 ## 3. Settle the look before the build
 
@@ -94,7 +94,7 @@ Read [the look](references/look.md) for new screens, redesigns and concepts. A s
 
 ## 5. Look at it under pressure
 
-For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. They need Python and an installed Chrome, Chromium or Edge.
+For an HTML mockup, run these from a scratch directory, **open every PNG**, and read the audit. They need Python and Chrome, Chromium or Edge.
 
 ```sh
 python3 "<skill>/scripts/preview_sizes.py" home.html r1.html --capture r1.png --audit
@@ -103,11 +103,11 @@ python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-act
 python3 "<skill>/scripts/first_screen.py" home.html
 ```
 
-On HTML `first_screen.py` ends with an error while a word quoted in the layout note is out of view, missing or too small, and lists what else is lost, cut or out of line. Change the screen, not the note, until the error is gone. Bring back every word that left the page, keep pinned parts under the printed limit, and give each control an edge, an underline or an arrow. Add `--dark` for a dark theme, `--force` to replace earlier renders. If a sandbox blocks the browser, ask, or use the browser tool you have.
+On HTML `first_screen.py` ends with an error while a word quoted in the layout note is out of view, missing or too small, and lists what else is lost, cut or out of line. Change the screen, not the note, until the error is gone. Only the wording of a quotation may follow the screen. Bring back every word that left the page, keep pinned parts under the printed limit, and give each control an edge, an underline or an arrow. Add `--dark` for a dark theme, `--force` to replace earlier renders. If a sandbox blocks the browser, ask, or use the browser tool you have.
 
 For an app with a web build, [`capture_app.py`](references/redesign.md#photograph-it-before-the-first-edit) takes the same pictures. Otherwise use previews, screenshot tests, a simulator or an emulator.
 
-Then work through [the review](references/verify.md). Fix problems at their source. A clean audit is no verdict: judge the picture too.
+Then work through [the review](references/verify.md). A clean audit is no verdict: judge the picture too.
 
 ## 6. Finish it
 
