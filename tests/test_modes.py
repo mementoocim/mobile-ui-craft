@@ -135,7 +135,7 @@ class Parts(unittest.TestCase):
 
     def test_every_part_that_went_wrong_has_a_row(self):
         self.assertEqual(re.findall(r"(?m)^\| ([A-Z][\w ]+) \| ", self.TABLE)[1:],
-                         ["Row", "Field in use", "Number to change", "Value already filled in", "Result", "Total", "One open question", "Several open questions",
+                         ["Row", "Field in use", "Number to change", "One entry after another", "Value already filled in", "Result", "Total", "One open question", "Several open questions",
                           "Choice", "Main step that cannot be done yet", "Photo or scan to check against", "Bar or chart", "Person to call", "Page"])
 
     def test_marks_stand_on_one_line_and_a_page_opens_at_its_top(self):
@@ -146,6 +146,9 @@ class Parts(unittest.TestCase):
         self.assertRegex(self.TABLE, r"\| Number to change \| In a box[^|]*all boxes equally wide")
         self.assertRegex(self.TABLE, r"\| Value already filled in \| Plain text")
         self.assertRegex(self.TABLE, r"\| Person to call \| A button with a phone sign[^|]*Outlined while another step comes first")
+
+    def test_the_keypad_waits_for_the_next_entry(self):
+        self.assertRegex(self.TABLE, r"\| One entry after another \| The keypad or camera stays open after each save[^|]*in the place of the last[^|]*an undo")
 
     def test_answers_stand_open(self):
         self.assertRegex(self.TABLE, r"\| One open question \| Its answers are the buttons on the shelf, in the place of the main step[^|]*says what follows the tap")

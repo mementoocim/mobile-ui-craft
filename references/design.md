@@ -48,6 +48,7 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 | Row | What sets this record apart, such as a note, a gap or a warning, stands in words on the row. The arrow, plus or box at its end stands on one vertical line at the edge, however long the words are. An arrow opens, a plus adds |
 | Field in use | Its name above it, a box or a line as wide as the answer, the caret, and the figure large. The number it is held against stands beside it in full ink |
 | Number to change | In a box, on every row that has one, all boxes equally wide. A tap opens minus, plus or the keypad on that row. A number without a box only reports |
+| One entry after another | The keypad or camera stays open after each save, and the next item stands in the place of the last. The one just saved shrinks to a line with its figure and an undo |
 | Value already filled in | Plain text on a row with an arrow. A tap turns it into a field |
 | Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
 | Total | One line, at the top or beside the button that acts on it. It says "so far" while a case is open |
