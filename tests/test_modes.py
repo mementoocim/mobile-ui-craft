@@ -149,10 +149,12 @@ class Parts(unittest.TestCase):
 
     def test_answers_stand_open(self):
         self.assertRegex(self.TABLE, r"\| One open question \| Its answers are the buttons on the shelf, in the place of the main step[^|]*says what follows the tap")
+        self.assertRegex(self.TABLE, r"On a screen made for the question[^|]*the largest text[^|]*why it is open[^|]*the one thing that settles it\. In a list[^|]*on the shelf")
         self.assertRegex(self.TABLE, r"\| Several open questions \| A heading counts them\. Each stands open under its own facts[^|]*says in full what it does")
+        self.assertRegex(self.TABLE, r"\| Choice \| [^|]*the likeliest is filled, and everything beside it is outlined")
 
     def test_a_scan_shows_the_doubtful_part(self):
-        self.assertRegex(self.TABLE, r"\| Photo or scan to check against \| Only the part in question, from edge to edge")
+        self.assertRegex(self.TABLE, r"\| Photo or scan to check against \| Only the part in question, from edge to edge, in whole lines with their printed names\. What is in doubt stands at twice the size of the text beside it, on a small phone and with larger text too, in an open frame")
 
     def test_the_step_that_waits_can_still_be_read(self):
         """It says what is missing, so its words need the contrast of any other sentence."""

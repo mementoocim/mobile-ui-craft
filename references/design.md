@@ -51,11 +51,11 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 | Value already filled in | Plain text on a row with an arrow. A tap turns it into a field |
 | Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
 | Total | One line, at the top or beside the button that acts on it. It says "so far" while a case is open |
-| One open question | Its answers are the buttons on the shelf, in the place of the main step, each with what it changes: "Repair now, €180", "Wait until spring, €0". The line above asks the question and says what follows the tap, such as saving |
+| One open question | Its answers are the buttons on the shelf, in the place of the main step, each with what it changes: "Repair now, €180", "Wait until spring, €0". The line above them says what follows the tap, such as saving. On a screen made for the question, the top has it as the largest text, such as "Repair it or wait?", then one line on why it is open, then the one thing that settles it. In a list, the entry, its amount and the question stand on the shelf above the answers |
 | Several open questions | A heading counts them. Each stands open under its own facts with all its answers, and each answer says in full what it does and what that changes. No row, arrow or button leads there first |
-| Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Nothing that costs money is chosen beforehand |
+| Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Of the answers to a question the likeliest is filled, and everything beside it is outlined. Nothing that costs money is chosen beforehand |
 | Main step that cannot be done yet | The step that unlocks it takes its place, by name. With several questions open above, it stays, quiet, and says what is missing |
-| Photo or scan to check against | Only the part in question, from edge to edge, its letters at least as large as the text beside it. The doubtful spot and each reading of it carry the same mark. A tap opens the whole |
+| Photo or scan to check against | Only the part in question, from edge to edge, in whole lines with their printed names. What is in doubt stands at twice the size of the text beside it, on a small phone and with larger text too, in an open frame, and the same frame marks it in each reading. Nothing else lies on it. A button below opens the whole |
 | Bar or chart | Every part has its name and value on it or beside it. Without them the figures do the job alone |
 | Person to call | A button with a phone sign, the name and the role: "Call Amina, night vet". Outlined while another step comes first |
 | Page | Opens at its top. To show the newest line, only the list scrolls |
