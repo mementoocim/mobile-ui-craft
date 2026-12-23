@@ -106,7 +106,7 @@ def sheet(pairs, size, seed=None):
                 parts.append(f'<img class="shot" width="{width}" alt="{label}" src="data:image/png;base64,{data}">')
             parts.append("</figure>\n")
         parts.append("</div></section>\n")
-    return "".join(parts) + ("" if frame else DRAWN) + "</body></html>\n", key
+    return console.late("".join(parts) + ("" if frame else DRAWN) + "</body></html>\n"), key
 
 
 class AddNote(argparse.Action):

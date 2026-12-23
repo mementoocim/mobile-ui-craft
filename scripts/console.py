@@ -16,3 +16,11 @@ def page_faults(reports):
     missed = any("Nothing to tap at " in line for line in lines)
     said = ["Went wrong in the page:", *dict.fromkeys(lines)] if lines else []
     return said + ["The picture shows the screen without that tap."] * missed, missed
+
+
+def late(page):
+    """Fill the frames of a sheet once they have their size. A page that reads its width while it loads would find 0."""
+    fill = ("<script>(function () { var once = function () { document.querySelectorAll('[data-page]').forEach(function (frame) {"
+            " frame.srcdoc = frame.dataset.page; delete frame.dataset.page; }); };"
+            " requestAnimationFrame(function () { requestAnimationFrame(once); }); setTimeout(once, 500); })();</script>")
+    return page.replace(' srcdoc="', ' data-page="').replace("</body></html>", fill + "</body></html>")

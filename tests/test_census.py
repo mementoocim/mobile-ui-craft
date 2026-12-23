@@ -18,7 +18,8 @@ small{{font-size:13px;color:rgba(0,0,0,.6)}}button{{font:inherit;color:inherit;b
 HOME = SHELL.format("""<div class="band"><h1>12,400</h1></div>
 <p>Three deliveries left today, and the next one is five minutes away.</p><small>Updated at 8:10</small><p><button>Start</button></p>
 <p style="display:none;font-size:99px">Hidden</p><svg width="40" height="40"><text y="20" font-size="77">Art</text></svg>""")
-LIST = SHELL.format("""<h2 style="font-size:18px;margin:16px">Stops</h2><p>Mercado Eatery</p><p>Dante Robles</p>""")
+LIST = SHELL.format("""<h2 style="font-size:18px;margin:16px">Stops</h2><p>Mercado Eatery</p><p>Dante Robles</p>
+<script>if (innerWidth < 300) document.querySelector("h2").style.fontSize = "33px"</script>""")
 BROKEN = SHELL.format("""<div id="app"></div><script>document.getElementById("app").append(missing)</script>""")
 
 
@@ -54,6 +55,10 @@ class Census(unittest.TestCase):
     def test_areas_show_the_band(self):
         self.assertAlmostEqual(dict(self.home["areas"])["#0b6e4f"], 25, delta=3)
         self.assertAlmostEqual(sum(share for _, share in self.home["areas"]), 100, delta=1)
+
+    def test_the_page_finds_the_size_of_the_phone_when_it_loads(self):
+        self.assertIsNone(self.reports["list"].get("error"))
+        self.assertEqual(style_census.findings({"list": self.reports["list"]})["sizes"], [18.0, 16.0])
 
     def test_two_screens_are_counted_together(self):
         both = style_census.findings(self.reports)

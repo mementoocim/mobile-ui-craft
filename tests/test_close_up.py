@@ -113,6 +113,11 @@ class Picture(Fixture):
         x, y = close_up.places(1, (320, 300))[0]["large"]
         self.assertEqual(rows[y + 200][x + 20], (0, 0, 255))
 
+    def test_the_page_finds_the_size_of_the_phone_when_it_loads(self):
+        rows = self.shoot(self.page(more='<script>document.body.style.background = innerWidth < 300 ? "#f00" : "#00f"</script>'), "--size", "320x300")
+        x, y = close_up.places(1, (320, 300))[0]["held"]
+        self.assertEqual(rows[y + 200][x + 20], (0, 0, 255))
+
     def test_a_tap_that_finds_nothing_names_its_page(self):
         pages = self.page("a.html", '<button id="go">Go</button>'), self.page("b.html")
         done = self.run_tool(self.dir / "shot.png", *pages, "--size", "320x300", "--tap", "#go")

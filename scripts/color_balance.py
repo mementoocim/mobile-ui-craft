@@ -136,14 +136,23 @@ def shares(areas):
     return {kind: sum(area.share for area in areas if area.kind == kind) for kind in ("neutral", "soft", "strong")}
 
 
+def blank(areas):
+    """True for a screen that shows nothing, such as a page whose own code failed."""
+    return bool(areas) and areas[0].share > 99.999
+
+
 def percent(share):
     return f"{share:.0f}%" if share >= 0.95 or share == 0 else "<1%"
 
 
 def describe(name, areas):
     """Lines of plain text for one screen."""
+    if areas is None:
+        return [f"{name}: NOT CHECKED. It could not be opened."]
     if not areas:
         return [name, "  Only a picture or a gradient. Nothing to count."]
+    if blank(areas):
+        return [f"{name}: NOT CHECKED. One color covers it all, {areas[0].color}"]
     lines = [name] + [f"  {percent(area.share):>4}  {area.color}  {area.name}" for area in areas[:9]]
     share = shares(areas)
     lines.append("  neutral {}, soft color {}, strong color {}".format(*map(percent, share.values())))
@@ -175,7 +184,7 @@ def photograph(browser, pages, size, dark, shot):
         source = html.escape(preview_sizes.instrument(source, f"frame-{i}", (), 1.0, dark), quote=True)
         parts.append(f'<iframe id="frame-{i}" style="left:{x}px;top:{y}px" width="{width}" height="{height}" sandbox="allow-scripts" srcdoc="{source}"></iframe>')
     window = (max(500, min(len(pages), ACROSS) * width), -(-len(pages) // ACROSS) * height)
-    reports, captured, log = preview_sizes.render(browser, "".join(parts) + "</body></html>\n", window, len(pages), shot)
+    reports, captured, log = preview_sizes.render(browser, console.late("".join(parts) + "</body></html>\n"), window, len(pages), shot)
     if not captured:
         raise OSError("the browser took no picture. " + log[-300:])
     return boxes, [reports.get(f"frame-{i}") for i in range(1, len(pages) + 1)]
@@ -249,14 +258,14 @@ def main():
         print(f"NOT CHECKED. {exc}", file=sys.stderr)
         return 3
     for name, areas in found.items():
-        print("\n".join([f"{name}: NOT CHECKED. It could not be opened."] if areas is None else describe(name, areas)))
+        print("\n".join(describe(name, areas)))
     print("Counts, not a grade. A photo, a map or a screen for a single moment may differ on purpose.")
     faults, _ = console.page_faults(reports.items())
     if faults:
         print("\n".join(faults))
     if args.capture and args.capture.exists():
         print(args.capture)
-    return 3 if None in found.values() else 0
+    return 3 if any(areas is None or blank(areas) for areas in found.values()) else 0
 
 
 if __name__ == "__main__":

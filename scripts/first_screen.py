@@ -21,6 +21,7 @@ import preview_sizes
 SCRIPT = Path(__file__).with_name("first_screen.js")
 CASES = ((390, 844, 1.0), (320, 640, 1.0), (390, 844, 1.5))
 NAMES = ("390 × 844", "320 × 640", "Text at 1.5×")
+PLACES = ("on 390 × 844", "on 320 × 640", "with text at 1.5×")
 PINNED = (33, 40, 40)      # the most, in percent of the height, that pinned parts may take in each case
 READ = 15                  # px, the least for words that the layout note counts on
 MOST = 12
@@ -36,7 +37,7 @@ def sheet(source, dark=False):
             parts.append(f'<iframe id="frame-{number}" width="{width}" height="{height}" sandbox="allow-scripts" srcdoc="{page}"></iframe>')
     finally:
         preview_sizes.AUDIT_SCRIPT = before
-    return "".join(parts) + "</body></html>\n"
+    return console.late("".join(parts) + "</body></html>\n")
 
 
 def measure(page):
@@ -102,10 +103,18 @@ def promise(reports):
         return ["The layout note quotes nothing under Together. Quote the words and figures this moment cannot do without."], False
     count = f"{len(kept)} word{'s' * (len(kept) > 1)} {'and figures' if len(kept) > 1 else 'or figure'}"
     out = [f"  {name:<14}{words}" for name, report in zip(NAMES, reports) for words, state, _ in report["together"] if state == "below"]
-    gone = dict.fromkeys(f"  {words}" for report in reports for words, state, _ in report["together"] if state == "nowhere")
-    small = [f"  {f'{size:g} px':<14}{words}" for words, _, size in kept if size and size < READ]
+    gone, small = [], []
+    for row in zip(*(report["together"] for report in reports)):
+        words, size, phone = row[0][0], row[0][2], row[1][2]
+        where = [place for place, (_, state, _) in zip(PLACES, row) if state == "nowhere"]
+        if where:
+            gone.append(f"  {words}" + (", " + " and ".join(where) if len(where) < len(row) else ""))
+        if size and size < READ:
+            small.append(f"  {f'{size:g} px':<14}{words}")
+        elif phone and phone < READ:
+            small.append(f"  {f'{phone:g} px':<14}{words}, {PLACES[1]}")
     lines = [f"The layout note keeps {count} in view together. Out of view"] + out if out else []
-    lines += ["Nowhere on the page. Correct the page or the note", *gone] if gone else []
+    lines += ["Nowhere on the page in these words. Put them there, or quote what the screen says", *dict.fromkeys(gone)] if gone else []
     lines += [f"Under {READ} px, though the note counts on it"] + small if small else []
     return lines or [f"What the layout note promises is in view together in all three cases: {count}."], not lines
 
@@ -131,11 +140,10 @@ def describe(reports):
     gone = [row for name, other in zip(NAMES[1:], reports[1:]) for row in rows(name, dropped(usual, other), 14)]
     if gone:
         lines += ["Gone from the page, unless a tap opens it"] + gone
-    places = ("on 390 × 844", "on 320 × 640", "with text at 1.5×")
-    opens = [f"{report['opens']} px {where}" for report, where in zip(reports, places) if report["opens"] > 8]
+    opens = [f"{report['opens']} px {where}" for report, where in zip(reports, PLACES) if report["opens"] > 8]
     if opens:
         lines.append(f"Opens scrolled down, {', '.join(opens)}. What stands above is out of view")
-    held = [(report["pinned"], where, most) for report, where, most in zip(reports, places, PINNED) if report["pinned"]]
+    held = [(report["pinned"], where, most) for report, where, most in zip(reports, PLACES, PINNED) if report["pinned"]]
     if held:
         said = [f"{share}% {where}" for share, where, _ in held]
         lines.append("Pinned parts take " + ", ".join(said).replace("% ", "% of the height ", 1))

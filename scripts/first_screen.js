@@ -41,23 +41,52 @@
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] + 0.05;
   }
 
-  function hides(el) {
-    return /^(img|video|canvas|iframe)$/i.test(el.tagName) || rgba(getComputedStyle(el).backgroundColor)[3] > 0.6;
+  // The alpha of a gradient at a part of its height. One that does not run straight up or down counts with its thinnest color.
+  function fade(text) {
+    var way = "", stops = [];
+    text.slice(text.indexOf("(") + 1, -1).match(/(?:[^,()]|\([^()]*\))+/g).forEach(function (one) {
+      var cut = /^\s*(.*?)((?:\s+-?[\d.]+(?:%|px))*)\s*$/.exec(one);
+      if (!CSS.supports("color", cut[1])) way = way || tidy(one);
+      else (cut[2].match(/\S+/g) || [""]).forEach(function (at) { stops.push([rgba(cut[1])[3], at]); });
+    });
+    var straight = /^linear/.test(text) && /^(|to bottom|180deg|to top|0deg)$/.test(way), up = /^(to top|0deg)$/.test(way);
+    return function (part, height) {
+      if (!straight) return Math.min.apply(null, stops.map(function (one) { return one[0]; }));
+      var here = up ? 1 - part : part, at = stops.map(function (one, i) {
+        return one[1] ? parseFloat(one[1]) / (/%$/.test(one[1]) ? 100 : height) : i / (stops.length - 1);
+      }), next = at.findIndex(function (place) { return place > here; });
+      if (next < 1) return stops[next < 0 ? stops.length - 1 : 0][0];
+      return stops[next - 1][0] + (stops[next][0] - stops[next - 1][0]) * (here - at[next - 1]) / (at[next] - at[next - 1]);
+    };
   }
-  // True when nothing solid lies over this point of the element, and no edge cuts it off.
-  function seen(el, x, y) {
+  // How solid an element is over what lies under it, from 0 to 1, at one height of the screen.
+  var surfaces = new Map();
+  function solid(el, y) {
+    var it = surfaces.get(el), r;
+    if (!it) {
+      var s = getComputedStyle(el);
+      it = { all: 1, flat: rgba(s.backgroundColor)[3], fades: (s.backgroundImage.match(/[a-z-]+gradient\((?:[^()]|\([^()]*\))*\)/g) || []).map(fade) };
+      if (/^(img|video|canvas|iframe)$/i.test(el.tagName) || /blur/.test(s.backdropFilter)) it.flat = 1;
+      for (var n = el; n; n = n.parentElement) it.all *= +getComputedStyle(n).opacity;
+      surfaces.set(el, it);
+    }
+    r = it.fades.length && el.getBoundingClientRect();
+    return it.all * Math.max.apply(null, it.fades.map(function (one) { return one((y - r.top) / r.height, r.height); }).concat(it.flat));
+  }
+  // True when nothing solid lies over this point of the element, and no edge cuts it off. For words only their own element counts, because a part of it can lie over them.
+  function seen(el, x, y, own) {
     if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
     var stack = document.elementsFromPoint(x, y);
     for (var i = 0; i < stack.length; i++) {
-      if (el.contains(stack[i])) return true;
-      if (!stack[i].contains(el) && hides(stack[i])) return false;
+      if (stack[i] === el || !own && el.contains(stack[i])) return true;
+      if (!stack[i].contains(el) && solid(stack[i], y) > 0.6) return false;
     }
     return false;
   }
-  function share(el, r, across, down) {
+  function share(el, r, across, down, own) {
     var hits = 0;
     for (var i = 0; i < across; i++) for (var j = 0; j < down; j++) {
-      if (seen(el, r.left + r.width * (i + 0.5) / across, r.top + r.height * (j + 0.5) / down)) hits++;
+      if (seen(el, r.left + r.width * (i + 0.5) / across, r.top + r.height * (j + 0.5) / down, own)) hits++;
     }
     return hits / (across * down);
   }
@@ -69,7 +98,7 @@
       if ((s.maskImage || s.webkitMaskImage || "none") !== "none") return false;      // it fades out instead
     }
     function shows(part) {
-      return [0.2, 0.5, 0.8].filter(function (x) { return seen(el, line.left + line.width * x, line.top + line.height * part); }).length > 1;
+      return [0.2, 0.5, 0.8].filter(function (x) { return seen(el, line.left + line.width * x, line.top + line.height * part, true); }).length > 1;
     }
     return shows(0.25) !== shows(0.78);
   }
@@ -133,67 +162,159 @@
 
   // The words in quotation marks under Together in the layout note. Null without a note.
   function promised() {
-    var walk = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT), note;
+    var walk = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT), plain = document.createElement("textarea"), note, text;
     while ((note = walk.nextNode())) if (/^\s*layout note/i.test(note.data)) {
-      var part = (note.data.match(/\bTogether\b[\s\S]*?(?=\n\s*(?:Moment|Shape|Pressure)\s*:|$)/i) || [""])[0];
-      return (part.match(/"[^"]+"|\u201c[^\u201d]+\u201d/g) || []).map(function (quote) { return tidy(quote.slice(1, -1)); });
+      plain.innerHTML = note.data; text = plain.value;       // &amp; is meant as &
+      text = (/(?:^|\n)[\s*\u2022-]*together\b([^]*)/i.exec(text) || /\btogether\s*:([^]*)/i.exec(text) || ["", ""])[1]
+        .split(/(?:\n|[.;,]\s)[\s*\u2022-]*(?:moment|shape|pressure)\s*:/i)[0];
+      text = text.replace(/[\u300c\u300e]/g, ' "').replace(/[\u300d\u300f]/g, '" ').replace(/[\u201c-\u201f\u00ab\u00bb]/g, '"')
+        .replace(/:\s*"none"/gi, ":").replace(/(?<![\p{L}\p{N}])""/gu, "");
+      // An inch mark closes nothing: behind the mark that does, the next one opens, so no letter or number stands before it.
+      return Array.from(text.matchAll(/(?<![\p{L}\p{N}"])"([^]+?)"(?=[^"]*(?:$|(?<![\p{L}\p{N}"])"))/gu), function (found) { return tidy(found[1]); })
+        .filter(function (words) { return thin(spell([], words)).length; });
     }
     return null;
   }
-  // A text as single letters without spaces, each with the place it came from. A gap stands before the first letter of a word or a node.
-  function letters(text, node) {
-    var out = [], gap = true;
-    for (var i = 0; i < text.length; i++) {
-      var plain = text[i].normalize("NFKC").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u2044/g, "/").replace(/\s+/g, "");
+
+  var WORD = /[\p{L}\p{N}\p{M}]/u, DIGIT = /\p{Nd}/u;
+  var UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;      // writing without spaces
+  // Adds a text to the list letter by letter, each with the place it came from. A gap stands before a letter that follows a space or a mark that is left out.
+  function spell(list, text, from, gap) {
+    for (var at = 0, end; at < text.length; at = end) {
+      var one = String.fromCodePoint(text.codePointAt(at)).replace(/[\u2018\u2019\u02bc]/, "'");
+      end = at + String.fromCodePoint(text.codePointAt(at)).length;
+      if (/[\p{Cf}\ufe00-\ufe0f]/u.test(one)) continue;      // nobody sees a soft hyphen
+      var plain = /[\s\p{Ps}\p{Pe}\p{Pi}\p{Pf}\p{So}"\u00b7\u2022\u2026!?;\u00a1\u00bf|*]/u.test(one) ? "" :
+        one.normalize("NFKD").toLowerCase().replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u2044/g, "/").replace(/\u00d7/g, "x").replace(/\s/g, "");
       if (!plain) gap = true;
-      for (var j = 0; j < plain.length; j++) { out.push({ letter: plain[j], node: node, at: i, gap: gap }); gap = false; }
+      for (var i = 0; i < plain.length; i++) { list.push(Object.assign({ letter: plain[i], at: at, end: end, gap: !!gap }, from)); gap = false; }
     }
-    return out;
+    return list;
   }
-  // Every place where the wanted words stand on their own, not inside a longer word or number: [[first, last]].
-  function places(list, words) {
-    var text = list.map(function (one) { return one.letter; }).join(""), want = letters(words).map(function (one) { return one.letter; }).join("");
-    var out = [], word = /[\p{L}\p{N}]/u;
+  // Leaves out a point, a comma, a colon, a hyphen and an apostrophe, except inside a word or number or right before one, as in 9:41, .25 and \u2212\u20b1250.
+  function thin(list) {
+    return list.filter(function (one, i) {
+      if (!/[,.:'-]/.test(one.letter)) return true;
+      var last = i ? list[i - 1].letter : "", next = list[i + 1] && !list[i + 1].gap ? list[i + 1].letter : "";
+      if (/[,:]/.test(one.letter) ? DIGIT.test(last) && DIGIT.test(next) : /[\p{Nd}\p{Sc}]/u.test(next) || !one.gap && WORD.test(last) && WORD.test(next)) return true;
+      if (list[i + 1]) list[i + 1].gap = true;
+      return false;
+    });
+  }
+  // Every place where the wanted words stand on their own, not inside a longer word or number.
+  function places(list, want) {
+    var text = list.map(function (one) { return one.letter; }).join(""), words = want.map(function (one) { return one.letter; }).join(""), out = [];
+    function digit(i) { return i >= 0 && i < text.length && DIGIT.test(text[i]); }
     function joined(i) {      // true when the letters on both sides of place i belong to one word or number
-      if (i < 1 || i >= list.length || list[i].gap) return false;
-      return word.test(text[i - 1]) && word.test(text[i]) || /\d[.,]$/.test(text.slice(0, i)) && /\d/.test(text[i]) ||
-        /\d/.test(text[i - 1]) && /^[.,]\d{3}(?!\d)/.test(text.slice(i));
+      if (i < 1 || i >= text.length || list[i].gap) return false;
+      if (WORD.test(text[i - 1]) && WORD.test(text[i])) {      // a unit in a part of its own is no part of the number
+        return !UNSPACED.test(text[i - 1] + text[i]) && (list[i].node === list[i - 1].node || digit(i - 1) === digit(i));
+      }
+      return /[:.,']/.test(text[i]) && digit(i - 1) && digit(i + 1) && !list[i + 1].gap || /[:.,']/.test(text[i - 1]) && digit(i - 2) && digit(i) && !list[i - 1].gap;
     }
-    for (var at = text.indexOf(want); want && at >= 0; at = text.indexOf(want, at + 1)) if (!joined(at) && !joined(at + want.length)) out.push([at, at + want.length - 1]);
+    function cents(i) {      // an amount may be quoted without them
+      return /\p{Sc}/u.test(words) && /[.,]/.test(text[i]) && digit(i + 1) && digit(i + 2) && !(digit(i + 3) && !list[i + 3].gap);
+    }
+    for (var at = text.indexOf(words); words && at >= 0; at = text.indexOf(words, at + 1)) {
+      if (joined(at) || joined(at + words.length) && !cents(at + words.length)) continue;
+      if (want.every(function (one, i) { return !i || !digit(at + i - 1) || !digit(at + i) || one.gap === list[at + i].gap; })) out.push(list.slice(at, at + words.length));
+    }
     return out;
   }
-  // What became of each promised word: in view, below (somewhere on the page, but not in view) or nowhere, and the size it is set in.
-  function together(controls) {
-    var quotes = promised(), all = [], node, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    if (!quotes) return null;
-    while ((node = walk.nextNode())) if (!node.parentElement.closest("script,style,noscript,template,title,option") && drawn(node.parentElement)) all = all.concat(letters(node.data, node));
-    function shown(from, to) {
-      var spans = [];
-      for (var i = from; i <= to; i++) {
-        var last = spans[spans.length - 1];
-        if (last && last.node === all[i].node) last.end = all[i].at + 1; else spans.push({ node: all[i].node, start: all[i].at, end: all[i].at + 1 });
+
+  // How much larger or smaller than its font size a text is drawn.
+  function scale(el) {
+    var by = 1, m = el.ownerSVGElement && el.getScreenCTM();
+    if (m) return Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+    for (; el; el = el.parentElement) {
+      var s = getComputedStyle(el);
+      m = new DOMMatrix(s.transform); by *= Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) * (parseFloat(s.scale) || 1);
+    }
+    return by;
+  }
+  function wide(text, s) {
+    pen.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" "); pen.letterSpacing = s.letterSpacing;
+    return pen.measureText(text).width;
+  }
+  // What the page shows as text, letter by letter in the order of the document, the content of its fields included.
+  function reading() {
+    var list = [], last = null, gap = true, node, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    while ((node = walk.nextNode())) {
+      var field = node.nodeType === 1, el = field ? node : node.parentElement, text = node.data, s;
+      if (field) {
+        if (/^(br|hr|img|svg|canvas|video)$/i.test(node.tagName)) gap = true;
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test(node.tagName) || /^(hidden|checkbox|radio|range|color|file|image|password|date|time|month|week|datetime-local)$/.test(node.type)) continue;
+        text = node.selectedOptions ? (node.selectedOptions[0] || { text: "" }).text : node.value || node.placeholder || "";
+      } else {
+        while (getComputedStyle(el).display === "contents") el = el.parentElement;
+        if (!text.trim()) { gap = true; continue; }
+        var range = document.createRange(); range.selectNodeContents(node);
+        if (!range.getClientRects().length) continue;      // the text of a script, of a closed list or behind a progress bar
       }
-      return spans.every(function (span) {
-        var range = document.createRange(); range.setStart(span.node, span.start); range.setEnd(span.node, span.end);
-        return Array.prototype.every.call(range.getClientRects(), function (r) {
-          return r.width <= 1 || share(span.node.parentElement, { left: r.left, top: r.top + r.height * 0.1, width: r.width, height: r.height * 0.8 }, 3, 2) > 0.6;
-        });
-      });
+      s = getComputedStyle(el);
+      if (!drawn(el) || rgba(s.webkitTextFillColor)[3] < 0.05 && !/text/.test(s.backgroundClip) && !parseFloat(s.webkitTextStrokeWidth)) continue;
+      spell(list, text, { node: node, el: el }, gap || field || last && (last.nodeType === 1 || apart(last, node)));
+      gap = /\s$/.test(text); last = node;
     }
-    function size(from, to) {      // the size of its middle letter. A small currency sign and small cents do not count
-      var part = all.slice(from, to + 1), aside = {};
-      part.map(function (one) { return one.letter; }).join("").replace(/\p{Sc}|[.,]\d\d(?!\d)/gu, function (text, at) { for (var i = 0; i < text.length; i++) aside[at + i] = true; });
-      var main = part.filter(function (_, i) { return !aside[i]; });
-      var sizes = (main.length ? main : part).map(function (one) { return parseFloat(getComputedStyle(one.node.parentElement).fontSize); });
-      return Math.round(sizes.sort(function (a, b) { return a - b; })[Math.floor(sizes.length / 2)] * 10) / 10;
+    return thin(list);
+  }
+  // Where a letter stands on the screen. Null when it takes no room, false when a field cuts it off.
+  function room(one) {
+    if (one.node.nodeType === 1) {      // a field keeps its text to itself, so the place is worked out from the font
+      var s = getComputedStyle(one.el), r = one.el.getBoundingClientRect(), text = one.el.selectedOptions ? one.el.selectedOptions[0].text : one.el.value || one.el.placeholder;
+      if (one.el.tagName === "TEXTAREA") return one.el.scrollHeight <= one.el.clientHeight + 1 && r;
+      var by = scale(one.el), left = by * (parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft)), right = by * (parseFloat(s.borderRightWidth) + parseFloat(s.paddingRight));
+      var all = by * wide(text, s), free = Math.max(0, r.width - left - right - all), back = s.direction === "rtl";
+      left += free * ({ center: 0.5, right: 1, start: +back, end: +!back }[s.textAlign] || 0);
+      return { left: r.left + left + all * one.at / text.length, top: r.top, width: all * (one.end - one.at) / text.length, height: r.height };
     }
-    return quotes.map(function (words) {
-      var found = places(all, words), named = controls.filter(function (el) {
-        return [called(el), el.value, (el.selectedOptions && el.selectedOptions[0] || {}).text].some(function (name) { return typeof name === "string" && places(letters(name), words).length; });
+    var range = document.createRange(); range.setStart(one.node, one.at); range.setEnd(one.node, one.end);
+    return Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 0; })[0] || null;
+  }
+  // True for a letter that the three dots at the end of a line stand for.
+  function trimmed(el, r) {
+    while (/^(inline|contents)$/.test(getComputedStyle(el).display) && el.parentElement) el = el.parentElement;
+    var s = getComputedStyle(el), whole = el.getBoundingClientRect(), by = scale(el);
+    if (s.textOverflow !== "ellipsis" || el.scrollWidth <= el.clientWidth) return false;
+    if (s.direction === "rtl") return r.left < whole.left + by * (parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) + wide("\u2026", s));
+    return r.right > whole.right - by * (parseFloat(s.borderRightWidth) + parseFloat(s.paddingRight) + wide("\u2026", s));
+  }
+  // True when every letter is in sight. An amount without its last digits is another amount.
+  function shown(part) {
+    var any = false;
+    return part.every(function (one) {
+      var r = room(one);
+      if (r === null) return true;
+      any = true;
+      return r && !(one.node.nodeType === 3 && trimmed(one.el, r)) && [0.2, 0.8].every(function (x) {
+        return [0.3, 0.7].every(function (y) { return seen(one.el, r.left + r.width * x, r.top + r.height * y, true); });
       });
-      var written = found.filter(function (one) { return shown(one[0], one[1]); }).map(function (one) { return size(one[0], one[1]); });
-      var view = written.length || named.some(function (el) { return share(el, el.getBoundingClientRect(), 5, 9) > 0.8; });
-      return [words, view ? "in view" : found.length + named.length ? "below" : "nowhere", written.length ? Math.max.apply(null, written) : null];
+    }) && any;
+  }
+  // The size that words are drawn in: that of their figures, a small currency sign and small cents aside, or else that of the middle letter.
+  function size(part) {
+    var aside = {}, main;
+    part.map(function (one) { return one.letter; }).join("").replace(/[.,]\d\d(?!\d)/g, function (text, at) { for (var i = 0; i < text.length; i++) aside[at + i] = true; });
+    main = part.filter(function (one, i) { return !aside[i] && DIGIT.test(one.letter); });
+    var sizes = (main.length ? main : part).map(function (one) { return parseFloat(getComputedStyle(one.el).fontSize) * scale(one.el); });
+    return Math.round(sizes.sort(function (a, b) { return a - b; })[Math.floor(sizes.length / 2)] * 10) / 10;
+  }
+  // What a control without words of its own is called: its label for a screen reader, its title or the text of its picture.
+  function names(el) {
+    var by = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map(function (id) { return id && document.getElementById(id); }).concat(Array.from(el.labels || []));
+    return by.filter(function (label) { return label && !drawn(label); }).map(function (label) { return label.textContent; })
+      .concat(el.getAttribute("aria-label"), el.title, Array.from(el.querySelectorAll("[alt]"), function (one) { return one.alt; }), Array.from(el.querySelectorAll("svg title"), function (one) { return one.textContent; }))
+      .filter(Boolean);
+  }
+  // What became of each promised word: in view, below (somewhere on the page, but not in view) or nowhere, and the size it is drawn in.
+  function together(controls) {
+    var quotes = promised(), all = quotes && reading();
+    var bare = quotes && controls.filter(function (el) { return all.filter(function (one) { return WORD.test(one.letter) && el.contains(one.el); }).length < 2; });
+    return quotes && quotes.map(function (words) {
+      var want = thin(spell([], words)), found = places(all, want), sizes = found.filter(shown).map(size);
+      var named = bare.filter(function (el) { return names(el).some(function (name) { return places(thin(spell([], name)), want).length; }); });
+      var view = sizes.length || named.some(function (el) { return share(el, el.getBoundingClientRect(), 5, 9) > 0.8; });
+      return [words, view ? "in view" : found.length + named.length ? "below" : "nowhere", sizes.length ? Math.max.apply(null, sizes) : null];
     });
   }
 
@@ -244,6 +365,8 @@
         el.clientWidth > innerWidth / 2 && el.scrollHeight - el.clientHeight > 8;
     });
   }
+  // True for a list within the page that stands at its last line, as a chat does.
+  function ended(el) { return el.clientHeight < innerHeight * 0.95 && el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop < 8; }
   // The share of the height, in percent, that stays in place while the rest scrolls. Null when nothing scrolls.
   function pinned(areas) {
     var still = 0, at = [];
@@ -296,20 +419,20 @@
       if (owner !== block) out.page.push([]);      // every part of the page with its words, in view or not
       owner = block; out.page[out.page.length - 1].push(tidy(node.data));
       if (tap) continue;
-      var good = lines.filter(function (r) { return share(el, { left: r.left, top: r.top + r.height * 0.1, width: r.width, height: r.height * 0.8 }, 3, 2) > 0.6; }).length;
+      var good = lines.filter(function (r) { return share(el, { left: r.left, top: r.top + r.height * 0.1, width: r.width, height: r.height * 0.8 }, 3, 2, true) > 0.6; }).length;
       if (!last || last.block !== block) out.texts.push(last = { block: block, words: [], good: 0, all: 0 });
       last.words.push(node.data); last.good += good; last.all += lines.length;
     }
     out.texts = out.texts.filter(function (t) { return t.good * 2 >= t.all; }).map(function (t) { return tidy(t.words.join(" ")); });
     out.together = together(controls);
     out.loose = loose();
-    out.opens = Math.round(Math.max.apply(null, scrolling.map(function (el) { return el.scrollTop; }).concat(0)));
+    out.opens = Math.round(Math.max.apply(null, scrolling.map(function (el) { return ended(el) ? 0 : el.scrollTop; }).concat(0)));
     out.pinned = pinned(scrolling);
     return out;
   }
 
   function enlarge(scale) {
-    var sizes = Array.prototype.filter.call(document.querySelectorAll("body, body *"), function (el) { return !el.closest("svg"); }).map(function (el) {
+    var ends = areas().filter(ended), sizes = Array.prototype.filter.call(document.querySelectorAll("body, body *"), function (el) { return !el.closest("svg"); }).map(function (el) {
       var s = getComputedStyle(el);
       return [el, parseFloat(s.fontSize), parseFloat(s.lineHeight)];
     });
@@ -317,6 +440,7 @@
       one[0].style.setProperty("font-size", one[1] * scale + "px", "important");
       if (one[2]) one[0].style.setProperty("line-height", one[2] * scale + "px", "important");
     });
+    ends.forEach(function (el) { el.scrollTo({ top: el.scrollHeight, behavior: "instant" }); });
     dispatchEvent(new Event("resize"));
   }
   function send() {

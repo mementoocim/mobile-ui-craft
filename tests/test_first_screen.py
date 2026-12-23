@@ -93,7 +93,69 @@ Together: "140 on record", "₱1,020.00", "₱5.00", "Teflon tape", "Save count"
 FAINT = """<p>Teflon tape</p><p>₱1,020<small style="font-size:10px">.00</small></p>
     <p><small style="font-size:10px">₱</small>5<small style="font-size:10px">.00</small></p><p style="font-size:13px">140 on record</p>
     <button class="box" style="font-size:14px">Save count</button><button class="box" aria-label="Skip" style="font-size:9px">x</button>"""
+# Words as a note quotes them, each with the part of a page that says them.
+SAYS = {
+    "₱1,406.00": '<p><span>₱</span><input value="1,406.00"></p>',
+    "138 pcs": '<p><input value="138"> pcs</p>',
+    "₱2,500": "<p>₱2,500<small>.00</small></p><p>3 left</p>",
+    "Search by name": '<p><label for="q">Find</label> <input id="q" placeholder="Search by name"></p>',
+    "Paid by card": "<p><select><option>Cash<option selected>Paid by card</select></p>",
+    "1,250円": "<p>合計1,250円</p>",
+    "支払う": "<button>今すぐ支払う</button>",
+    "72.40": "<p>\u200e72.40\u200e kg</p>",
+    "Zwischensumme": "<p>Zwi&shy;schen&shy;summe</p>",
+    'Hollow block, 4"': "<p>Hollow block, 4”</p>",
+    "Fish &amp; chips": "<p>Fish &amp; chips</p>",
+    "Call Amina, night vet": "<button><b>Call Amina</b><br>night vet</button>",
+    "Paracetamol": '<div style="width:9em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Paracetamol 500 mg tablet</div>',
+    "Add a note": '<button aria-label="Add a note">+</button>',
+    "No time out": '<div style="display:contents">No time out</div>',
+    "Row 7, seat 21": '<svg viewBox="0 0 200 12" width="400" height="24" style="display:block"><text y="10" font-size="10">Row 7, seat 21</text></svg>',
+}
+# Words that stand only inside other words and numbers, or where nobody can see them.
+LACKS = {
+    "9": "<p>9:41</p>", "6": "<p>6:14 PM</p>", "12": "<p>12.75 kg</p>", "₱17": "<p>₱17,500</p><p>3 left</p>", "138": "<p>₱138.50</p>",
+    "कम": "<p>कमी</p>", "GCash": "<p><select><option>Cash<option>GCash</select></p>", "Undo": '<button><span style="display:none">Undo</span>Back</button>',
+    "8 of 20": "<progress>8 of 20</progress>", "43": "<table><td>4<td>3</table>", "Teflon tape": '<p style="color:transparent">Teflon tape</p>',
+}
+OVER = "position:absolute;left:0;right:0;top:0;bottom:0;"
+# Words that are on the page and out of sight.
+COVERED = {
+    "₱1,406.00": '<div style="position:relative"><a href="#" style="display:block;position:relative;height:130px">Order 138<b style="position:absolute;left:0;'
+                 'bottom:0">₱1,406.00</b></a><i style="position:absolute;left:0;right:0;bottom:0;height:24px;background:#fff"></i></div>',
+    "250 mg": '<div style="width:7.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Cetirizine 250 mg tablet</div>',
+    "₱12,345.00": '<div style="width:80px;overflow:hidden;white-space:nowrap">₱12,345.00</div>',
+    "₱912,380.50": '<div style="position:relative;width:200px;text-align:right">₱912,380.50<button aria-label="Scan" style="position:absolute;right:0;top:-12px;'
+                   'width:48px;height:48px;border-radius:50%;background:#111"></button></div>',
+    "Gate 10": f'<div style="position:relative">Gate 10<i style="{OVER}background:linear-gradient(#111,#222)"></i></div>',
+    "Gate 11": f'<div style="position:relative">Gate 11<i style="{OVER}background:#ffffff8c;backdrop-filter:blur(20px)"></i></div>',
+    "Leave at the gate": '<div style="position:absolute;top:1400px"><textarea>Leave at the gate</textarea></div>',
+}
+# Layers that hide nothing where the words stand: a closed one, a thin one, a sheen, and one that is solid only at its foot.
+CLEAR = "".join(f'<div style="position:fixed;inset:0;pointer-events:none;{style}"></div>' for style in (
+    "background:#000;opacity:0", "background:#000;opacity:.3", "background:linear-gradient(#fff3,#0000)", "background:linear-gradient(#0000 60%,#fff 80%)"))
+CHAT = """<div style="height:100vh;display:flex;flex-direction:column"><h1 style="font-size:20px;margin:0;padding:12px">Rita, florist</h1>
+    <div id="list" style="flex:1;overflow:auto;padding:0 12px">%s<p>Running late?</p></div><div style="height:64px">Write</div></div>
+    <script>list.scrollTop = list.scrollHeight</script>""" % "".join(f"<p>Message {i}, a line of the chat</p>" for i in range(30))
+TURN = '<p id="say">Total</p><script>if (innerWidth < 300) say.textContent = "Turn your phone"</script>'
+SIZES = """<p style="font-size:clamp(12px,4.4vw,17px)">Last dose 9:40</p><input style="font-size:13px" value="138">
+    <p><b style="font-size:40px">12</b> <span style="font-size:13px">minutes away</span></p>
+    <svg viewBox="0 0 1000 100" width="300" height="30"><text y="60" font-size="40">Gate 7</text></svg>
+    <div style="transform:scale(.6);transform-origin:0 0">Skip the queue</div>"""
+MARKS = """<!-- Layout note
+Moment: two friends book together, and one says "wait"
+Together: in view at once
+  Facts: « Payer », „Weiter“, “Go”, 「支払う」, "3/4" pipe, 4"", "…"
+  May come first: "none"
+  Waiting: none
+Shape: rows, not "tiles"
+-->"""
 FOUND = {}
+
+
+def quoting(words):
+    """A layout note that quotes these words."""
+    return "<!-- Layout note\nTogether: %s\n-->" % ", ".join(f'"{one}"' for one in words)
 
 
 def noted(note, body):
@@ -106,7 +168,12 @@ def setUpModule():
     if preview_sizes.find_browser():
         pages = {name: PAGE % body for name, body in PAGES.items()}
         pages.update({"promised": noted(NOTE, PROMISED), "kept": noted(KEPT, PAGES["all in view"]), "silent": noted(SILENT, PAGES["all in view"]),
-                      "small": noted(SMALL, FAINT)})
+                      "small": noted(SMALL, FAINT), "says": noted(quoting(SAYS), "".join(SAYS.values())), "lacks": noted(quoting(LACKS), "".join(LACKS.values())),
+                      "covered": noted(quoting(COVERED), "".join(COVERED.values())), "marks": noted(MARKS, PAGES["all in view"]),
+                      "clear": noted(quoting(["Platform 2", "Platform 9"]), '<p>Platform 2</p><p style="position:absolute;top:790px">Platform 9</p>' + CLEAR),
+                      "chat": noted(quoting(["Running late?", "Write"]), CHAT), "turn": noted(quoting(["Total"]), TURN),
+                      "sizes": noted(quoting(["Last dose 9:40", "138", "12 minutes away", "Gate 7", "Skip the queue"]), SIZES),
+                      "note in one line": noted('<!-- Layout note. Moment: a queue. Together: "Go". Shape: "rows" -->', PAGES["all in view"])})
         sheets = [first_screen.sheet(page) for page in pages.values()]
         with ThreadPoolExecutor(4) as pool:
             FOUND.update(zip(pages, pool.map(first_screen.measure, sheets)))
@@ -213,6 +280,48 @@ class Together(unittest.TestCase):
         self.assertFalse(first_screen.promise(FOUND["small"])[1])
         self.assertNotIn("Under", first_screen.describe(FOUND["kept"])[0])
 
+    def states(self, name, case=0):
+        return {words: state for words, state, _ in FOUND[name][case]["together"]}
+
+    def test_words_are_found_however_the_page_sets_them(self):
+        """Beside a field, in a field, over two lines, on a button that has only a mark, in writing without spaces, with signs nobody sees."""
+        self.assertEqual(self.states("says"), {words.replace("&amp;", "&"): "in view" for words in SAYS})
+
+    def test_a_part_of_a_word_or_number_and_words_nobody_sees_are_not_the_words(self):
+        self.assertEqual(self.states("lacks"), dict.fromkeys(LACKS, "nowhere"))
+
+    def test_every_letter_has_to_be_in_sight(self):
+        """The box of a link is no proof for the words in it, and an amount without its last digits is another amount."""
+        self.assertEqual(self.states("covered"), dict.fromkeys(COVERED, "below"))
+
+    def test_a_layer_hides_only_where_it_is_solid(self):
+        self.assertEqual([self.states("clear", case)["Platform 2"] for case in range(3)], ["in view"] * 3)
+        self.assertEqual(self.states("clear")["Platform 9"], "below")
+
+    def test_a_list_that_stands_at_its_newest_line_keeps_it(self):
+        self.assertEqual([self.states("chat", case) for case in range(3)], [{"Running late?": "in view", "Write": "in view"}] * 3)
+        self.assertNotIn("Opens", first_screen.describe(FOUND["chat"])[0])
+
+    def test_the_page_finds_the_size_of_the_phone_when_it_loads(self):
+        self.assertEqual([self.states("turn", case) for case in range(3)], [{"Total": "in view"}] * 3)
+
+    def test_the_size_that_is_drawn_counts_on_both_phones(self):
+        """In a field, in a drawing and in a part that is scaled. A small unit beside a large figure is fine."""
+        self.assertEqual([{words: size for words, _, size in case["together"]} for case in FOUND["sizes"][:2]],
+                         [{"Last dose 9:40": 17, "138": 13, "12 minutes away": 40, "Gate 7": 12, "Skip the queue": 10.2},
+                          {"Last dose 9:40": 14.1, "138": 13, "12 minutes away": 40, "Gate 7": 12, "Skip the queue": 10.2}])
+        self.assertIn("  14.1 px       Last dose 9:40, on 320 × 640\n  13 px         138\n  12 px         Gate 7\n  10.2 px       Skip the queue\n",
+                      first_screen.describe(FOUND["sizes"])[0])
+
+    def test_what_counts_as_a_quotation(self):
+        """Any language's marks, with an inch mark inside, only under Together. "none" and an empty form line promise nothing."""
+        self.assertEqual([words for words, _, _ in FOUND["marks"][0]["together"]], ["Payer", "Weiter", "Go", "支払う", '3/4" pipe, 4"'])
+        self.assertEqual([words for words, _, _ in FOUND["note in one line"][0]["together"]], ["Go"])
+
+    def test_words_that_only_one_case_lacks_come_with_the_case(self):
+        cases = [dict(FOUND["kept"][0], together=[["Go", state, 17]]) for state in ("in view", "nowhere", "in view")]
+        self.assertIn("\n  Go, on 320 × 640\n", first_screen.describe(cases)[0])
+
     def test_a_note_without_quotes_and_a_page_without_a_note(self):
         self.assertEqual([case["together"] for case in FOUND["silent"]], [[], [], []])
         self.assertEqual([case["together"] for case in FOUND["all in view"]], [None, None, None])
@@ -221,7 +330,7 @@ class Together(unittest.TestCase):
         said = first_screen.describe(FOUND["promised"])[0]
         self.assertTrue(said.startswith("The layout note keeps 10 words and figures in view together. Out of view\n"
                                         "  390 × 844     give a reason\n  320 × 640     Add an item\n  320 × 640     give a reason\n"), said)
-        self.assertIn("\nNowhere on the page. Correct the page or the note\n  2 pc\n  Void sale\n  406.00\n", said)
+        self.assertIn("\nNowhere on the page in these words. Put them there, or quote what the screen says\n  2 pc\n  Void sale\n  406.00\n", said)
         self.assertIn("in view together in all three cases: 1 word or figure", first_screen.describe(FOUND["kept"])[0])
         self.assertIn("quotes nothing under Together", first_screen.describe(FOUND["silent"])[0])
         self.assertIn("No layout note", first_screen.describe(FOUND["all in view"])[0])

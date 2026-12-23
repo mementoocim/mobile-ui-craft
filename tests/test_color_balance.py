@@ -154,6 +154,10 @@ class Rendered(Fixture):
         self.assertIn("neutral 95%, soft color 0%, strong color 5%", second)
         self.assertNotIn("covers", second)
 
+    def test_the_page_finds_the_size_of_the_phone_when_it_loads(self):
+        turn = '<script>if (innerWidth < 300) document.body.innerHTML = "<p>Turn your phone</p>"</script></body>'
+        self.assertIn("50%  #C4DAC0", self.run_tool(self.html("home.html", page(TINTED).replace("</body>", turn))).stdout)
+
     def test_the_dark_version_is_its_own_count(self):
         done = self.run_tool(self.html("home.html", page(QUIET, dark=(("#141414", 80), ("#1E1E1F", 10), ("#F2F2F3", 5), ("#FF9A73", 5)))), "--dark")
         self.assertIn("80%  #141414  near black", done.stdout)
@@ -173,6 +177,13 @@ class Rendered(Fixture):
     def test_a_page_whose_own_code_fails_is_named(self):
         done = self.run_tool(self.html("home.html", page(QUIET).replace("</body>", "<script>missing()</script></body>")))
         self.assertIn("missing is not defined", done.stdout)
+
+    def test_a_page_that_draws_nothing_is_not_a_white_screen(self):
+        for body in ("", '<div id="app"></div><script>throw new Error("no data")</script>'):
+            with self.subTest(body=body):
+                done = self.run_tool(self.html("home.html", f"<!doctype html><title>Home</title>{body}"))
+                self.assertEqual(done.returncode, 3)
+                self.assertIn("home.html: NOT CHECKED. One color covers it all, #FFFFFF", done.stdout)
 
     def test_a_broken_picture_is_not_a_pass(self):
         bad = self.dir / "bad.png"

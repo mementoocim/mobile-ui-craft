@@ -32,7 +32,7 @@ def measure(files, size=(390, 844), dark=False):
     finally:
         preview_sizes.AUDIT_SCRIPT = before
     window = (len(files) * (size[0] + 42) + 60, size[1] + 136)
-    reports, _, _ = preview_sizes.render(preview_sizes.find_browser(), page, window, len(files), None)
+    reports, _, _ = preview_sizes.render(preview_sizes.find_browser(), console.late(page), window, len(files), None)
     return {name: reports.get(f"frame-{i}") for i, name in enumerate(names, 1)}
 
 

@@ -55,7 +55,7 @@ def sheet(previews, size, taps=(), text_scale=1.0, dark=False):
             parts.append(f'<div class="{view}" style="left:{x}px;top:{y}px;width:{scale * width}px;height:{scale * height}px">'
                          f'<iframe id="{frame}" title="{html.escape(name, quote=True)}, {view}" width="{width}" '
                          f'height="{height}" sandbox="allow-scripts" srcdoc="{page}"></iframe></div>\n')
-    return "".join(parts) + "</section></body></html>\n"
+    return console.late("".join(parts) + "</section></body></html>\n")
 
 
 def main():
