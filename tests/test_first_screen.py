@@ -88,9 +88,10 @@ Together: "Go"
 -->"""
 SILENT = "<!-- Layout note\nTogether: the total and the way to pay\nShape: rows -->"
 SMALL = """<!-- Layout note
-Together: "140 on record", "₱1,020.00", "Teflon tape", "Save count", "Skip"
+Together: "140 on record", "₱1,020.00", "₱5.00", "Teflon tape", "Save count", "Skip"
 -->"""
-FAINT = """<p>Teflon tape</p><p>₱1,020<small style="font-size:10px">.00</small></p><p style="font-size:13px">140 on record</p>
+FAINT = """<p>Teflon tape</p><p>₱1,020<small style="font-size:10px">.00</small></p>
+    <p><small style="font-size:10px">₱</small>5<small style="font-size:10px">.00</small></p><p style="font-size:13px">140 on record</p>
     <button class="box" style="font-size:14px">Save count</button><button class="box" aria-label="Skip" style="font-size:9px">x</button>"""
 FOUND = {}
 
@@ -204,9 +205,9 @@ class Together(unittest.TestCase):
         self.assertEqual(large["46 of 52"], "in view")
 
     def test_words_that_count_are_not_set_in_the_supporting_size(self):
-        """An amount with small cents and a control that is named but not written are fine."""
+        """An amount with a small sign and small cents, and a control that is named but not written, are fine."""
         self.assertEqual([(words, size) for words, _, size in FOUND["small"][0]["together"]],
-                         [("140 on record", 13), ("₱1,020.00", 17), ("Teflon tape", 17), ("Save count", 14), ("Skip", None)])
+                         [("140 on record", 13), ("₱1,020.00", 17), ("₱5.00", 17), ("Teflon tape", 17), ("Save count", 14), ("Skip", None)])
         text, _ = first_screen.describe(FOUND["small"])
         self.assertIn("Under 15 px, though the note counts on it\n  13 px         140 on record\n  14 px         Save count\n", text)
         self.assertFalse(first_screen.promise(FOUND["small"])[1])

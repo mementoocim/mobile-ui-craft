@@ -180,8 +180,11 @@
         });
       });
     }
-    function size(from, to) {      // the size of its middle letter, so small cents do not count
-      var sizes = all.slice(from, to + 1).map(function (one) { return parseFloat(getComputedStyle(one.node.parentElement).fontSize); });
+    function size(from, to) {      // the size of its middle letter. A small currency sign and small cents do not count
+      var part = all.slice(from, to + 1), aside = {};
+      part.map(function (one) { return one.letter; }).join("").replace(/\p{Sc}|[.,]\d\d(?!\d)/gu, function (text, at) { for (var i = 0; i < text.length; i++) aside[at + i] = true; });
+      var main = part.filter(function (_, i) { return !aside[i]; });
+      var sizes = (main.length ? main : part).map(function (one) { return parseFloat(getComputedStyle(one.node.parentElement).fontSize); });
       return Math.round(sizes.sort(function (a, b) { return a - b; })[Math.floor(sizes.length / 2)] * 10) / 10;
     }
     return quotes.map(function (words) {
