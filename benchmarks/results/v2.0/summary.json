@@ -1,0 +1,95 @@
+{
+ "pairs": [
+  {
+   "brief": "cinema",
+   "screen": "home",
+   "picks": {
+    "v2": 3,
+    "v1": 0
+   }
+  },
+  {
+   "brief": "crew-attendance",
+   "screen": "home",
+   "picks": {
+    "v2": 2,
+    "v1": 1
+   }
+  },
+  {
+   "brief": "school-bus",
+   "screen": "home",
+   "picks": {
+    "v2": 3,
+    "v1": 0
+   }
+  },
+  {
+   "brief": "app-redesign",
+   "screen": "orders",
+   "picks": {
+    "v2": 3,
+    "v1": 0
+   }
+  },
+  {
+   "brief": "small-kit",
+   "screen": "kit",
+   "picks": {
+    "v2": 3,
+    "v1": 0
+   }
+  }
+ ],
+ "total": {
+  "v2": 14,
+  "v1": 1
+ },
+ "close": [
+  "crew-attendance, home"
+ ],
+ "lost": [],
+ "no_answer": [],
+ "scores": {
+  "first_read": {
+   "v2": 2.8,
+   "v1": 2.27
+  },
+  "composition": {
+   "v2": 2.87,
+   "v1": 2.33
+  },
+  "type": {
+   "v2": 3.0,
+   "v1": 2.73
+  },
+  "color": {
+   "v2": 2.93,
+   "v1": 2.33
+  },
+  "identity": {
+   "v2": 3.07,
+   "v1": 2.53
+  },
+  "finish": {
+   "v2": 2.47,
+   "v1": 2.07
+  },
+  "task": {
+   "v2": 2.87,
+   "v1": 2.27
+  },
+  "pressure": {
+   "v2": 2.53,
+   "v1": 2.0
+  },
+  "system": {
+   "v2": 2.67,
+   "v1": 2.73
+  },
+  "legible": {
+   "v2": 2.73,
+   "v1": 2.6
+  }
+ }
+}

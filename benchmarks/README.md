@@ -70,3 +70,140 @@ Seen in every new design:
 - **The action is always the same wide bar** in a strip at the bottom.
 - **Text starts within 30 px of the top edge**, where a phone shows its clock.
 - **A typeface was chosen each time**, so the advice about typefaces works. Three of the five chose Archivo.
+
+## What version 2 did
+
+The same requests, data, model and effort, within one day. Each request ran once for each version, in a session that could see only its own folder. Three judges looked at every pair without knowing which was which. The private business app ran too. It is counted wherever the text says so, and it is not shown.
+
+| Request | The person in that moment | Designer | Small phone, larger text |
+| --- | --- | --- | --- |
+| `school-bus` | Version 2 | Version 2 | Version 2 |
+| `crew-attendance` | **Version 1** | Version 2 | Version 2 |
+| `cinema` | Version 2 | Version 2 | Version 2 |
+| `small-kit` | Version 2 | Version 2 | Version 2 |
+| `app-redesign` | Version 2 | Version 2 | Version 2 |
+| The private app | Version 2 in 5 of 6 | Version 2 in 6 of 6 | Version 2 in 6 of 6 |
+
+Version 2 won 31 of the judges' 33 looks: the person in that moment in 9 of 11, the designer in 11 of 11, the one with a small phone and larger text in 11 of 11. Both looks it lost were the person's. In `crew-attendance` a blue Call button outshines the marking step, and in the private app's stock count the keypad waits for one more tap.
+
+The judges' average scores, from 0 to 4 over all eleven pairs:
+
+| Criterion | Version 1 | Version 2 |
+| --- | --- | --- |
+| First read | 2.12 | 2.82 |
+| Type | 2.36 | 3.00 |
+| Composition | 2.24 | 2.85 |
+| Color | 2.33 | 2.94 |
+| Pressure | 1.97 | 2.48 |
+| Finish | 2.03 | 2.48 |
+| Task | 2.42 | 2.85 |
+| Legible | 2.48 | 2.88 |
+| Identity | 2.45 | 2.73 |
+| System | 2.79 | 2.76 |
+
+The averages that fall: system by 0.03.
+
+### The owner
+
+The owner of this repository looked at the eleven pairs too, in round 3 and without labels, and gave one answer for all of them: A. The sides were shuffled, so that is version 2 in five of eleven and in two of the private app's six. The first of the eight conditions set before the comparison asked for five of those six, so it failed. With the names on the owner liked version 2 better, then called its color combinations ugly.
+
+They were. On ten of its eleven first screens a pale tint covered 39 to 90 percent, and most of those tints were green. The guide of that time asked for a ground with a color of its own. Round 4 is the answer: a [color guide](../references/color.md) measured on real apps, and all seven requests again. Shown two screens in the new colors, the owner said yes to them.
+
+The pictures of the last round have no verdict from the owner, who asked Claude to pick instead. Claude wrote the guides, ran this comparison and knew which side was new, so its picks are no evidence of taste. It took version 2 in ten of eleven: five of the private app's six, all three apps, the kit and the redesign. For the stock count it took version 1, where the keypad is open from the start and stays open from one item to the next. The first condition asks for the owner's own choice, so it is neither met nor failed.
+
+### Color
+
+Counted from the picture of each first screen by [color_balance.py](../scripts/color_balance.py), in percent of the screen. A tint is a pale or dark shade of a color, and strong is a full one.
+
+| Screens | Version 1 | Version 2 in round 3 | Version 2 now |
+| --- | --- | --- | --- |
+| `school-bus` | tint 3, strong 9 | tint 90, strong 5 | tint 0, strong 25 |
+| `crew-attendance` | tint 8, strong 26 | tint 53, strong 20 | tint 0, strong 3 |
+| `cinema` | tint 60, strong 5 | tint 74, strong 4 | tint 0, strong 7 |
+| `small-kit` | tint 14, strong 0 | tint 39, strong 6 | tint 6, strong 6 |
+| `app-redesign` | tint 0, strong 0 | tint 2, strong 29 | tint 0, strong 5 |
+| The private app, six screens | tint 2 to 18, strong 1 to 6 | tint 41 to 58, strong 0 to 5 | tint 0, strong 1 to 6 |
+
+### Use
+
+A fresh agent saw only pictures of the running screen and could only tap, type and scroll.
+
+| Task | Version 1 | Version 2 |
+| --- | --- | --- |
+| `school-bus`: find how long until the bus comes, then contact the driver or the school | Not done. The time has to be worked out, and the call reaches only the attendant | Not done, 2 wrong taps. The time is there at once, and the call reaches only the attendant |
+| `crew-attendance`: mark the next person present, then undo it | Done, 2 taps | Done, 2 taps |
+| `cinema`: start getting a ticket for tonight | Done, 1 tap | Done, 2 taps. It starts at two seats |
+| `app-redesign`: mark an order packed, undo it, show the packed ones | Done, 3 taps | Done, 3 taps |
+| The private app, one task on each of its six screens | All done, 20 taps | All done, 21 taps |
+
+### Accessibility
+
+The skill's own audit looked at each screen at three sizes, with text at 1.5 times and in dark.
+
+| Request | Version 1 | Version 2 | After looking at every line |
+| --- | --- | --- | --- |
+| `school-bus` | 5 | 0 | One large time whose line box meets the line below it, at every size. The letters do not touch |
+| `app-redesign` | 15 | 5 | Version 1 kept the sample app's cut tab labels, which count twice at every size. The rest is one tab icon drawn in two layers, in both versions |
+| `small-kit` | 0 | 10 | None is real. One long boat name wraps to a second line inside its box, and the audit measures it as one line |
+| `crew-attendance`, `cinema`, `app-audit` and the private app | 0 | 0 | |
+
+By the raw count the kit has more findings than version 1's, and the condition set before the comparison asked for no more on any request. It holds only after looking at every line. Every control in both versions has a name for a screen reader.
+
+### Cost
+
+| Request | Version 1 | Version 2 |
+| --- | --- | --- |
+| `school-bus` | 7 min, 43,000 tokens | 7 min, 46,000 tokens |
+| `crew-attendance` | 6 min, 35,000 tokens | 6 min, 34,000 tokens |
+| `cinema` | 10 min, 49,000 tokens | 20 min, 96,000 tokens |
+| `small-kit` | 7 min, 48,000 tokens | 9 min, 49,000 tokens |
+| `app-redesign` | 7 min, 30,000 tokens | 9 min, 48,000 tokens |
+| `app-audit` | 2 min, 11,000 tokens | 2 min, 13,000 tokens |
+| The private app | 18 min, 101,000 tokens | 18 min, 118,000 tokens |
+| All seven | 56 min, 318,000 tokens | 72 min, 404,000 tokens |
+
+Tokens are what the session and its helpers wrote. Version 2 took 28% more time and 27% more tokens.
+
+### What it got wrong first
+
+The comparison took seven rounds. Rounds 2 and 3 ran version 2 again on the requests with a fault and on winners that a change could hurt. Rounds 4 to 6 ran all seven again. Round 7 ran the three apps that have neither a brand nor a palette, because its change touches only how those get an accent and a typeface. The tables above take these three from round 7 and the other four from round 6. Version 1 ran once.
+
+| Round | Judges for version 2 | What was wrong | What changed in the skill |
+| --- | --- | --- | --- |
+| 1 | 30 of 33 | One amount in the kit ran off the screen at 1.5 times. Values outside the private app's tokens: 8.5 percent. Pinned panels took up to two thirds of a small screen | Limits with numbers, printed by the tools: 5 percent of values, and 33 or 40 percent of the height. The kit's sheet is checked with larger text |
+| 2 | 32 of 33 | Words left the page on 7 of 11 screens | A tool that names them, and guides that say nothing is dropped |
+| 3 | 28 of 33 | 61 amounts were read out in two parts. The colors | A tool that names such amounts. The color guide and a tool that counts color |
+| 4 | 27 of 33 | The private app's inventory count lost all three looks and its point of sale two. On the small phone and with larger text the figure or the way in that the moment turns on had left the screen | The layout note quotes the words and figures that have to stay, and a tool fails while one is out of view. A table of what a finished row, field, choice and main step has |
+| 5 | 28 of 33 | The private app's receipt check lost all three looks and its payroll review two. Both kept the answers to an open question behind a link or an arrow. Two of the four apps shared an accent and a corner | The note quotes each open question with its answers. The answers to a single one take the place of the main step, and several stand open under their own facts. A photo to check against shows the part in question. The look note gives each corner in px and the edge it copies |
+| 6 | 31 of 33 | The school bus and the crew app shared a typeface and a yellow. The tool said they did not, because one page had renamed its font | The tool compares the widths of letters. A lamp, a metal or wood gives no accent, and yellow needs a yellow thing. Road signs, signs in buildings and safety signs each name their own typefaces |
+| 7, three apps | 8 of 9 | Nothing that one of the eight conditions counts | |
+
+Between rounds single screens of the private app, `crew-attendance` and `school-bus` were made again, each in a session of its own, to try a wording before the next round. After round 4 six of them won 18 of 18 looks against version 1, and after round 5 nine won 27 of 27. The wordings tried next stood against the best of those screens instead, which is a harder test. They won 8 of 18, 9 of 18 and 11 of 24, so none of them stayed as it was. Two last wordings then stood against each other, one won with the receipts and the other with the list, and the guide took both, each for its own kind of screen. Six new screens made with it won 18 of 18 against version 1. That is the version of round 6. Before round 7 the wording on color was tried on 32 look notes, 16 with the old one and 16 with the new. With the old one three of four cinemas took the yellow of a lamp, with the new none did.
+
+The judges score both versions by one rubric, the skill's own [criteria](../references/scoring.md). The lines on color and composition changed before round 4, so scores from then on do not compare with the earlier ones.
+
+The compared version is commit `7da9297` for the three apps of round 7 and `7f0484d` for the other four. Before round 4 a final code review had found:
+
+- A kit's sheet showed its dark half in light colors when the exported CSS was used.
+- A role with a hyphen or a dot in its name broke the exported code, and see-through colors were measured without what lies behind them.
+- A tap that found nothing and an error inside the page went unsaid, and a loading line could be measured in place of the screen.
+- Two guides sent an app's web build to tools that only read an HTML page, and Flutter to a capture that cannot measure it.
+- A silent site could hold the search for real screens for 40 seconds. The limit is 19 now.
+- Two tools could write over their own input.
+
+Each has a test that failed first.
+
+### After the last round
+
+The release holds changes that no compared screen was made with. One more reader went through the tools, and `first_screen.py`, `style_census.py` and `bench.py` were mended. Painted layers, pictures with see-through parts, open sheets and timers were read wrong, and a page that fits its own text was called broken. Each has a test that failed first. All 100 pictures of the comparison were then taken again with the mended camera. 95 came out the same and four differ in up to 1.4 percent of their pixels. The last is version 1's stock count on the small phone, which scrolls by itself on opening and stood at another place, so the judged picture stands.
+
+The [design guide](../references/design.md#make-the-parts-work) gained two sentences, for more than three open questions and for a series too long to name every bar. They were tried on a question, not on a whole screen: six of six fresh sessions got it wrong without them and right with them.
+
+It also gained a row that keeps the keypad or camera open from one entry to the next. Three of the last six stock counts had closed it after each save. Six fresh sessions then built a whole screen with the row: four stock counts, a round of water meters and a stack of exam papers. All six kept it open, and the four stock counts won all twelve looks against version 1's, in the one place where Claude's own pick had gone to version 1.
+
+### What this does not show
+
+- The judges are AI models, like the maker, and tend to agree with each other.
+- Each request ran once for each version. Another run gives another design.
+- No person judged the pictures of the last round. The owner left the picks to Claude, which knew the sides.
+- The pictures are browser renders of mockups and of one web build. Nothing here ran on a phone or in a simulator, and Codex was not used.
