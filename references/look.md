@@ -68,11 +68,11 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 
 ## Color
 
-White, near white or near black carries the screen, and one full color says "here". [Color](color.md) has the recipe for a product without a palette or with only a brand color.
+White, near white or near black carries the screen, and one full color says "here". [Color](color.md) is the recipe for a product with no palette or only a brand color.
 
 - **60 percent ground**, neutral and the same on every screen. A tint, a paint tone or cream over the whole screen is a color, however pale.
 - **30 percent** second surfaces and ink: grays mixed from the accent's hue.
-- **10 percent accent**, vivid and with one job, the next step or the current thing. Arrows, links, lines and frames are ink or gray. The brand's color when there is one. On a screen with one answer it may be a solid card or header, up to 25 percent.
+- **10 percent accent**, vivid and with one job, the next step or the current thing. What is solid and button-sized can be tapped. Arrows, links, lines and frames are ink or gray. On a screen with one answer it may be a solid card or header, up to 25 percent.
 - **Status** has its own colors, small, on the item concerned and always with a word. What is fine stays gray.
 - **Dark** is mixed again from near black. The accent keeps its hue, a little lighter.
 

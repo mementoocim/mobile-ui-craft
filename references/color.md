@@ -16,6 +16,8 @@ Color works by being rare. When nearly everything is white, gray or near black, 
 
 This is what people see all day. In 40 screens of 22 widely used apps, from banks and point of sale to maps and to-do lists, the largest area was white, near white or near black every time. Strong color passed a quarter of the screen in none. Tints took under 7 percent in nine out of ten, so keep them under 15 percent.
 
+**What is solid and the size of a button can be tapped.** A gap, a warning or a marker is a flag, a ring or a tint with `accentInk` words, so nobody presses it.
+
 A palette is three to five colors: ground, second surface, ink, accent, and one more only when it has a job of its own. Status colors come on top and show up only where there is a status.
 
 ## Choose the accent

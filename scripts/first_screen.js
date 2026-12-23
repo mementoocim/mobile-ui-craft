@@ -431,8 +431,9 @@
     return out;
   }
 
+  // As the preview tool does it: every part grows and the body keeps its size.
   function enlarge(scale) {
-    var ends = areas().filter(ended), sizes = Array.prototype.filter.call(document.querySelectorAll("body, body *"), function (el) { return !el.closest("svg"); }).map(function (el) {
+    var ends = areas().filter(ended), sizes = Array.prototype.filter.call(document.querySelectorAll("body *"), function (el) { return !el.closest("svg"); }).map(function (el) {
       var s = getComputedStyle(el);
       return [el, parseFloat(s.fontSize), parseFloat(s.lineHeight)];
     });

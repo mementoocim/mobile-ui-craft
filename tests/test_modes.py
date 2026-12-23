@@ -148,8 +148,8 @@ class Parts(unittest.TestCase):
         self.assertRegex(self.TABLE, r"\| Person to call \| A button with a phone sign[^|]*Outlined while another step comes first")
 
     def test_answers_stand_open(self):
-        self.assertRegex(self.TABLE, r"\| One open question \| Its answers are the buttons on the shelf, in the place of the main step")
-        self.assertRegex(self.TABLE, r"\| Several open questions \| Each stands open under its own facts")
+        self.assertRegex(self.TABLE, r"\| One open question \| Its answers are the buttons on the shelf, in the place of the main step[^|]*says what follows the tap")
+        self.assertRegex(self.TABLE, r"\| Several open questions \| A heading counts them\. Each stands open under its own facts[^|]*says in full what it does")
 
     def test_a_scan_shows_the_doubtful_part(self):
         self.assertRegex(self.TABLE, r"\| Photo or scan to check against \| Only the part in question, from edge to edge")
@@ -246,6 +246,11 @@ class Colors(unittest.TestCase):
         for guide in ("look.md", "identity.md", "design-system.md"):
             with self.subTest(guide=guide):
                 self.assertIn("(color.md", read("references/" + guide))
+
+    def test_a_fact_does_not_look_like_a_button(self):
+        for guide in ("look.md", "color.md"):
+            with self.subTest(guide=guide):
+                self.assertRegex(read("references/" + guide), r"solid and (button-sized|the size of a button) can be tapped")
 
     def test_every_starting_accent_is_strong_and_carries_readable_words(self):
         found = 0

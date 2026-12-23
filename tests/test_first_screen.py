@@ -46,8 +46,10 @@ PAGES = {
     "dropped": """<style>@media (max-width:360px){.wide{display:none}}</style><p class="wide">Tuesday, December 22</p>
         <p>3 of 9 counted<span class="wide">, plumbing and electrical</span></p><button class="box"><span class="wide">Scan</span> +</button>
         <p>Dana <b>Whitfield</b></p><p id="hint">Type what you count</p><div style="height:700px">Shelf 3B</div><p>Last period ₱48,215.40</p>
-        <script>addEventListener("resize",function(){var big=parseFloat(getComputedStyle(document.body).fontSize)>20;
-        document.getElementById("hint").hidden=big;if(big)document.querySelector("b").outerHTML="<i>Whit</i><i>field</i>"})</script>""",
+        <script>addEventListener("resize",function(){var hint=document.getElementById("hint"),big=parseFloat(getComputedStyle(hint).fontSize)>20;
+        hint.hidden=big;if(big)document.querySelector("b").outerHTML="<i>Whit</i><i>field</i>"})</script>""",
+    "asks the body": """<p id="words">Shelf 3B</p><script>addEventListener("resize",function(){
+        document.getElementById("words").hidden=parseFloat(getComputedStyle(document.body).fontSize)>20})</script>""",
     "amounts": """<style>.apart{display:inline-flex}.apart i{width:2em;text-align:right}</style>
         <p>Net pay <b>₱44,350<small>.34</small></b></p><p>Gas station <span class="apart"><span>−₱3,250</span><i>.00</i></span></p>
         <p>Kran <span class="apart"><span>1.250</span><i>,50 €</i></span></p><p>Reading <span class="apart"><span>4</span><i>.5 m³</i></span></p>
@@ -250,6 +252,10 @@ class Dropped(unittest.TestCase):
 
     def test_words_that_are_nowhere_on_the_page_any_more(self):
         self.assertEqual(self.dropped("dropped"), [["Tuesday, December 22", "plumbing and electrical", "Scan"], ["Type what you count"]])
+
+    def test_the_text_grows_as_it_does_in_the_preview_tool(self):
+        """Every part grows and the body keeps its size, so a page that asks the body fits itself in neither."""
+        self.assertEqual(self.dropped("asks the body"), [[], []])
 
     def test_words_that_only_moved_below_are_not_dropped(self):
         for name in ("below", "under a bar", "many lines", "one line", "inner list"):

@@ -51,8 +51,8 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 | Value already filled in | Plain text on a row with an arrow. A tap turns it into a field |
 | Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
 | Total | One line, at the top or beside the button that acts on it. It says "so far" while a case is open |
-| One open question | Its answers are the buttons on the shelf, in the place of the main step, each with what it changes: "Repair now, €180", "Wait until spring, €0" |
-| Several open questions | Each stands open under its own facts, with all its answers and what each changes. No row, arrow or button leads there first |
+| One open question | Its answers are the buttons on the shelf, in the place of the main step, each with what it changes: "Repair now, €180", "Wait until spring, €0". The line above asks the question and says what follows the tap, such as saving |
+| Several open questions | A heading counts them. Each stands open under its own facts with all its answers, and each answer says in full what it does and what that changes. No row, arrow or button leads there first |
 | Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Nothing that costs money is chosen beforehand |
 | Main step that cannot be done yet | The step that unlocks it takes its place, by name. With several questions open above, it stays, quiet, and says what is missing |
 | Photo or scan to check against | Only the part in question, from edge to edge, its letters at least as large as the text beside it. The doubtful spot and each reading of it carry the same mark. A tap opens the whole |

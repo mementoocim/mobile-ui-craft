@@ -64,7 +64,7 @@ When reporting a test, distinguish initial outputs from revisions made after see
 
 ## Limits of the preview tool
 
-Run `preview_sizes.py --help` for every option, including `--sizes 844x390,820x1180` for landscape and tablet. Use it only with trusted, self-contained HTML. It embeds each input in the output, so keep the page private when an input is private. Its sandbox blocks network access and storage. Tapping sends a click, so test drags, long presses and typing in the browser. Text scaling approximates system settings. A script that measures the page while it loads finds a width of 0, so let it measure again on `resize`. It cannot prove native behavior, screen reader output or real keyboard and safe area handling.
+Run `preview_sizes.py --help` for every option, including `--sizes 844x390,820x1180` for landscape and tablet. Use it only with trusted, self-contained HTML. It embeds each input in the output, so keep the page private when an input is private. Its sandbox blocks network access and storage. Tapping sends a click, so test drags, long presses and typing in the browser. Text scaling approximates system settings. It sets the size of every element and leaves `body` alone, so a script that fits the page reads the size from a line of text. A script that measures the page while it loads finds a width of 0, so let it measure again on `resize`. It cannot prove native behavior, screen reader output or real keyboard and safe area handling.
 
 It finds Chrome, Chromium or Edge by itself. Set `MOBILE_UI_CRAFT_BROWSER` to use another path. Without a browser it still writes the page for someone to open.
 
