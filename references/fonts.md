@@ -22,11 +22,12 @@ First name how letters get onto things in the product's world: cast, routed, ste
 | Routed, engraved or drawn with a round tip | National Park\*, Varela Round, M PLUS Rounded 1c |
 | Cast, carved or struck, with heavy feet | Hepta Slab, Zilla Slab, Bitter |
 | Stenciled on crates, sacks and vehicles | Saira Stencil |
-| On roads, platforms and in buildings | Overpass, Signika |
+| On road signs | Overpass |
+| On signs in stations and buildings | Signika |
 | Molded in plastic, on gauges, timers and gear | Saira, Anybody |
 | Printed by a till, a ticket machine or a typewriter | IBM Plex Mono, Chivo Mono, Space Mono |
 | Set large on posters | Alumni Sans, Special Gothic Condensed One, Archivo |
-| On plain notices and stickers | Special Gothic, Work Sans, Chivo |
+| On notices, stickers, labels and safety signs | Special Gothic, Work Sans, Chivo |
 | In technical forms and labeled data | IBM Plex Sans, Encode Sans |
 | In newspapers and almanacs | Newsreader, Merriweather |
 | In books and study notes | Literata, Source Serif 4 |

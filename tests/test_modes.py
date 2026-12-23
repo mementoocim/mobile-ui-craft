@@ -265,6 +265,20 @@ class Colors(unittest.TestCase):
                 found += 1
         self.assertGreater(found, 5)
 
+    def test_a_lamp_or_a_metal_gives_no_accent(self):
+        """Torches, bulbs and brass made yellow the accent of apps where nothing is yellow."""
+        accent = read("references/color.md").split("## Choose the accent")[1].split("\n## ")[0]
+        self.assertRegex(accent, r"color in daylight: lamps, metal and wood do not give one")
+        self.assertRegex(accent, r"yellow because the thing is yellow")
+        self.assertNotRegex(re.search(r"(?m)^\| Yellow \|([^|]*)\|", accent)[1], r"tools|signs")
+
+    def test_the_letters_of_a_sign_depend_on_the_sign(self):
+        """One row for every kind of sign gave the same family to half the apps."""
+        rows = re.findall(r"(?m)^\| ([^|]+) \| ([^|]+) \|$", read("references/fonts.md").split("## Candidates")[1].split("\n## ")[0])
+        signs = {families: how for how, families in rows if "sign" in how}
+        self.assertGreaterEqual(len(signs), 3, signs)
+        self.assertEqual([how for families, how in signs.items() if "Overpass" in families], ["On road signs"])
+
     def test_guide_and_tool_name_the_same_limits(self):
         shares = read("references/color.md").split("## The shares")[1].split("\n## ")[0]
         self.assertIn(f"up to {color_balance.STRONG_MOST}", shares)

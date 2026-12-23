@@ -23,8 +23,8 @@ A palette is three to five colors: ground, second surface, ink, accent, and one 
 ## Choose the accent
 
 1. **A brand color is the accent**, at its own strength. No other color takes its place, and the World gives lines, shapes and words instead of a second color.
-2. **Without one, take the vivid color its people would name first**, as every tuner knows the red of the felt. A color that needs explaining is the wrong one.
-3. **Full strength.** Faded, dusty and antique tones make a screen look old. Start from the table and turn it toward the real thing. A third of those apps are blue, so take blue because the thing is blue, not because it is safe.
+2. **Without one, take the vivid color its people would name first**, as every tuner knows the red of the felt. It is a real thing's own color in daylight: lamps, metal and wood do not give one. A color that needs explaining is the wrong one.
+3. **Full strength.** Faded, dusty and antique tones make a screen look old. Start from the table and turn it toward the real thing. A third of those apps are blue, so take blue because the thing is blue, not because it is safe, and yellow because the thing is yellow, not because it is loud.
 
 | Accent | Often known from | Start from | Words on it |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ A palette is three to five colors: ground, second surface, ink, accent, and one 
 | Teal | Care, cleaning, the sea | `#007979` | White |
 | Red | Food, music, sport, sales | `#DB1A2B` | White |
 | Orange | Building, parcels, food, safety | `#FB6C2B` | Its deepest shade |
-| Yellow | Buses, taxis, tools, signs | `#FCCF28` | Its deepest shade |
+| Yellow | Taxis, buses, rainwear | `#FCCF28` | Its deepest shade |
 | Violet, pink | Beauty, games, parties | `#7038E5`, `#DB0F75` | White |
 | Ink | Clothes, photographs, tools for experts | Near black | White |
 
