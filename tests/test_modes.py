@@ -196,6 +196,11 @@ class Colors(unittest.TestCase):
         self.assertIn(f"up to {color_balance.STRONG_MOST}", shares)
         self.assertIn(f"under {color_balance.SOFT_MOST} percent", shares)
 
+    def test_the_check_names_the_contrast_that_words_and_edges_need(self):
+        check = read("references/color.md").split("## Check it")[1]
+        self.assertRegex(check, r"4\.5 to 1.*3 to 1")
+        self.assertIn('design_tokens.py" check', check)
+
     def test_the_samples_stand_on_a_neutral_ground(self):
         note = re.search(r"```text\n(World: .*?)\n```", read("references/look.md"), re.S)[1]
         self.assertRegex(note, r"(?m)^Masses: (white|near white|near black) ground")

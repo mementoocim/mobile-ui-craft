@@ -102,9 +102,10 @@ Mix it again, from near black: navy, forest and brown grounds are colors too. Pa
 
 ```sh
 python3 "<skill>/scripts/color_balance.py" home.html --capture colors.png
+python3 "<skill>/scripts/design_tokens.py" check tokens.json
 ```
 
-It counts the shares from the picture and says what is over. It takes screenshots of any app too. Then open the picture and look:
+The first counts the shares from the picture and says what is over. It takes screenshots of any app too. The second checks the pairs of words and grounds in a token file, in both themes: words need a contrast of 4.5 to 1, large words, icons and the edge of a field 3 to 1. Then open the picture and look:
 
 1. **Blurred or from a step away**: the accent or the solid part is found first, and it is what matters now.
 2. **In gray**: the main action still stands out, and no two neighbors melt together.
