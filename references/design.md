@@ -47,10 +47,11 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 | --- | --- |
 | Row | What sets this record apart, such as a note, a gap or a warning, stands in words on the row. The arrow, plus or box at its end stands on one vertical line at the edge, however long the words are. An arrow opens, a plus adds |
 | Field in use | Its name above it, a box or a line as wide as the answer, the caret, and the figure large. The number it is held against stands beside it in full ink |
+| Number to change | In a box, on every row that has one. A tap opens minus, plus or the keypad on that row. A number without a box only reports |
 | Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
 | Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Nothing that costs money is chosen beforehand |
 | Main step that has to wait | The step that unlocks it takes its place, by name |
-| Person to call | Name and role, "Call Amina, night vet", on a part as easy to see as a button |
+| Person to call | A button with a phone sign, the name and the role: "Call Amina, night vet" |
 | Page | Opens at its top. To show the newest line, only the list scrolls |
 
 ## Replace the generic tells

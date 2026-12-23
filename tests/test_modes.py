@@ -128,11 +128,18 @@ class Parts(unittest.TestCase):
 
     def test_every_part_that_went_wrong_has_a_row(self):
         self.assertEqual(re.findall(r"(?m)^\| ([A-Z][\w ]+) \| ", self.TABLE)[1:],
-                         ["Row", "Field in use", "Result", "Choice", "Main step that has to wait", "Person to call", "Page"])
+                         ["Row", "Field in use", "Number to change", "Result", "Choice", "Main step that has to wait", "Person to call", "Page"])
 
     def test_marks_stand_on_one_line_and_a_page_opens_at_its_top(self):
         self.assertIn("on one vertical line at the edge", self.TABLE)
         self.assertIn("Opens at its top", self.TABLE)
+
+    def test_what_can_be_changed_or_called_looks_like_it(self):
+        self.assertRegex(self.TABLE, r"\| Number to change \| In a box")
+        self.assertRegex(self.TABLE, r"\| Person to call \| A button with a phone sign")
+
+    def test_the_switch_for_light_and_dark_is_not_a_part_of_the_app(self):
+        self.assertIn("beside the phone", read("references/color.md").split("## Mix the dark theme")[1].split("\n## ")[0])
 
     def test_the_review_goes_back_to_the_parts(self):
         self.assertIn("design.md#make-the-parts-work", read("references/verify.md"))
