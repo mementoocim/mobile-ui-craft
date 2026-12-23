@@ -96,7 +96,7 @@ Every state is a step of a color that is already there, never a new one.
 
 ## Mix the dark theme
 
-Mix it again, from near black: navy, forest and brown grounds are colors too. Parts in front are lighter, not shadowed. The accent keeps its hue, 3 to 8 points lighter and a little weaker, with its deepest shade for the words on it. Status words sit at lightness 75 to 82 on tints of 25 to 30.
+Mix it again, from near black: navy, forest and brown grounds are colors too. Parts in front are lighter, not shadowed. The accent keeps its hue, 3 to 8 points lighter and a little weaker, with its deepest shade for the words on it. A solid part larger than a button would glare at night: make it a raised near-black card, with the accent on its figure or its button. Status words sit at lightness 75 to 82 on tints of 25 to 30.
 
 ## Check it
 

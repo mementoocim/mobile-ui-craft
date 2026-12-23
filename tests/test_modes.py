@@ -28,6 +28,28 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
+class Notes(unittest.TestCase):
+    """The layout note is a form to fill in, and first_screen.py holds the screen to the words quoted in it."""
+    NOTE = re.search(r"(?s)<!-- Layout note\n.*?\n-->", read("SKILL.md")).group()
+
+    def test_every_kind_of_need_has_its_own_line(self):
+        self.assertEqual(re.findall(r"(?m)^ *([A-Z][a-z ]+): ", self.NOTE),
+                         ["Moment", "Together", "Facts", "Next step", "May come first", "Waiting", "Way out", "Shape", "Pressure"])
+
+    @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+    def test_the_tool_reads_every_line_that_asks_for_words(self):
+        words = ["Total ₱1,406.00", "Take payment", "Add an item", "46 of 52", "Undo"]
+        note = re.sub("…", lambda _, left=iter(words): next(left), self.NOTE)
+        page = f'<!doctype html>\n{note}\n<meta name=viewport content="width=device-width">' + "".join(f"<p>{one}</p>" for one in words)
+        found = first_screen.measure(first_screen.sheet(page))[0]["together"]
+        self.assertEqual([(one, state) for one, state, _ in found], [(one, "in view") for one in words])
+
+    def test_the_screen_gives_way_and_not_the_note(self):
+        step = read("SKILL.md").split("## 5.")[1].split("## 6.")[0]
+        self.assertRegex(step, r"first_screen\.py` ends with an error while")
+        self.assertIn("Change the screen, not the note", step)
+
+
 class Look(unittest.TestCase):
     def test_look_note_has_seven_lines(self):
         note = re.search(r"```html\n<!-- Look note\n(.*?)\n-->\n```", read("references/look.md"), re.S)
@@ -98,6 +120,22 @@ class Guides(unittest.TestCase):
                     with self.subTest(guide=path.name, script=name, option=option):
                         self.assertRegex(help_, rf"(?<![\w-]){option}(?![\w-])")
         self.assertGreater(shown, 10)
+
+
+class Parts(unittest.TestCase):
+    """What the first screen's tool reports about the parts is asked for in the design guide."""
+    TABLE = read("references/design.md").split("## Make the parts work")[-1].split("\n## ")[0]
+
+    def test_every_part_that_went_wrong_has_a_row(self):
+        self.assertEqual(re.findall(r"(?m)^\| ([A-Z][\w ]+) \| ", self.TABLE)[1:],
+                         ["Row", "Field in use", "Result", "Choice", "Main step that has to wait", "Person to call", "Page"])
+
+    def test_marks_stand_on_one_line_and_a_page_opens_at_its_top(self):
+        self.assertIn("on one vertical line at the edge", self.TABLE)
+        self.assertIn("Opens at its top", self.TABLE)
+
+    def test_the_review_goes_back_to_the_parts(self):
+        self.assertIn("design.md#make-the-parts-work", read("references/verify.md"))
 
 
 class Limits(unittest.TestCase):

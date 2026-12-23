@@ -13,7 +13,7 @@ Masses: the 60, the 30 and the 10, each with its color, its share of the first s
 First read: what the eye lands on, its size and how many times the usual text that is, then what comes second
 Type: how letters are made in the World, the family drawn that way and the one it beat, then each size with its job
 Color: the accent with its source and its one job, the neutrals mixed from its hue, how dark differs
-Shape and depth: where the light comes from, the corner of each kind of part, what is raised and what is sunk
+Shape and depth: where the light comes from, how edges are cut in the World, so the corner of each part, buttons too, what is raised and what is sunk
 Signature: the part made for this product, the data that drives it and what it makes faster
 -->
 ```
@@ -26,7 +26,7 @@ One or two sentences a line. A line is finished when it would be wrong for any o
 2. Cross out the one a stranger would name first. Every app in the field has it.
 3. Take two or three qualities from one of the rest: its lines, how its edges are made, how letters are made on it, the vivid color everyone there knows.
 
-Qualities go into line, shape, type and the accent. The ground stays white, near white or near black, and layout, navigation and controls stay familiar.
+Qualities go into line, shape, type and the accent. A line, a stitch or a hole taken from it stands in one place, where it does a job. On every row it squeezes the words. The ground stays white, near white or near black, and layout, navigation and controls stay familiar.
 
 The job screen of an app for piano tuners:
 
@@ -42,7 +42,7 @@ Signature: all 88 notes as one curve of cents above and below true, solid up to 
 
 ## Try two looks on a strip
 
-A product without a look of its own gets one by comparison. Set four parts twice, in two small files: the first read, one ordinary row, the main action and a piece of the signature, with real words and amounts. The second look starts from another thing on the list and another family. The phone's own font may be one.
+A product without a look of its own gets one by comparison. Set four parts twice, in two small files: the first read, one ordinary row, the main action and a piece of the signature, with real words and amounts. The second look starts from another thing on the list and another family.
 
 Capture both at twice the size. Keep the one that someone in the trade would know with the words covered and that reads faster.
 
@@ -50,10 +50,9 @@ Capture both at twice the size. Keep the one that someone in the trade would kno
 
 Blurred, a finished screen still shows two or three areas that differ in tone and size.
 
-- **Plan three.** The ground, a second area and one strong spot, about 60, 30 and 10 percent. Nine tenths quiet suits reading and records. The strong spot may grow to 25 as one solid part.
+- **Plan three.** The ground, a second area and one strong spot, about 60, 30 and 10 percent. The strong spot may grow to 25 as one solid part.
 - **The strongest tone goes on what matters now**: the current item, the exception or the next step. What is done or normal steps back toward the ground.
 - **One light, from above.** The ground, buttons, tags and cards are each one flat tone. A raised part is one step lighter than what it lies on, with two shadows in the ink's hue, `0 1px 2px` at 12 to 18 percent and `0 10px 28px` at 8 to 14. A sunk part, such as a field or a track, is one step darker with a soft inner edge at the top. In a dark theme a raised part has a 1 px white line at 8 to 12 percent inside its top edge.
-- **Two heights carry a screen**: what lies on the ground, and what is in hand or floats.
 - Separate with space first, then tone, then a line of ink at 10 to 14 percent. A box is for something that moves, opens or belongs together.
 
 ## First read and type
@@ -73,14 +72,14 @@ White, near white or near black carries the screen, and one full color says "her
 
 - **60 percent ground**, neutral and the same on every screen. A tint, a paint tone or cream over the whole screen is a color, however pale.
 - **30 percent** second surfaces and ink: grays mixed from the accent's hue.
-- **10 percent accent**, vivid and with one job, the next step or the current thing. The brand's color when there is one. On a screen with one answer it may be a solid card or header, up to 25 percent.
+- **10 percent accent**, vivid and with one job, the next step or the current thing. Arrows, links, lines and frames are ink or gray. The brand's color when there is one. On a screen with one answer it may be a solid card or header, up to 25 percent.
 - **Status** has its own colors, small, on the item concerned and always with a word. What is fine stays gray.
 - **Dark** is mixed again from near black. The accent keeps its hue, a little lighter.
 
 ## Shape and action
 
 - Two or three corner sizes, one per kind of part. A corner inside another is smaller by the gap.
-- 4 to 8 inside a group, 12 between the parts of a row, 28 to 40 between groups, and one larger empty area on purpose. Text stands on one or two vertical lines. One part may run to the edge of the screen.
+- 4 to 8 inside a group, 12 between the parts of a row, 28 to 40 between groups, and one larger empty area on purpose. Text stands on one or two vertical lines.
 - **The actions of this moment stay under the thumb**, on a shelf that says in one line what they act on and why it is its turn: "A4, 14 cents flat". The next step is its strongest part, and the way out, such as call, change or undo, stands beside it in words. Header and shelf together take at most [a third of the height](design.md#plan-how-it-yields). What scrolls slides under a firm edge, not a fade, and no line of text lies on it at the checked sizes.
 - Words keep 8 px to every edge of their part, the longest one and larger text too. In a set of equal parts the longest name sets the size.
 

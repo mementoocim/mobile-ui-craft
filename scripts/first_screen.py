@@ -1,9 +1,11 @@
-"""List what the first screen loses on a small phone and with larger text.
+"""Check that the first screen keeps what its layout note promises, on a small phone and with larger text too.
 
-It also names words that left the page altogether, lines that a bar or an edge cuts lengthwise,
-amounts that a screen reader would read out in two parts and controls that look like plain text,
-and says how much of the height stays pinned while the rest scrolls. The list says what is gone,
-not whether that matters. Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
+The words in quotation marks under Together, in the comment that starts with "Layout note", have to be
+in view in every case. Then it lists all that the small phone and the larger text lose, words that left
+the page altogether, a page that opens scrolled, lines that a bar or an edge cuts lengthwise, amounts that
+a screen reader would read out in two parts and controls that look like plain text, and says how much of
+the height stays pinned while the rest scrolls. Exit code 1 when the note is not kept or quotes nothing.
+Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
 """
 
 import argparse
@@ -20,6 +22,7 @@ SCRIPT = Path(__file__).with_name("first_screen.js")
 CASES = ((390, 844, 1.0), (320, 640, 1.0), (390, 844, 1.5))
 NAMES = ("390 × 844", "320 × 640", "Text at 1.5×")
 PINNED = (33, 40, 40)      # the most, in percent of the height, that pinned parts may take in each case
+READ = 15                  # px, the least for words that the layout note counts on
 MOST = 12
 
 
@@ -90,6 +93,23 @@ def rows(kind, values, width=9):
     return [f"  {kind:<{width}}{value}" for value in shown + more]
 
 
+def promise(reports):
+    """What the layout note keeps in view together, said in lines, and whether that holds in every case."""
+    kept = reports[0]["together"]
+    if kept is None:
+        return ["No layout note, so nothing says what has to stay in view."], True
+    if not kept:
+        return ["The layout note quotes nothing under Together. Quote the words and figures this moment cannot do without."], False
+    count = f"{len(kept)} word{'s' * (len(kept) > 1)} {'and figures' if len(kept) > 1 else 'or figure'}"
+    out = [f"  {name:<14}{words}" for name, report in zip(NAMES, reports) for words, state, _ in report["together"] if state == "below"]
+    gone = dict.fromkeys(f"  {words}" for report in reports for words, state, _ in report["together"] if state == "nowhere")
+    small = [f"  {f'{size:g} px':<14}{words}" for words, _, size in kept if size and size < READ]
+    lines = [f"The layout note keeps {count} in view together. Out of view"] + out if out else []
+    lines += ["Nowhere on the page. Correct the page or the note", *gone] if gone else []
+    lines += [f"Under {READ} px, though the note counts on it"] + small if small else []
+    return lines or [f"What the layout note promises is in view together in all three cases: {count}."], not lines
+
+
 def describe(reports):
     """Plain text, and how many cases could not be checked."""
     lines, missing = [], 0
@@ -101,6 +121,7 @@ def describe(reports):
     if missing:
         return "\n".join(lines), missing
     usual = reports[0]
+    lines += promise(reports)[0]
     lines.append(f"{NAMES[0]} shows {sum(share >= 50 for _, share in usual['controls'])} controls and {len(usual['texts'])} other texts.")
     for name, other in zip(NAMES[1:], reports[1:]):
         controls = [f"{label}, {share}% in view" if share else label for label, share in cut(usual, other)]
@@ -110,8 +131,11 @@ def describe(reports):
     gone = [row for name, other in zip(NAMES[1:], reports[1:]) for row in rows(name, dropped(usual, other), 14)]
     if gone:
         lines += ["Gone from the page, unless a tap opens it"] + gone
-    held = [(report["pinned"], where, most) for report, where, most in
-            zip(reports, ("on 390 × 844", "on 320 × 640", "with text at 1.5×"), PINNED) if report["pinned"]]
+    places = ("on 390 × 844", "on 320 × 640", "with text at 1.5×")
+    opens = [f"{report['opens']} px {where}" for report, where in zip(reports, places) if report["opens"] > 8]
+    if opens:
+        lines.append(f"Opens scrolled down, {', '.join(opens)}. What stands above is out of view")
+    held = [(report["pinned"], where, most) for report, where, most in zip(reports, places, PINNED) if report["pinned"]]
     if held:
         said = [f"{share}% {where}" for share, where, _ in held]
         lines.append("Pinned parts take " + ", ".join(said).replace("% ", "% of the height ", 1))
@@ -122,6 +146,9 @@ def describe(reports):
         lines += ["Cut lengthwise by an edge or a bar"] + sliced[:MOST]
     if usual["apart"]:
         lines += ["Read out in two parts. Keep an amount in one run of text"] + rows("amount", usual["apart"])
+    if usual["loose"]:
+        lines += ["Marks that stand somewhere else in each row. Put them on one line at the edge"]
+        lines += [f"  {mark} at {places} places in {rows} rows, from {words}" for mark, words, places, rows in usual["loose"]]
     if usual["plain"]:
         lines += ["Can be tapped, but looks like plain text"] + rows("control", usual["plain"])
     return "\n".join(lines), 0
@@ -140,14 +167,15 @@ def main():
               "screens by eye.", file=sys.stderr)
         return 3
     try:
-        text, missing = describe(measure(sheet(args.page.read_text(encoding="utf-8-sig"), args.dark)))
+        reports = measure(sheet(args.page.read_text(encoding="utf-8-sig"), args.dark))
+        text, missing = describe(reports)
     except UnicodeError as exc:
         parser.error(str(exc))
     except (OSError, subprocess.TimeoutExpired) as exc:
         print(f"NOT CHECKED. The browser did not finish: {exc}", file=sys.stderr)
         return 3
     print(text)
-    return 3 if missing else 0
+    return 3 if missing else 0 if promise(reports)[1] else 1
 
 
 if __name__ == "__main__":

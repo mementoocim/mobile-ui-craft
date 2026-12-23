@@ -25,9 +25,9 @@ One mode leads. It may use the steps of another, and hands over only its own res
 
 **Who decides.**
 
-- **Autopilot is the default.** For implementation requests, choose one direction, explain it briefly, implement it and verify it. No design approval checkpoint. Keep limits such as "audit only" or "no dependency changes".
-- **Design Exploration** activates on "explore", "design exploration", "show options first", "tatlong design muna" or a similar wish to compare. Follow [the concept workflow](references/exploration.md). Show three structurally different concepts by default, recommend one, then wait for a choice before editing the app. Respect an explicit count. If the user already left the choice and the build to you, show the alternatives, pick one and proceed.
-- Follow-ups inherit the prior selection. "B", "option 2" or "combine A with C" after an implementation request authorizes that direction within the original scope. If it was mockups only, keep working on mockups. A fresh request defaults back to Autopilot.
+- **Autopilot is the default.** For implementation requests, choose one direction, explain it briefly, implement it and verify it. No design approval checkpoint.
+- **Design Exploration** activates on "explore", "design exploration", "show options first", "tatlong design muna" or a similar wish to compare. Follow [the concept workflow](references/exploration.md). Show three structurally different concepts by default, recommend one, then wait for a choice before editing the app. If the user already left the choice and the build to you, show the alternatives, pick one and proceed.
+- Follow-ups keep the chosen direction. "B", "option 2" or "combine A with C" after an implementation request authorizes that direction within the original scope. After mockups only, keep to mockups. A fresh request defaults back to Autopilot.
 
 **What wins when two rules disagree.** Working functions, exact data, readable text and touch size are never traded for looks. Then, in this order: what the user asked for, the app's own brand, documents, theme and components, the platform's conventions, the layout note, the look guide, and last anything from outside. If another design skill is installed too, this one leads and the other supplies ideas.
 
@@ -43,7 +43,7 @@ One mode leads. It may use the steps of another, and hands over only its own res
    python3 "<skill>/scripts/detect_mobile.py" . --screen path/to/Screen.kt
    ```
 
-2. Reconcile its evidence with build targets, imports and the route that renders the screen. Folders alone can be wrappers. Confirm installed versions and minimum OS before selecting APIs. In a monorepo narrow the scan to the app.
+2. Reconcile its evidence with build targets, imports and the route that renders the screen. Confirm installed versions and minimum OS before selecting APIs. In a monorepo narrow the scan to the app.
 3. Build in the app's own framework and components. Never hand over an HTML mockup when the user asked to change the app. For shared code keep one brand and adapt interactions on each OS. When scoped to one platform, protect the other.
 
 State the target, the evidence and the design priority. Ask only when an open choice changes the work itself, such as code for a blank project without a platform.
@@ -54,19 +54,24 @@ For a new app, a new flow, Premium Design or a Redesign, first open [three to fi
 
 Read [design](references/design.md) for new screens, redesigns and concepts. Keep small fixes scoped. Settle the layout note before markup or styling. It needs no approval.
 
-**A mockup file starts with it**, right after the doctype. Later requests read it there.
+**A mockup file starts with it**, right after the doctype. Step 5 checks each word in quotation marks.
 
 ```html
 <!doctype html>
 <!-- Layout note
 Moment: who is holding the phone, what just happened, what they need next
-Together: the facts that must be visible at the same time, the next step, and the way out of it, such as call, change or undo
+Together: in view at once on every phone, in the screen's own words
+  Facts: "…" the answer, and the figures it is worked out from
+  Next step: "…"
+  May come first: "…" what else this person can do before it
+  Waiting: "…" each case still open, its figures and its action
+  Way out: "…" call, with name and role, change or undo
 Shape: the arrangement chosen, the structurally different one rejected, and why
-Pressure: what shrinks, wraps or moves below first, and what stays in view. Nothing is dropped
+Pressure: what shrinks, wraps or moves below first. Nothing from Together moves, and nothing is dropped
 -->
 ```
 
-**In an existing app**, put the same four lines in your reply and keep them out of the source. The Shape line can name the pattern you kept.
+A line with nothing to say gets "none". **In an existing app**, put the lines in your reply, not in the source. Shape can name the pattern you kept.
 
 ## 3. Settle the look before the build
 
@@ -98,15 +103,15 @@ python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-act
 python3 "<skill>/scripts/first_screen.py" home.html
 ```
 
-They show three phone sizes, larger text and the state after the main tap, then list what a small phone or larger text loses or drops, the height pinned parts take, lines a bar cuts, and controls that look like plain text. Bring back what your notes keep in view and every word that left the page, shorten pinned parts to the printed limit, move cut lines clear of the bar, and give those controls an edge, an underline or an arrow. Add `--dark` for a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask, or use the browser tool you have.
+On HTML `first_screen.py` ends with an error while a word quoted in the layout note is out of view, missing or too small, and lists what else is lost, cut or out of line. Change the screen, not the note, until the error is gone. Bring back every word that left the page, keep pinned parts under the printed limit, and give each control an edge, an underline or an arrow. Add `--dark` for a dark theme, `--force` to replace earlier renders. If a sandbox blocks the browser, ask, or use the browser tool you have.
 
 For an app with a web build, [`capture_app.py`](references/redesign.md#photograph-it-before-the-first-edit) takes the same pictures. Otherwise use previews, screenshot tests, a simulator or an emulator.
 
-Then work through [the review](references/verify.md). Fix problems at their source and look again. A clean audit is no verdict, so judge the picture too.
+Then work through [the review](references/verify.md). Fix problems at their source. A clean audit is no verdict: judge the picture too.
 
 ## 6. Finish it
 
-For new screens, redesigns and concepts, make the [finish pass](references/look.md#finish). These show the screen as held, blurred and at twice the size, and count the sizes, tones, corners and color in use. Compare them with the look note, fix the three places that look cheapest, and go round once more.
+For new screens, redesigns and concepts, make the [finish pass](references/look.md#finish). These show the screen as held, blurred and at twice the size, and count its sizes, tones, corners and color. Compare with the look note, fix the three places that look cheapest, and go round once more.
 
 ```sh
 python3 "<skill>/scripts/close_up.py" finish.png home.html
@@ -116,4 +121,4 @@ python3 "<skill>/scripts/color_balance.py" home.html --capture colors.png
 
 ## 7. Hand off
 
-Provide the preview or screenshots when safe. Say what changed, the key decision, the real screens you looked at with their links, what you tested and what remains untested. Keep mockup, build, simulator and device evidence separate. If rendering or viewing failed, report visual quality as unverified.
+Provide the preview or screenshots when safe. Say what changed, the key decision, the real screens you opened with links, what you tested and what you did not. Keep mockup, build, simulator and device evidence separate. If rendering or viewing failed, report visual quality as unverified.

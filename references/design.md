@@ -1,6 +1,6 @@
 # Design decisions
 
-[Moment](#start-from-one-moment) · [Layout](#choose-a-layout-from-the-task) · [Pressure](#plan-how-it-yields) · [Generic tells](#replace-the-generic-tells) · [States](#connect-the-states) · [Existing screens](#refine-an-existing-screen) · [Contexts](#priorities-by-context)
+[Moment](#start-from-one-moment) · [Layout](#choose-a-layout-from-the-task) · [Pressure](#plan-how-it-yields) · [Parts](#make-the-parts-work) · [Generic tells](#replace-the-generic-tells) · [States](#connect-the-states) · [Existing screens](#refine-an-existing-screen) · [Contexts](#priorities-by-context)
 
 ## Start from one moment
 
@@ -40,6 +40,18 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 4. **Keep pinned areas small.** What stays while the rest scrolls, from the clock row to the tab bar, takes at most a third of the height together, and two fifths on a small phone and with larger text. A keypad is not counted. To get there, let the header scroll away, turn the second button into a text link before two buttons stack, and move details into the part that scrolls. Tab labels stay on one line.
 5. **Keep the main action and the way out reachable** in all of these states. Someone who has to call, change or undo needs it most on a bad day. If larger text pushes them away, pin them or shorten what sits above.
 6. **Use extra width.** On a tablet, foldable or landscape phone, add a second pane, more columns or a side rail. Limit line length. Stretched phone rows waste the space.
+
+## Make the parts work
+
+| Part | What a finished one has |
+| --- | --- |
+| Row | What sets this record apart, such as a note, a gap or a warning, stands in words on the row. The arrow, plus or box at its end stands on one vertical line at the edge, however long the words are. An arrow opens, a plus adds |
+| Field in use | Its name above it, a box or a line as wide as the answer, the caret, and the figure large. The number it is held against stands beside it in full ink |
+| Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
+| Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Nothing that costs money is chosen beforehand |
+| Main step that has to wait | The step that unlocks it takes its place, by name |
+| Person to call | Name and role, "Call Amina, night vet", on a part as easy to see as a button |
+| Page | Opens at its top. To show the newest line, only the list scrolls |
 
 ## Replace the generic tells
 

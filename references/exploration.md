@@ -7,7 +7,7 @@ A request for three different apps is a batch of three briefs. Produce one desig
 ## Produce a fair comparison
 
 1. **Fix the constants.** Use the same screen, task, viewport, synthetic records and UI state for every option. Keep brand colors, the real logo when available, required fields, validation and confirmation steps.
-2. **Write one [layout note](../SKILL.md#2-settle-the-structure-before-the-style) and one [look note](look.md#write-the-look-note) per concept before drawing any.** Default to three, labeled A, B and C. Each must answer a different question about the task. If two Shape lines could describe the same screen, replace one. Without a brand, each concept has its own World. A new color, typeface or card style alone is not a new concept.
+2. **Write one [layout note](../SKILL.md#2-settle-the-structure-before-the-style) and one [look note](look.md#write-the-look-note) per concept before drawing any.** Make as many as the user named, or three, labeled A, B and C. Each must answer a different question about the task. If two Shape lines could describe the same screen, replace one. Without a brand, each concept has its own World. A new color, typeface or card style alone is not a new concept.
 
    Options for a design system or a UI kit share one layout, the same real screen drawn in each, and differ in their look note, because the look is what is being chosen.
 

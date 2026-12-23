@@ -4,6 +4,7 @@
   var config = __CONFIG__, errors = window.__mucErrors || [];
   var CONTROLS = "a[href],button,input:not([type=hidden]),select,textarea,summary,label,[onclick]," +
     ["button", "link", "tab", "checkbox", "radio", "switch", "slider", "option", "menuitem"].map(function (r) { return "[role=" + r + "]"; }).join();
+  var MARK = /^[+\u2212\u00d7\u2039\u203a>\u2190-\u21ff\u25b2-\u25c5\u2713-\u2718\u276e\u276f\u22ee]$/;
   var ARROW = /[\u2190-\u21ff\u2039\u203a\u00ab\u00bb\u25b2-\u25c5\u276e\u276f]/;
 
   function tidy(text) { return (text || "").replace(/\s+/g, " ").trim(); }
@@ -130,14 +131,119 @@
     });
   }
 
-  // The share of the height, in percent, that stays in place while the rest scrolls. Null when nothing scrolls.
-  function pinned() {
-    var root = document.scrollingElement, still = 0, at = [];
+  // The words in quotation marks under Together in the layout note. Null without a note.
+  function promised() {
+    var walk = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT), note;
+    while ((note = walk.nextNode())) if (/^\s*layout note/i.test(note.data)) {
+      var part = (note.data.match(/\bTogether\b[\s\S]*?(?=\n\s*(?:Moment|Shape|Pressure)\s*:|$)/i) || [""])[0];
+      return (part.match(/"[^"]+"|\u201c[^\u201d]+\u201d/g) || []).map(function (quote) { return tidy(quote.slice(1, -1)); });
+    }
+    return null;
+  }
+  // A text as single letters without spaces, each with the place it came from. A gap stands before the first letter of a word or a node.
+  function letters(text, node) {
+    var out = [], gap = true;
+    for (var i = 0; i < text.length; i++) {
+      var plain = text[i].normalize("NFKC").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u2044/g, "/").replace(/\s+/g, "");
+      if (!plain) gap = true;
+      for (var j = 0; j < plain.length; j++) { out.push({ letter: plain[j], node: node, at: i, gap: gap }); gap = false; }
+    }
+    return out;
+  }
+  // Every place where the wanted words stand on their own, not inside a longer word or number: [[first, last]].
+  function places(list, words) {
+    var text = list.map(function (one) { return one.letter; }).join(""), want = letters(words).map(function (one) { return one.letter; }).join("");
+    var out = [], word = /[\p{L}\p{N}]/u;
+    function joined(i) {      // true when the letters on both sides of place i belong to one word or number
+      if (i < 1 || i >= list.length || list[i].gap) return false;
+      return word.test(text[i - 1]) && word.test(text[i]) || /\d[.,]$/.test(text.slice(0, i)) && /\d/.test(text[i]) ||
+        /\d/.test(text[i - 1]) && /^[.,]\d{3}(?!\d)/.test(text.slice(i));
+    }
+    for (var at = text.indexOf(want); want && at >= 0; at = text.indexOf(want, at + 1)) if (!joined(at) && !joined(at + want.length)) out.push([at, at + want.length - 1]);
+    return out;
+  }
+  // What became of each promised word: in view, below (somewhere on the page, but not in view) or nowhere, and the size it is set in.
+  function together(controls) {
+    var quotes = promised(), all = [], node, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    if (!quotes) return null;
+    while ((node = walk.nextNode())) if (!node.parentElement.closest("script,style,noscript,template,title,option") && drawn(node.parentElement)) all = all.concat(letters(node.data, node));
+    function shown(from, to) {
+      var spans = [];
+      for (var i = from; i <= to; i++) {
+        var last = spans[spans.length - 1];
+        if (last && last.node === all[i].node) last.end = all[i].at + 1; else spans.push({ node: all[i].node, start: all[i].at, end: all[i].at + 1 });
+      }
+      return spans.every(function (span) {
+        var range = document.createRange(); range.setStart(span.node, span.start); range.setEnd(span.node, span.end);
+        return Array.prototype.every.call(range.getClientRects(), function (r) {
+          return r.width <= 1 || share(span.node.parentElement, { left: r.left, top: r.top + r.height * 0.1, width: r.width, height: r.height * 0.8 }, 3, 2) > 0.6;
+        });
+      });
+    }
+    function size(from, to) {      // the size of its middle letter, so small cents do not count
+      var sizes = all.slice(from, to + 1).map(function (one) { return parseFloat(getComputedStyle(one.node.parentElement).fontSize); });
+      return Math.round(sizes.sort(function (a, b) { return a - b; })[Math.floor(sizes.length / 2)] * 10) / 10;
+    }
+    return quotes.map(function (words) {
+      var found = places(all, words), named = controls.filter(function (el) {
+        return [called(el), el.value, (el.selectedOptions && el.selectedOptions[0] || {}).text].some(function (name) { return typeof name === "string" && places(letters(name), words).length; });
+      });
+      var written = found.filter(function (one) { return shown(one[0], one[1]); }).map(function (one) { return size(one[0], one[1]); });
+      var view = written.length || named.some(function (el) { return share(el, el.getBoundingClientRect(), 5, 9) > 0.8; });
+      return [words, view ? "in view" : found.length + named.length ? "below" : "nowhere", written.length ? Math.max.apply(null, written) : null];
+    });
+  }
+
+  // Arrows, plus signs and other marks right behind the words, so that each row of a list has them somewhere else:
+  // [[mark, words of the first row, places, rows]].
+  function loose() {
+    var kinds = {}, out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+    function add(key, el, r) { (kinds[key] = kinds[key] || []).push({ el: el, r: r, y: r.top + r.height / 2 }); }
+    document.querySelectorAll("svg,i:empty,span:empty,img").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (drawn(el) && r.width <= 32 && r.height <= 32) add("an arrow or icon" + (el.innerHTML || el.className + el.src), el, r);
+    });
+    while ((node = walk.nextNode())) if (MARK.test(tidy(node.data)) && drawn(node.parentElement)) {
+      var range = document.createRange(); range.selectNodeContents(node); add(tidy(node.data), node.parentElement, range.getBoundingClientRect());
+    }
+    Object.keys(kinds).forEach(function (key) {
+      var lists = new Map(), name = key.length > 1 ? "an arrow or icon" : key;
+      kinds[key].filter(function (one) { return kinds[key].every(function (other) { return other === one || Math.abs(other.y - one.y) > 10; }); }).forEach(function (one) {
+        var row = one.el, inner, before, after;
+        while (row.parentElement && !kinds[key].some(function (other) { return other !== one && row.parentElement.contains(other.el); })) row = row.parentElement;
+        inner = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        while ((node = inner.nextNode())) if (tidy(node.data) && !one.el.contains(node)) {
+          var range = document.createRange(); range.selectNodeContents(node);
+          Array.prototype.forEach.call(range.getClientRects(), function (r) {
+            if (Math.abs(r.top + r.height / 2 - one.y) > r.height / 2) return;
+            if (r.right <= one.r.left + 1 && one.r.left - r.right < 24) before = true;
+            if (r.left >= one.r.right - 1 && r.left - one.r.right < 16) after = true;
+          });
+        }
+        if (!before || after || !row.parentElement) return;
+        if (!lists.has(row.parentElement)) lists.set(row.parentElement, []);
+        lists.get(row.parentElement).push({ x: one.r.right, words: tidy(words(row).replace(name, "")) });
+      });
+      lists.forEach(function (rows) {
+        var places = rows.filter(function (one, i) { return !rows.slice(0, i).some(function (other) { return Math.abs(other.x - one.x) < 3; }); }).length;
+        if (places > 2 && places * 2 > rows.length) out.push([name, rows[0].words.slice(0, 60), places, rows.length]);
+      });
+    });
+    return out;
+  }
+
+  // The page and every wide part of it that scrolls.
+  function areas() {
+    var root = document.scrollingElement;
     function flow(el) { return getComputedStyle(el).overflowY; }
-    var areas = [root].concat(Array.prototype.slice.call(document.querySelectorAll("body *"))).filter(function (el) {
+    return [root].concat(Array.prototype.slice.call(document.querySelectorAll("body *"))).filter(function (el) {
       return (el === root ? !/hidden|clip/.test(flow(root) + flow(document.body)) : /auto|scroll/.test(flow(el))) &&
         el.clientWidth > innerWidth / 2 && el.scrollHeight - el.clientHeight > 8;
     });
+  }
+  // The share of the height, in percent, that stays in place while the rest scrolls. Null when nothing scrolls.
+  function pinned(areas) {
+    var still = 0, at = [];
     // Two positions, 24 px apart and deep enough for a header that sticks later.
     function to(back) {
       return areas.map(function (el) {
@@ -160,7 +266,7 @@
     var free = document.createElement("style");
     free.textContent = "*{pointer-events:auto!important}";       // or words that let a tap through would seem hidden
     document.head.appendChild(free);
-    var controls = Array.prototype.filter.call(document.querySelectorAll(CONTROLS), control);
+    var controls = Array.prototype.filter.call(document.querySelectorAll(CONTROLS), control), scrolling = areas();
     var out = { controls: [], texts: [], plain: [], cut: [], apart: [], page: [], letters: 0 }, owner = null, before = null;
     controls.forEach(function (el) {
       var part = share(el, el.getBoundingClientRect(), 5, 9), text = words(el);
@@ -192,7 +298,10 @@
       last.words.push(node.data); last.good += good; last.all += lines.length;
     }
     out.texts = out.texts.filter(function (t) { return t.good * 2 >= t.all; }).map(function (t) { return tidy(t.words.join(" ")); });
-    out.pinned = pinned();
+    out.together = together(controls);
+    out.loose = loose();
+    out.opens = Math.round(Math.max.apply(null, scrolling.map(function (el) { return el.scrollTop; }).concat(0)));
+    out.pinned = pinned(scrolling);
     return out;
   }
 
