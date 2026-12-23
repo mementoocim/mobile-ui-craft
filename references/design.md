@@ -56,7 +56,8 @@ These appear when a decision was skipped. If you find one, replace it with the a
 | Emoji or sparkles as artwork | What does this object look like? | A drawn or photographed subject, or plain text |
 | Icon in a tinted circle on each row | Does it help recognition? | The real thumbnail, a value, or no icon |
 | Horizontal week strip | Do they move between days here? | The current day, with other days one tap away |
-| Purple, neon on black, or cream with a serif by default | Where in the subject is this color or face? | A color and typeface you can trace to it |
+| Purple, neon on black, or a serif on cream by default | Would its people know this color and this face? | A color and typeface you can trace to the subject |
+| A tint or paint tone over the whole screen | What should stand out on it? | White, near white or near black, and [one full color](color.md) |
 | Tiny uppercase labels above headings | What does the label add? | One clear heading |
 | Filler names, round numbers, vague labels | What would a real record say? | Specific, uneven, plausible data |
 

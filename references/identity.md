@@ -37,7 +37,7 @@ Find two or three candidates with [the look guide](look.md#find-the-world) and k
 | --- | --- | --- |
 | Name | Set it in type before drawing any mark: the family from the look note, its weight, case and spacing, and one letter changed on purpose if that helps | It is read at 14 px and still itself in one color |
 | App icon | One shape from the World or the signature, in two tones. No words, no phone, no category symbol such as a cart or a tooth | It is told apart at 48 px among eight others, and as a plain silhouette |
-| Color | The ground and the one accent, each with its job | Both can be named in words: "bronze, and nickel for the next step" |
+| Color | The one accent and its job, and the neutrals mixed from it, as [color](color.md) says | It can be said in words: "felt red for the next string, on white" |
 | Type voice | One family for the first read, one for the rest or the same | A heading alone could not come from another app |
 | Icons | One set, its stroke matched to the text's stems | They look drawn by the same hand as the letters |
 | Shape | The corner of small, medium and large parts, and the one line or edge that repeats | A cropped corner of any screen shows it |

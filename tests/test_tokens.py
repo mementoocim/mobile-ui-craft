@@ -99,13 +99,22 @@ class Checking(Fixture):
         weak["color"]["light"]["inkSoft"] = color("#9A9A9A")
         self.assertIn("light: inkSoft on ground is 2.81, needs 4.5", problems(self.read(weak)))
 
-    def test_a_line_can_carry_a_pale_accent(self):
-        """A yellow button on a pale ground is plain to see when a dark line runs around it."""
+    def test_a_pale_accent_needs_a_dark_shade_for_what_has_no_words(self):
+        """A yellow button is known by its words. A yellow line, dot or tab name on white cannot be seen."""
         yellow = changed("color.light.accent", color("#FFC929"))
         yellow["color"]["light"]["onAccent"] = color("#1B1500")
         found = problems(self.read(yellow))
         self.assertEqual([line.split(" is ")[0] for line in found], ["light: accent on ground", "light: accent on raised"])
-        self.assertIn("accentEdge", " ".join(found))
+        self.assertIn("accentInk", " ".join(found))
+        yellow["color"]["light"]["accentInk"], yellow["color"]["dark"]["accentInk"] = color("#6B4E00"), color("#FFD75E")
+        self.assertEqual(problems(self.read(yellow)), [])
+        yellow["color"]["light"]["accentInk"] = color("#E9C46A")
+        self.assertEqual([line.split(" is ")[0] for line in problems(self.read(yellow))],
+                         ["light: accentInk on ground", "light: accentInk on raised"])
+
+    def test_a_line_around_a_pale_accent_still_counts(self):
+        yellow = changed("color.light.accent", color("#FFC929"))
+        yellow["color"]["light"]["onAccent"] = color("#1B1500")
         yellow["color"]["light"]["accentEdge"], yellow["color"]["dark"]["accentEdge"] = color("#1B1500"), color("#EAF3EE")
         self.assertEqual(problems(self.read(yellow)), [])
         yellow["color"]["light"]["accentEdge"] = color("#E9C46A")

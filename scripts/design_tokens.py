@@ -251,13 +251,13 @@ def problems(tokens):
             found += [f"color.{one}.{role} is missing. color.{other} has it" for role in second if role not in first]
     for name, roles in (("light", light), ("dark", dark)):
         for top, under, need in PAIRS:
-            # A line around it can say where a pale accent ends, such as yellow on paper.
-            if top in roles and under in roles and not (top == "accent" and "accentEdge" in roles):
+            # A pale accent, such as yellow, is a fill that its words explain. Its dark shade draws the lines and icons.
+            if top in roles and under in roles and not (top == "accent" and {"accentInk", "accentEdge"} & set(roles)):
                 surface = over(roles[under], roles.get("ground", roles[under]))     # a see-through one shows the ground
                 ratio = math.floor(contrast(roles[top], surface) * 100) / 100
                 if ratio < need:
                     found.append(f"{name}: {top} on {under} is {ratio:.2f}, needs {need}"
-                                 + (", or an accentEdge line around it" if top == "accent" else ""))
+                                 + (", or an accentInk for its lines, icons and small words" if top == "accent" else ""))
     return found
 
 

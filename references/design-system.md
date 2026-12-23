@@ -37,22 +37,22 @@ A start, for the piano tuner app of the look guide. The check names the roles st
 {
   "palette": {
     "$type": "color",
-    "bronze": { "$value": "#A18051" },
-    "nickel": { "$value": "#F4F1EC" }
+    "felt": { "$value": "#C4262E" },
+    "white": { "$value": "#FFFFFF" }
   },
   "color": {
     "$type": "color",
     "light": {
-      "ground": { "$value": "{palette.bronze}" },
-      "ink": { "$value": "#1A1207" },
-      "accent": { "$value": "{palette.nickel}", "$description": "The next string, nothing else" },
-      "onAccent": { "$value": "#1A1207" }
+      "ground": { "$value": "{palette.white}" },
+      "ink": { "$value": "#221E1E" },
+      "accent": { "$value": "{palette.felt}", "$description": "The string in hand and the next one, nothing else" },
+      "onAccent": { "$value": "{palette.white}" }
     },
     "dark": {
-      "ground": { "$value": "#251B0C" },
-      "ink": { "$value": "#EFE7D9" },
-      "accent": { "$value": "#D5D0C6" },
-      "onAccent": { "$value": "#251B0C" }
+      "ground": { "$value": "#120F0E" },
+      "ink": { "$value": "#EBE7E6" },
+      "accent": { "$value": "#F0655F" },
+      "onAccent": { "$value": "#2E0406" }
     }
   },
   "type": {
@@ -73,7 +73,7 @@ A start, for the piano tuner app of the look guide. The check names the roles st
     "$type": "shadow",
     "raised": {
       "$value": {
-        "color": "#1A120729",
+        "color": "#221E1E29",
         "offsetX": { "value": 0, "unit": "px" },
         "offsetY": { "value": 1, "unit": "px" },
         "blur": { "value": 2, "unit": "px" },
@@ -87,11 +87,11 @@ A start, for the piano tuner app of the look guide. The check names the roles st
 
 - Three layers: `palette` holds raw values, `color.light` and `color.dark` give each one a job, and type, space, radius, shadow and motion are named by job too.
 - Keep only what a screen uses: about five text styles, six spaces, three corners and two shadows. A value nobody uses is a question for the next person.
-- `ramp` gives nine steps of one hue for hovers, tints and quiet grays. Pick from it. It does not choose the hue.
+- `ramp` gives nine steps of one hue for hovers, tints and quiet grays. Pick from it. It does not choose the hue. [Color](color.md) does, and says how much of each a screen shows.
 
 ```sh
 python3 "<skill>/scripts/design_tokens.py" check design/tokens.json
-python3 "<skill>/scripts/design_tokens.py" ramp "#A18051" --chroma 0.01
+python3 "<skill>/scripts/design_tokens.py" ramp "#C4262E" --chroma 0.005
 ```
 
 Repeat `check` until every role is there and every pair can be read in both themes.
@@ -104,9 +104,10 @@ Repeat `check` until every role is there and every pair can be read in both them
 | `ink`, `inkSoft` | Usual text and amounts, supporting text |
 | `accent`, `onAccent` | The next step or the current thing, and the text on it |
 | `success`, `warning`, `danger` | Status text, readable on `ground` and `raised` |
-| `accentInk`, `accentEdge`, `control`, `sunken` | Only when needed: the accent as text, the line around an accent as pale as the ground, the edge of a field, a track or well |
+| `accentInk` | The accent as a small word, a line or an icon. A pale accent, such as orange or yellow, always needs it |
+| `control`, `sunken`, `accentEdge` | Only when needed: the edge of a field, a track or well, a line around an accent as pale as the ground |
 
-Add a role when the product has a job of its own, such as `felt` for the string in hand. Name it after the job, not the color.
+Add a role when the product has a job of its own, such as `slack` for a string still too low. Name it after the job, not the color.
 
 ## Theme file
 

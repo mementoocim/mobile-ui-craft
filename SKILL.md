@@ -33,7 +33,7 @@ One mode leads. It may use the steps of another, and hands over only its own res
 
 ## 1. Find the target
 
-**No app code.** Skip detection. Make a self-contained HTML mockup with fictional content, even when no platform or palette was given. Use the named platform or stay platform-neutral. Do not send a style questionnaire. Never infer a phone OS from the development computer.
+**No app code.** Skip detection. Make a self-contained HTML mockup with fictional content, even when no platform or palette was given. Use the named platform or stay platform-neutral. Do not send a style questionnaire.
 
 **Existing app.** Start at the requested screen and its owning module.
 
@@ -46,11 +46,11 @@ One mode leads. It may use the steps of another, and hands over only its own res
 2. Reconcile its evidence with build targets, imports and the route that renders the screen. Folders alone can be wrappers. Confirm installed versions and minimum OS before selecting APIs. In a monorepo narrow the scan to the app.
 3. Build in the app's own framework and components. Never hand over an HTML mockup when the user asked to change the app. For shared code keep one brand and adapt interactions on each OS. When scoped to one platform, protect the other.
 
-Briefly state the target, the evidence and the design priority. Ask only when an open choice changes the work itself, such as code for a blank project without a platform.
+State the target, the evidence and the design priority. Ask only when an open choice changes the work itself, such as code for a blank project without a platform.
 
 ## 2. Settle the structure before the style
 
-For a new app, a new flow, Premium Design or a Redesign, first open [three to five real screens](references/research.md) for the same job. A fix, or one more screen in an existing app, takes its pattern from the screens around it.
+For a new app, a new flow, Premium Design or a Redesign, first open [three to five real screens](references/research.md) for the same job. Anything else takes its pattern from the screens around it.
 
 Read [design](references/design.md) for new screens, redesigns and concepts. Keep small fixes scoped. Settle the layout note before markup or styling. It needs no approval.
 
@@ -66,7 +66,7 @@ Pressure: what shrinks, wraps or moves below first, and what stays in view. Noth
 -->
 ```
 
-**In an existing app**, put the same four lines in your reply and keep them out of the source. The Shape line can name the existing pattern you kept.
+**In an existing app**, put the same four lines in your reply and keep them out of the source. The Shape line can name the pattern you kept.
 
 ## 3. Settle the look before the build
 
@@ -78,13 +78,13 @@ Read [the look](references/look.md) for new screens, redesigns and concepts. A s
    python3 "<skill>/scripts/close_up.py" strip.png a.html b.html --size 390x420
    ```
 
-2. **Write the look note**, the seven lines from the guide, right below the layout note. An app's own type, colors and parts stay, and the note says how this screen uses them.
+2. **Write the look note**, the seven lines from the guide, right below the layout note. An app's own type, colors and parts stay, and the note says how this screen uses them. Without a palette follow [color](references/color.md): white, near white or near black, and one full color.
 
 ## 4. Build it
 
 - In a mockup, draw the phone's own clock row and gesture bar in the screen's colors, about 6 and 4 percent of its height. Keep content clear of both.
 - Use synthetic records. Keep real documents, private information and credentials out of screenshots. Never send project data to design services by default.
-- Use the [platform guide](references/platforms.md) for framework, adaptive layout, icon, type and motion decisions. Add a package only for a gap you can name, after [the library check](references/research.md#add-a-free-library). No extra skill or service is required.
+- Use the [platform guide](references/platforms.md) for framework, adaptive layout, icon, type and motion decisions. Add a package only for a gap you can name, after [the library check](references/research.md#add-a-free-library).
 - Make the main interaction work with realistic state changes. Respect explicit requests for static work. Label simulations.
 
 ## 5. Look at it under pressure
@@ -98,19 +98,20 @@ python3 "<skill>/scripts/preview_sizes.py" home.html r3.html --tap "#primary-act
 python3 "<skill>/scripts/first_screen.py" home.html
 ```
 
-They show three phone sizes, larger text and the state after the main tap, then list what a small phone or larger text loses or drops, the height pinned parts take, lines a bar cuts, and controls that look like plain text. Bring back what your notes keep in view and every word that left the page, shorten pinned parts to the printed limit, move cut lines clear of the bar, and give those controls an edge, a surface, an underline or an arrow. Add `--dark` for a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask to run it or use the browser tool you have.
+They show three phone sizes, larger text and the state after the main tap, then list what a small phone or larger text loses or drops, the height pinned parts take, lines a bar cuts, and controls that look like plain text. Bring back what your notes keep in view and every word that left the page, shorten pinned parts to the printed limit, move cut lines clear of the bar, and give those controls an edge, an underline or an arrow. Add `--dark` for a dark theme and `--force` to replace earlier renders. If a sandbox blocks the browser, ask, or use the browser tool you have.
 
-For an app with a web build, [`capture_app.py`](references/redesign.md#photograph-it-before-the-first-edit) takes the same pictures. Otherwise use the project's previews, screenshot tests, simulator or emulator.
+For an app with a web build, [`capture_app.py`](references/redesign.md#photograph-it-before-the-first-edit) takes the same pictures. Otherwise use previews, screenshot tests, a simulator or an emulator.
 
-Then work through [the review](references/verify.md). Fix problems at their source and look again. An audit with nothing flagged is not a verdict, so judge the picture too.
+Then work through [the review](references/verify.md). Fix problems at their source and look again. A clean audit is no verdict, so judge the picture too.
 
 ## 6. Finish it
 
-For new screens, redesigns and concepts, make the [finish pass](references/look.md#finish). These show the screen as held, blurred and at twice the size, and count the sizes, tones and corners in use. Compare both with the look note, fix the three places that look cheapest, and go round once more.
+For new screens, redesigns and concepts, make the [finish pass](references/look.md#finish). These show the screen as held, blurred and at twice the size, and count the sizes, tones, corners and color in use. Compare them with the look note, fix the three places that look cheapest, and go round once more.
 
 ```sh
 python3 "<skill>/scripts/close_up.py" finish.png home.html
 python3 "<skill>/scripts/style_census.py" home.html
+python3 "<skill>/scripts/color_balance.py" home.html --capture colors.png
 ```
 
 ## 7. Hand off

@@ -16,6 +16,7 @@ Open the actual screenshots at phone size. Answer each question from what you se
 6. **After the tap.** Did every related value change together? Is there a way back? Does the state after success look designed?
 7. **Awkward record.** Try a long name, a missing image, zero or a failure. Scroll to the last item and check that it clears pinned bars.
 8. **Finish.** Make the [finish pass](look.md#finish). Is each value shown once, where it is needed? Merge the type sizes and accent uses without a job.
+9. **Color.** Run [`color_balance.py`](color.md#check-it) on the page, or on a screenshot of the app. In its gray and its red-green view, can you still tell the main action and every status?
 
 Compare a finished draft with neighboring screens or a reference the user supplied, at the same scale. Look for differences in care: type sizes, optical alignment, crop, density and spacing. Then fix visible failures at their source and capture the same state again.
 

@@ -39,9 +39,9 @@ python3 "<skill>/scripts/scorecard.py" check card.json
 | Criterion | A 2 looks like | A 4 looks like |
 | --- | --- | --- |
 | `first_read` | The main item is largest, but others compete | Blurred, one thing leads, and it is what the person needs now |
-| `composition` | Aligned and even, on one flat ground | Clear areas of tone and size, gaps that follow meaning, density that suits the job |
+| `composition` | Aligned and even, every part as strong as the next | Clear areas of tone and size, gaps that follow meaning, density that suits the job |
 | `type` | Readable, but the levels differ little | A fitting voice, clear jumps between levels, amounts set with care |
-| `color` | One accent on white or gray | Tuned neutrals, an accent with one job, related status colors, a dark theme composed on its own |
+| `color` | Nothing clashes, but color sits on several things, or tints the whole screen | White, gray or near black carries it, one full color leads to the next step, status is small and in words, dark holds as well |
 | `identity` | The logo says whose app it is | One element could belong only to this product, and it makes the task faster |
 | `finish` | No flaw at normal size | Baselines, centering, corners, icons and crops hold at twice the size |
 | `task` | The main task can be finished | The first tap is obvious to someone new, and back and undo work |

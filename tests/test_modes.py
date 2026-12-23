@@ -8,7 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
-from design_tokens import export, load, problems  # noqa: E402
+import color_balance  # noqa: E402
+from design_tokens import contrast, export, load, problems, ramp, theme  # noqa: E402
 import first_screen  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
 import preview_sizes  # noqa: E402
@@ -166,6 +167,47 @@ class System(unittest.TestCase):
     def test_the_new_guides_are_reached_from_the_ones_before(self):
         self.assertIn("design-system.md", read("references/platforms.md"))
         self.assertIn("share one layout", read("references/exploration.md"))
+
+
+class Colors(unittest.TestCase):
+    """White, near white or near black carries a screen, and one strong color says where to look."""
+
+    def test_the_color_guide_is_reached_from_where_colors_are_chosen(self):
+        steps = read("SKILL.md").split("\n## ")
+        self.assertIn("references/color.md", next(step for step in steps if step.startswith("3.")))
+        self.assertIn("color_balance.py", next(step for step in steps if step.startswith("6.")))
+        for guide in ("look.md", "identity.md", "design-system.md"):
+            with self.subTest(guide=guide):
+                self.assertIn("(color.md", read("references/" + guide))
+
+    def test_every_starting_accent_is_strong_and_carries_readable_words(self):
+        found = 0
+        for row in re.findall(r"(?m)^\| .*`#[0-9A-F]{6}`.*\|$", read("references/color.md").split("## Choose the accent")[1].split("\n## ")[0]):
+            for accent in re.findall(r"#[0-9A-F]{6}", row):
+                words = "#FFFFFF" if row.endswith("| White |") else ramp(accent)["17"]
+                with self.subTest(accent=accent, row=row):
+                    self.assertEqual(color_balance.Area(accent, 1).kind, "strong")
+                    self.assertGreaterEqual(contrast(accent, words), 4.5)
+                found += 1
+        self.assertGreater(found, 5)
+
+    def test_guide_and_tool_name_the_same_limits(self):
+        shares = read("references/color.md").split("## The shares")[1].split("\n## ")[0]
+        self.assertIn(f"up to {color_balance.STRONG_MOST}", shares)
+        self.assertIn(f"under {color_balance.SOFT_MOST} percent", shares)
+
+    def test_the_samples_stand_on_a_neutral_ground(self):
+        note = re.search(r"```text\n(World: .*?)\n```", read("references/look.md"), re.S)[1]
+        self.assertRegex(note, r"(?m)^Masses: (white|near white|near black) ground")
+        sample = re.findall(r"(?ms)^```json\n(.*?)^```", read("references/design-system.md"))[0]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tokens.json"
+            path.write_text(sample, encoding="utf-8")
+            tokens = load(path)
+        for name in ("light", "dark"):
+            with self.subTest(theme=name):
+                self.assertEqual(color_balance.Area(theme(tokens, name)["ground"], 60).kind, "neutral")
+                self.assertEqual(color_balance.Area(theme(tokens, name)["accent"], 10).kind, "strong")
 
 
 class Modes(unittest.TestCase):

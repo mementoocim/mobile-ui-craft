@@ -9,10 +9,10 @@ Write it before the markup. In a mockup it is a comment right below the layout n
 ```html
 <!-- Look note
 World: the real thing or place it comes from, the two or three qualities taken from it, and the obvious idea passed over
-Masses: the ground, the second area and the strongest spot, each with its tone, its share of the first screen and what sits on it
+Masses: the 60, the 30 and the 10, each with its color, its share of the first screen and what sits on it
 First read: what the eye lands on, its size and how many times the usual text that is, then what comes second
 Type: how letters are made in the World, the family drawn that way and the one it beat, then each size with its job
-Color: the ground by name, the hue its neutrals share, the accent and its one job, how dark differs
+Color: the accent with its source and its one job, the neutrals mixed from its hue, how dark differs
 Shape and depth: where the light comes from, the corner of each kind of part, what is raised and what is sunk
 Signature: the part made for this product, the data that drives it and what it makes faster
 -->
@@ -24,18 +24,18 @@ One or two sentences a line. A line is finished when it would be wrong for any o
 
 1. List five things this person touches or looks at in that moment: a tool, a surface, something printed, a sign, the light.
 2. Cross out the one a stranger would name first. Every app in the field has it.
-3. Take two or three qualities from one of the rest: how its surface takes light, its lines, how letters are made on it, the colors that always meet there.
+3. Take two or three qualities from one of the rest: its lines, how its edges are made, how letters are made on it, the vivid color everyone there knows.
 
-Qualities go into surface, line, type and color. Layout, navigation and controls stay familiar.
+Qualities go into line, shape, type and the accent. The ground stays white, near white or near black, and layout, navigation and controls stay familiar.
 
 The job screen of an app for piano tuners:
 
 ```text
 World: the open top of an upright: a bronze iron plate, red felt woven through the strings, nickel pins in rows. Passed over: black and white keys
-Masses: bronze ground 60%, a field of felt red 30% for the string in hand, nickel white 6% on "Next string"
+Masses: white ground 60%, light gray 26% under the strings already done, felt red 8% on the string in hand and "Next string"
 First read: "−14" cents at 88 px, 5.2 times the text, then the note, A4
 Type: letters there are cast in the iron. Besley, a heavy slab, beat Saira, which read as a car dashboard. 88 the figure, 22 the note, 17 rows, 14 support
-Color: ground is bronze, neutrals lean to hue 75, ink is brown-black. Nickel white only on the next step. Sharp and flat are words. At night the plate goes deep brown and the felt dims
+Color: fresh felt red is the only color, on the string in hand and the step after it. Grays and ink share its hue so faintly that they read as gray and black. Sharp and flat are words. At night the ground is near black and the red one step lighter
 Shape and depth: work lamp from above. Pins are round, panels have 3 px corners. The string in hand is raised, tuned ones lie flat
 Signature: all 88 notes as one curve of cents above and below true, solid up to the string in hand. It shows where the piano drifts, and a tap goes there
 ```
@@ -50,16 +50,16 @@ Capture both at twice the size. Keep the one that someone in the trade would kno
 
 Blurred, a finished screen still shows two or three areas that differ in tone and size.
 
-- **Plan three.** The ground, a second area and one strong spot. A start is 60, 30 and 10 percent. Half and half suits a comparison, and nine tenths quiet suits reading. Ground and second area are at least 12 points of OKLCH lightness apart.
+- **Plan three.** The ground, a second area and one strong spot, about 60, 30 and 10 percent. Nine tenths quiet suits reading and records. The strong spot may grow to 25 as one solid part.
 - **The strongest tone goes on what matters now**: the current item, the exception or the next step. What is done or normal steps back toward the ground.
-- **One light, from above.** Only the ground may show it, 2 to 4 points lighter toward the light. Buttons, tags and cards are one flat tone. A raised part is one step lighter than what it lies on, with two shadows in the ink's hue, `0 1px 2px` at 12 to 18 percent and `0 10px 28px` at 8 to 14. A sunk part, such as a field or a track, is one step darker with a soft inner edge at the top. In a dark theme a raised part has a 1 px white line at 8 to 12 percent inside its top edge.
+- **One light, from above.** The ground, buttons, tags and cards are each one flat tone. A raised part is one step lighter than what it lies on, with two shadows in the ink's hue, `0 1px 2px` at 12 to 18 percent and `0 10px 28px` at 8 to 14. A sunk part, such as a field or a track, is one step darker with a soft inner edge at the top. In a dark theme a raised part has a 1 px white line at 8 to 12 percent inside its top edge.
 - **Two heights carry a screen**: what lies on the ground, and what is in hand or floats.
 - Separate with space first, then tone, then a line of ink at 10 to 14 percent. A box is for something that moves, opens or belongs together.
 
 ## First read and type
 
 - The first read answers the question inside the user's request. A potter waiting for a kiln asks when it can be opened, not how hot it is. Set it at 2.5 to 5 times the usual text. Everything else shares two or three sizes and two weights.
-- Neighboring levels differ in at least two of size, weight, tone and space.
+- Neighbor levels differ in at least two of size, weight, tone and space.
 - Usual text is 16 or 17, supporting text one size from 13 to 15. Large sizes take a line height of 1 to 1.1 and tracking of −1 to −3 percent.
 - Quiet its neighbors by size, weight and space, and keep their ink full. What can be tapped also has an edge, a surface, an underline or an arrow. What is unavailable keeps its shape and words at 3 to 1, and says why.
 - Set the currency sign and cents at 55 to 65 percent of the figure, in one text run with nothing between them. Use tabular digits and the real minus sign. Units and dates take the supporting size on the figure's baseline.
@@ -69,12 +69,13 @@ Blurred, a finished screen still shows two or three areas that differ in tone an
 
 ## Color
 
-- **Ground.** Its lightness comes from the moment: bright for sun and glare, dark for night and for looking at pictures, in between indoors. Name its color in a word. If the only word is white, gray or cream, mix it again from the World, or write in the note why it has to be.
-- **Neutrals.** Ground, raised, line, second ink and ink share one hue. Ink is a very dark version of it.
-- **Accent.** One color with one job, the next step or the current thing. Links, charts and headings use ink.
-- **Brand color.** One large quiet field, or a few strong points.
-- **Status.** Success, warning and danger take the lightness and strength of the rest of the palette, and always a word.
-- **Dark.** Mix it again for the World at night. The ground keeps its hue, and the accent is lighter and calmer.
+White, near white or near black carries the screen, and one full color says "here". [Color](color.md) has the recipe for a product without a palette or with only a brand color.
+
+- **60 percent ground**, neutral and the same on every screen. A tint, a paint tone or cream over the whole screen is a color, however pale.
+- **30 percent** second surfaces and ink: grays mixed from the accent's hue.
+- **10 percent accent**, vivid and with one job, the next step or the current thing. The brand's color when there is one. On a screen with one answer it may be a solid card or header, up to 25 percent.
+- **Status** has its own colors, small, on the item concerned and always with a word. What is fine stays gray.
+- **Dark** is mixed again from near black. The accent keeps its hue, a little lighter.
 
 ## Shape and action
 
@@ -93,16 +94,16 @@ One part shows this product's data in a form made for the job. It makes the task
 
 ## Pictures and icons
 
-When people choose by looking, as with places, food and films, use real photographs: supplied ones first, then public domain or CC0 pictures from Wikimedia Commons or Openverse. Read the license on the picture's own page, shift the tones toward the palette, embed the file and name the source in the hand-off. A crop keeps the subject whole, head and hands too, or the picture gives way. Without one, keep a labeled place of the right size.
+When people choose by looking, as with places, food and films, use real photographs: supplied ones first, then public domain or CC0 pictures from Wikimedia Commons or Openverse. Read the license on the picture's own page, give them one brightness and contrast, embed the file and name the source in the hand-off. A crop keeps the subject whole, head and hands too, or the picture gives way. Without one, keep a labeled place of the right size.
 
 Icons come from one family, with strokes as heavy as the text's stems, and only where words need help.
 
 ## Finish
 
-After the pressure renders, run both commands of [step 6](../SKILL.md#6-finish-it). In an app, enlarge a screenshot instead.
+After the pressure renders, run the commands of [step 6](../SKILL.md#6-finish-it). In an app, enlarge a screenshot instead.
 
 1. **Blurred.** Are there two or three areas, and is the strongest one what matters now?
-2. **Counts against the note.** Compare the first read's size, the share of each tone, the corners and the families. Where they differ, change the screen or the note.
+2. **Counts against the note.** Compare the first read's size, the 60, 30 and 10, the corners and the families. Where they differ, change the screen or the note.
 3. **Twice the size.** Write down the three places that look cheaper than a finished app, in terms someone could measure: "the 13 px label sits 3 px under the figure's baseline", "the arrow hangs 9 px below its amount". Take one of the three from what a finished app for such a job does better.
 4. Fix them, capture again and go round once more. If sizes or gaps changed, repeat the pressure renders.
 

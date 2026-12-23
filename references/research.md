@@ -61,6 +61,7 @@ Free also means no key, no trial and no watermark. Install the version that fits
 
 - [Apple Design Resources](https://developer.apple.com/design/resources/) and [Android UI Design](https://developer.android.com/design/ui/mobile) for official kits and sizes.
 - [Mobbin](https://mobbin.com/) and [Lazyweb](https://www.lazyweb.com/) for flows of consumer apps. Search them by app or by flow.
+- [Figma Community](https://www.figma.com/community/mobile-apps) for free app files, in a browser. It turns programs away, so ask the user for a picture of the file they like, and read the license on its page.
 - [Android Skills](https://github.com/android/skills), [SwiftUI Expert](https://github.com/AvdLee/SwiftUI-Agent-Skill) and [Expo Skills](https://github.com/expo/skills) for ways to build something in one framework. Check them against the official documents and the installed version.
 - [Bryl Lim's livestream](https://www.youtube.com/watch?v=bH-hSIvMOek), for people: it shaped this skill's short rounds of looking and fixing.
 
