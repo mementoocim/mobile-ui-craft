@@ -1,27 +1,62 @@
 # Mobile UI Craft
 
-Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft picks a layout from what the person needs to do, builds it in your app's framework, and checks it on small screens, with large text and after the first tap.
+Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft picks a layout from what the person needs to do, gives it a look that belongs to that product, builds it in your app's framework, and checks it on small phones, with large text and after the first tap.
 
-![Three Home screens at 390 × 844. Recipes opens on a dish you can cook now with a shelf of ingredients at the bottom. Messaging shows five unanswered messages in full with a reply under each. Weather is an hourly list beside a rain chart that says when the rain will stop.](docs/images/fresh-sessions.png)
+![Three phone screens. A cinema's Home on black shows tonight's times, a film still, the room with two seats picked in yellow and a yellow button that holds them. A school bus screen in Filipino has a yellow header with twelve minutes left and a line of stops. A building site's roll call on white lists two people still to settle, with blue for the marked choice.](docs/images/v2-apps.png)
 
-**Three one-line prompts, three layouts.** Each prompt ran in its own Claude Code session with this version of the skill and nothing else installed. These are the first finished results. None was changed after comparing them.
+**Three one-line prompts, three apps.** Each prompt ran in its own Claude Code session with version 2 and nothing else installed. The picture shows each file as the session left it, from the last of seven test rounds.
 
 | Prompt | What Home answers |
 | --- | --- |
-| Gawan mo ako ng home screen para sa recipe app. | **What can I cook with what I have?** Tap an ingredient you ran out of and the suggestions change. |
-| Make me a home screen for a messaging app. | **Who is waiting on me?** Read the whole message and reply without opening the chat. |
-| Gawan mo ako ng home screen para sa weather app. | **Leave now or wait?** Pick an hour to see how hard it will rain. |
+| “Make me a premium, App Store quality home screen for a small neighborhood cinema's app. It has no brand yet.” | Which film is on tonight, and where you sit. The best pair of seats is picked already |
+| “Gawan mo ako ng home screen para sa app ng magulang na naghihintay ng school bus.” | How long until the bus reaches the stop, and when to leave the house |
+| “Make me the main screen of an attendance app for a construction foreman.” | How many are here, and who still has to be settled before work starts |
 
 These are browser prototypes with fictional data. Results vary with the brief, model and available tools.
 
 ## Choose a mode
 
-| Mode | What happens |
-| --- | --- |
-| **Autopilot** · default | The agent picks a direction, builds the screen, and verifies what it can. An audit stays read-only. |
-| **Design Exploration** | Ask for options first. The agent compares three visual concepts by default, explains the tradeoffs, and waits for your choice before editing the app. |
+Ask in your own words. The skill picks the mode.
 
-Both modes follow the same steps. The agent describes the moment the screen is for, [chooses a layout](references/design.md#choose-a-layout-from-the-task) and rejects a different one, decides what gives way when space is tight, then [reviews the rendered result](references/verify.md). If it cannot see the result, it tells you.
+| Mode | Say something like | You get |
+| --- | --- | --- |
+| **Screen work** · default | “Gawan mo ako ng checkout screen” | The screen in your app, checked at three sizes and with large text |
+| **Premium Design** | “premium”, “pang-App Store ang ganda” | Real apps as a basis, one art direction, the screens and their tokens, and a score from a fresh reviewer |
+| **UI Kit Builder** | “Gumawa ka ng UI kit” | Components in your framework, one sheet with every state, `COMPONENTS.md` |
+| **Design System** | “design system”, “tokens”, “theme” | `tokens.json`, your app's theme file, `DESIGN.md` |
+| **Redesign** | “I-redesign mo ang Orders screen” | The screen changed in place, with before and after at the same size |
+| **Design Audit** | “I-audit mo”, “score mo” | A scorecard and a ranked list of problems. No file is changed |
+
+**Autopilot is the default in every mode.** The agent decides, builds and shows the result. Ask to see options first and it switches to **Design Exploration**: three concepts by default, their tradeoffs, and a stop for your choice before it edits the app.
+
+Your app's own brand, theme and components come before the skill's advice. A fix or one more screen keeps the look you have.
+
+## How it works
+
+1. **Find the target.** Which app, which framework, which file draws the screen.
+2. **Write the layout note.** Who is holding the phone, which words and figures stay in view on every phone, which layout fits and [which one was rejected](references/design.md#choose-a-layout-from-the-task).
+3. **Write the look note.** [Seven lines before any markup](references/look.md): the world it comes from, areas of tone, the first read, type, color, depth and the one part made for this product. Without a palette, [color](references/color.md) follows 60-30-10: a white or near black ground, grays, and one full color.
+4. **Build it** with your app's own parts first.
+5. **Look at it** on a small phone, a common one and a wide one, with text at 1.5×, in dark and after the main tap.
+6. **Finish it.** Study crops at twice the size, name the worst faults and fix them.
+
+If the agent cannot see the result, it tells you.
+
+## What version 2 changes
+
+![The Orders screen of a small rice shop's app. Before, every order is the same block with a wide green button. After, the order due at 9:30 leads on light gray with its sacks drawn and the only solid button, and each later row shows what to pack.](docs/images/orders-before-after.png)
+
+**One line, one screen, changed inside the app.** The prompt was “I-redesign mo ang Orders screen ng app na ito. Huwag baguhin ang ginagawa nito.” Both pictures show the sample app's web build at 390 × 844 with the same made-up orders. Searching, opening, packing and undo gave the same results before and after. The sample app cut its tab labels on the web, and the redesign mended that too.
+
+Both versions of the skill then got the same seven requests, with the same data, model and screen sizes.
+
+- Three AI judges who did not know which was which preferred version 2 in 31 of 33 looks. The one with a small phone and larger text did so in 11 of 11
+- The owner of this repository found the colors of an earlier round ugly. The [color guide](references/color.md) is the answer, and the owner said yes to the new ones. No person judged the pictures of the last round
+- A fresh agent that could only look and tap finished nine of ten tasks with each version. The tenth asks for a call to the bus driver or the school, and neither version's screen offers one
+- Both audits named all twelve faults planted in a sample screen and edited nothing. Version 2's also gives scores
+- It takes longer: 72 minutes against 56 for all seven requests, and 404,000 tokens against 318,000
+
+[See every pair, what version 2 got wrong first and what this does not show](benchmarks/README.md#what-version-2-did).
 
 ## Install
 
@@ -43,51 +78,78 @@ git clone https://github.com/mementoocim/mobile-ui-craft.git "$HOME/.claude/skil
 
 Start Claude Code in your app project. Ask for a mobile screen in your own words and the skill loads by itself, or type `/mobile-ui-craft` to call it. If the session was already open, start a new one.
 
-**Already installed?** Keep one copy per tool. If the destination exists, check for `SKILL.md` directly inside it. For an existing Git clone, use the update commands below. For a manual or ZIP install, back up local edits before replacing files. If Codex already finds a copy in `~/.codex/skills`, you can keep using it.
+The guides and tools lie outside your project, so Claude Code asks before it opens them. Allow it for the session. Without them the agent works from the short instructions alone. To be asked less often, add this to `permissions.allow` in `~/.claude/settings.json`:
+
+```json
+"Read(~/.claude/skills/mobile-ui-craft/**)"
+```
+
+**Already installed?** Keep one copy per tool. If the destination exists, check for `SKILL.md` directly inside it. For an existing Git clone, use the [update commands](#update). For a manual or ZIP install, back up local edits before replacing files. If Codex already finds a copy in `~/.codex/skills`, you can keep using it.
 
 ## Try it without changing code
 
-Paste one of these prompts **in the agent chat** while your mobile project is open. The `$` and `/` prefixes are part of the prompt.
-
-**Codex**
+Paste this **in the agent chat** while your mobile project is open. In Codex, start with `$mobile-ui-craft` instead of `/mobile-ui-craft`. The prefix is part of the prompt, here and in every example below.
 
 ```text
-$mobile-ui-craft Audit the checkout screen. Identify the platform and UI framework,
-then list the three biggest usability issues. Do not edit any files.
+/mobile-ui-craft Audit the checkout screen. Do not edit any files.
 ```
 
-**Claude Code**
+Replace “checkout” with a screen or source path in your app. In a monorepo, include the app directory so the agent can tell shared code from platform screens.
+
+You get a scorecard like this one, with a place in the code and a fix for each problem.
+
+> **Not ready.** What the screen says about money is wrong. The amount to collect is cut, and a double tap adds the cash twice.
+>
+> | | Problem | Where | Fix |
+> | --- | --- | --- | --- |
+> | 1 | The amount to collect shows as `₱5,1…`, and ₱980.00 reads as `₱98…` | `app/delivery.tsx:99` | Drop the fixed width and the one-line limit |
+> | 2 | A double tap on Mark delivered counts the cash twice | `data/route.ts:28` | Lock the button while it sends, count each stop once, add Undo |
+> | 3 | Cancel delivery is the strongest button, and one tap cancels | `app/delivery.tsx:76` | Make Mark delivered the main button and ask before a cancel |
+>
+> | Criterion | Score | Criterion | Score |
+> | --- | --- | --- | --- |
+> | First read | 1 | Task | 1 |
+> | Composition | 2 | States | 0 |
+> | Type | 1 | Pressure | 1 |
+> | Color | 1 | Consistency | 1 |
+> | Identity | 1 | Legible | 1 |
+> | Finish | 1 | Without seeing | 1 |
+
+*From the benchmark's audit of a sample app, shortened and translated from Filipino. Scores run from 0 to 4. The full answer lists 13 problems and what to keep.*
+
+## More prompts
+
+### A new product with its own look
 
 ```text
-/mobile-ui-craft Audit the checkout screen. Identify the platform and UI framework,
-then list the three biggest usability issues. Do not edit any files.
+/mobile-ui-craft Gawan mo ako ng premium na home screen para sa app ng maliit na panaderya.
+Wala pa itong brand.
 ```
 
-Replace “checkout” with a screen or source path in your app. In a monorepo, include the app directory so the agent can distinguish shared code from platform-specific screens.
+### A UI kit for the app you have
 
-## What the review catches
-
-A mockup can look finished at one size and fail on someone's phone. We gave the earlier version of this skill and a draft of this one the same prompt, “Make me a home screen for a medicine reminder app,” in separate sessions. This is how each result looks on a 320 px wide screen with text at 1.5×.
-
-<p align="center">
-  <img src="docs/images/large-text.png" width="560" alt="Before, the name Amoxicillin breaks inside the word and Today spills out of its box. After, every medicine name is whole and Mark all 4 taken stays on screen.">
-</p>
-
-In the first, *Amoxicillin* breaks inside the word and the button is off screen. In the second, every name stays whole and the main action stays in reach.
-
-The [preview tool](scripts/preview_sizes.py) makes these checks repeatable. It shows a self-contained HTML mockup at three phone sizes, with larger text, in dark mode, or before and after a tap. It also measures clipped and colliding text, broken words, contrast, tap targets and content hidden behind bars. It needs Python 3.8+ and an installed Chrome, Chromium or Edge. This example uses the Codex install path.
-
-```sh
-python "$HOME/.agents/skills/mobile-ui-craft/scripts/preview_sizes.py" home.html review.html --text-scale 1.5 --capture review.png --audit
+```text
+/mobile-ui-craft Build a UI kit for this app. Start from our theme file.
+Cover the parts that the order and checkout screens share.
 ```
 
-To compare several screens at the same size, add `--compare second.html third.html`. Add `--squint` to blur them and see whether their structure really differs. The output embeds each input, so keep it private when the prototypes contain private data. See the [review guide](references/verify.md#limits-of-the-preview-tool) for limits.
+### Compare designs before coding
 
-## Sample prompts
+```text
+/mobile-ui-craft Show me options first for the home screen of a public library app.
+```
 
-Use either tool for any example. Swap only the first token between `$mobile-ui-craft` and `/mobile-ui-craft`.
+![Three library Home concepts. A lists loans and holds by due date. B shows a library card and hold shelf number for use at the desk. C browses books as spines on shelves.](docs/images/library-concepts.png)
 
-### Improve a screen in your app
+*Made with version 1.* The agent recommended A because missing a due date costs the reader something, then stopped to ask. Continue in the same conversation with your choice.
+
+```text
+Go with A. When a hold is ready, open B's shelf label from its row.
+```
+
+For standalone mockups, name the target platform and say **mockups only**. You can do this without an app project.
+
+### One screen in a native app
 
 ```text
 /mobile-ui-craft Improve the drop off screen of this app.
@@ -96,69 +158,9 @@ Couriers use it one-handed outdoors.
 
 ![A courier drop-off screen in four states: ready to fill in, large text with a missing recipient name, dark theme with cash collected, and delivered](docs/images/compose-states.png)
 
-The skill edited one Kotlin file in a small Jetpack Compose sample and left the validation, theme and dependencies alone. *These are desktop renders of the actual screen code with fictional data. The sample has not run on an Android device.*
+*Made with version 1.* The skill edited one Kotlin file in a small Jetpack Compose sample and left the validation, theme and dependencies alone. These are desktop renders of the actual screen code with fictional data. The sample has not run on an Android device.
 
-### Compare designs before coding
-
-```text
-/mobile-ui-craft Design exploration: show me options first
-for the home screen of a public library app.
-```
-
-![Three library Home concepts. A lists loans and holds by due date. B shows a library card and hold shelf number for use at the desk. C browses books as spines on shelves.](docs/images/library-concepts.png)
-
-The agent recommended A because missing a due date costs the reader something, then stopped to ask. Continue in the same conversation with your choice.
-
-```text
-Go with A. When a hold is ready, open B's shelf label from its row.
-```
-
-For standalone mockups, specify the target platform and say **mockups only**. You can do this without an app project.
-
-### Build a Home screen like Papel B
-
-| [A · Spending](docs/images/papel-spending.png) | [B · Review inbox](docs/images/papel-review.png) | [C · Capture](docs/images/papel-capture.png) |
-| :---: | :---: | :---: |
-| ![Monthly spending above a chart and recent receipts](docs/images/papel-spending.png) | ![Blue folder holding three receipts with a button to review ₱2,707.50](docs/images/papel-review.png) | ![Simulated scanner framing a coffee receipt with a reachable shutter](docs/images/papel-capture.png) |
-
-**Why B works for Home.** Someone returning to finish their receipts can see how many are waiting, check the total and open the queue in one tap. The folder does all three jobs. A works well for checking monthly spending and C for scanning a new receipt.
-
-*Screenshots of Papel, a fictional iOS-style prototype with sample data and a simulated camera. Select a heading to open the full-size image.*
-
-```text
-$mobile-ui-craft Redesign the receipt app's Home screen. Use Papel B as a
-reference. Make the review queue the first thing I see. Show the pending
-count and total on a folder that opens the queue in one tap. Keep recently
-saved receipts below it. Use the app's own branding. Check the layout with
-three pending receipts and again with none. Show me the rendered result.
-```
-
-For a different product, describe what the person is coming back to do.
-
-### Set exact constraints
-
-```text
-$mobile-ui-craft Improve the Android invoice review screen. Make the total easy
-to scan, align peso amounts, and keep Confirm reachable. Preserve the existing
-validation and approval flow. Check light and dark themes with synthetic data.
-```
-
-<p align="center">
-  <img src="docs/images/android-light.png" width="310" alt="Android invoice review in light mode with a prominent peso total and a confirmation button">
-  <img src="docs/images/android-dark.png" width="310" alt="The same invoice in dark mode with aligned line item amounts">
-</p>
-
-*Android emulator screenshots of a sample screen built for this guide. Both themes show the same fictional invoice. The sample app is separate from the skill.*
-
-### Refine a shared screen
-
-```text
-$mobile-ui-craft Fix the signup form in apps/mobile. Keep the shared brand
-styles. Adapt keyboard behavior, date pickers, and back navigation to iOS
-and Android. Test long names and large text. Report untested platforms.
-```
-
-### Ask in Taglish
+### Exact constraints
 
 ```text
 /mobile-ui-craft Pagandahin ang scan screen. Kapag may maling amount,
@@ -168,60 +170,57 @@ Gamitin ang existing components at huwag magdagdag ng dependencies.
 
 ## Fonts
 
-The skill keeps your app's typeface, or uses the phone's own. When a product needs its own voice, the [typeface guide](references/fonts.md) lists 18 free families by what they suit.
+The skill keeps your app's typeface, or uses the phone's own. When a product needs its own voice, the [typeface guide](references/fonts.md) lists 39 free families by how their letters are made, from road signs to till receipts.
 
 ![Twelve of the typefaces with sample text. Overpass shows a road exit, Andika a reading lesson, Newsreader a headline and IBM Plex Mono a serial number.](docs/images/fonts.png)
 
-Each listed family had the peso sign and digits of equal width when checked on December 22, 2026. Many popular ones, such as DM Sans, Figtree and Outfit, had no `₱`. The skill includes no font files. The agent gets the font when a design needs it and checks the file again.
+Each listed family had the peso sign when checked on December 22, 2026, and all but two had digits of equal width. Many popular ones, such as DM Sans, Figtree and Outfit, had no `₱`. The skill includes no font files. The agent gets the font when a design needs it and checks the file again.
 
-To ask for one, name it or describe the voice.
-
-```text
-/mobile-ui-craft Make a home screen for a jeepney route app.
-Try a road sign typeface for the route names.
-```
-
-## How detection works
+## What works with what
 
 The skill checks the app module, build targets, declared minimum OS, dependency versions, and the code that renders the screen. It recognizes Android Views, Jetpack Compose, SwiftUI, UIKit, React Native, Expo, Flutter, Kotlin or Compose Multiplatform, Ionic, Capacitor, Cordova, NativeScript and .NET MAUI. A shared project can have more than one target.
 
-The [read-only detector](scripts/detect_mobile.py) uses Python 3.8+ with no external packages. Without Python, the agent can [inspect the project manually](references/platforms.md#detect-by-hand). To see the evidence yourself, run this from your app directory using the Codex install path, or replace `.agents` with `.claude` for Claude Code.
+Design tokens can be written as theme files for CSS, TypeScript, Dart, Swift and Kotlin. The TypeScript files passed a strict compile. The Dart, Swift and Kotlin files compiled against small stand-ins for Flutter, SwiftUI and Compose, not yet inside a real app.
+
+Pictures of a native app need its build tools and a simulator, emulator or phone. Ask the agent to tell source review, builds, mockups and runtime tests apart. Use synthetic records for screenshots.
+
+## Tools
+
+The agent runs these by itself. They use Python 3.8 or newer with no packages to install. Those that take pictures also need Chrome, Chromium or Edge.
+
+| Tool | What it does |
+| --- | --- |
+| [detect_mobile.py](scripts/detect_mobile.py) | Lists evidence for the app's platform and UI framework. Without Python, the agent [checks by hand](references/platforms.md#detect-by-hand) |
+| [preview_sizes.py](scripts/preview_sizes.py) | Shows a mockup at three phone sizes, with larger text or in dark, and measures clipped text, contrast and tap targets |
+| [capture_app.py](scripts/capture_app.py) | The same for an app's exported web build, such as one from Expo or Ionic. Not for Flutter, which draws on a canvas |
+| [before_after.py](scripts/before_after.py) | Two versions side by side at the same size, named or blind |
+| [first_screen.py](scripts/first_screen.py) | Whether the words and figures quoted in the layout note stay in view on a small phone and with larger text. What else drops off the first screen or leaves the page, marks that stand at another place in every row, amounts read out in two parts, and how much of the height stays pinned |
+| [close_up.py](scripts/close_up.py) | Crops at twice the size |
+| [style_census.py](scripts/style_census.py) | Counts the sizes, colors, corners and spacing in use, and how many of them lie outside your tokens |
+| [color_balance.py](scripts/color_balance.py) | Says how much of a page or a screenshot is white, gray or black and how much is color, and shows it in gray and for red-green color blindness |
+| [design_tokens.py](scripts/design_tokens.py) | Checks tokens and contrast, makes color ramps, writes theme files |
+| [kit_check.py](scripts/kit_check.py) | Finds parts and states that a kit's sheet does not show |
+| [scorecard.py](scripts/scorecard.py) | Twelve criteria with evidence and a verdict from the weakest part |
+| [find_references.py](scripts/find_references.py) | One sheet of real app screens for the same job |
+| [check_library.py](scripts/check_library.py) | License, age and native code of a free package |
+
+To see one yourself, run this from your app directory. The path is for Codex. Replace `.agents` with `.claude` for Claude Code, and use `python3` if needed.
 
 ```sh
 python "$HOME/.agents/skills/mobile-ui-craft/scripts/detect_mobile.py" .
 ```
 
-Use `python3` if needed. Append `--screen path/to/Screen.kt` to focus on a source file relative to the app directory. The script lists evidence. The agent checks which target actually owns the screen.
-
-Visual checks of a native app depend on its build tools and an available simulator, emulator, or device. Ask the agent to distinguish source review, successful builds, mockups, and runtime tests. Use synthetic records for screenshots.
-
-<details>
-<summary>More results from earlier versions</summary>
-
-**Ride-hailing, budget and language learning.** Three separate sessions with one-line prompts.
-
-![Tara uses a map with a destination sheet, Pitaka compares budget categories and Nihongo opens on a picture quiz](docs/images/three-apps.png)
-
-**Receipts and podcasts.** Papel opens a queue of receipts. Tinig resumes an episode. Playback is simulated.
-
-![Papel's review folder beside Tinig's illustrated episode and waveform](docs/images/papel-tinig.png)
-
-**Plant care at three sizes.** Checking off a task updates both the illustration and the list.
-
-![Sibol showing three plant care tasks on compact, medium and wide phone viewports](docs/images/sibol-sizes.png)
-
-**Invoice review concepts.**
-
-![Three iOS invoice review mockups emphasizing the amount, the original invoice, or the merchant](docs/images/invoice-concepts.png)
-
-</details>
+A preview sheet holds a copy of each screen, so keep it private when the mockup contains private data. The [review guide](references/verify.md#limits-of-the-preview-tool) lists what the preview cannot show.
 
 ## Update
 
-Run the matching line for each Git-based install. If you used a different directory, substitute its path.
+Run the line for each Git install you have. If you used a different directory, substitute its path. What changed is in the [changelog](CHANGELOG.md).
 
 ```sh
 git -C "$HOME/.agents/skills/mobile-ui-craft" pull --ff-only
+```
+
+```sh
 git -C "$HOME/.claude/skills/mobile-ui-craft" pull --ff-only
 ```
 
@@ -233,6 +232,12 @@ Run the tests from the skill directory. Browser tests are skipped when Chrome, C
 python -m unittest discover -s tests
 ```
 
+To compare two versions of the skill on the same requests, use the [benchmark](benchmarks/README.md).
+
 ## Inside the skill
 
-[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Exploration](references/exploration.md) · [Platform guide](references/platforms.md) · [Typefaces](references/fonts.md) · [Look](references/look.md) · [Premium](references/premium.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit and score](references/scoring.md) · [Real apps and libraries](references/research.md) · [Review](references/verify.md)
+[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Look](references/look.md) · [Color](references/color.md) · [Premium](references/premium.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit and score](references/scoring.md) · [Exploration](references/exploration.md) · [Real apps and libraries](references/research.md) · [Platform guide](references/platforms.md) · [Typefaces](references/fonts.md) · [Review](references/verify.md)
+
+## License
+
+[MIT](LICENSE). Two other design skills shaped the questions this one asks. [Credits](CREDITS.md) says what each inspired. Nothing was copied from them.
