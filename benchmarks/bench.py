@@ -240,9 +240,9 @@ def run(out, model, jobs, effort="high", claude="claude", only=()):
         return [name for name, ok in zip(todo, pool.map(one, todo)) if ok]
 
 
-def tall_sheet(source):
-    """A sheet whose frame reports how tall the page is, in place of the audit."""
-    before, preview_sizes.AUDIT_SCRIPT = preview_sizes.AUDIT_SCRIPT, Path(__file__).with_name("height.js")
+def page_sheet(source):
+    """A sheet whose frame reports the page's height and letters, in place of the audit."""
+    before, preview_sizes.AUDIT_SCRIPT = preview_sizes.AUDIT_SCRIPT, Path(__file__).with_name("page.js")
     try:
         return preview_sizes.comparison([("screen", source)], (PHONE,))
     finally:
@@ -266,11 +266,12 @@ def built(workspace, target):
     return None if (target / "index.html").is_file() else done.stdout.decode("utf-8", "replace").strip()[-300:]
 
 
-def look(reports, areas):
+def look(reports, areas, letters):
     """The three things that make two apps feel alike: typeface, accent and the usual corner. A white ground is no trait."""
     found, strong = style_census.findings(reports), color_balance.families(areas)
     corners = [value for value in found["corners"] if value != "full"]
-    return {"typeface": (found["families"] or [""])[0], "accent": strong[0][0] if strong else "none", "corner": (corners or [""])[0]}
+    return {"typeface": (found["families"] or [""])[0], "letters": letters, "accent": strong[0][0] if strong else "none",
+            "corner": (corners or [""])[0]}
 
 
 def token_file(workspace):
@@ -332,8 +333,8 @@ def collect(out, jobs=4):
             server.server_close()
 
     with ThreadPoolExecutor(jobs) as pool:
-        heights = pool.map(lambda sheet: photograph(sheet, PHONE), [tall_sheet(source) for source in pages.values()])
-        tall = {where: min((report or {"height": 0})["height"], TALLEST) for where, report in zip(pages, heights)}
+        measured = dict(zip(pages, pool.map(lambda sheet: photograph(sheet, PHONE) or {}, [page_sheet(source) for source in pages.values()])))
+        tall = {where: min(report.get("height", 0), TALLEST) for where, report in measured.items()}
         shots = [(where, case, preview_sizes.comparison([("screen", source)], (size,), text_scale=scale, dark=dark), size)
                  for where, source in pages.items() for case, (size, scale, dark) in CASES.items()]
         shots += [(where, "whole", preview_sizes.comparison([("screen", source)], ((PHONE[0], tall[where]),)), (PHONE[0], tall[where]))
@@ -351,7 +352,8 @@ def collect(out, jobs=4):
         files = [out / name / path for path in briefs[one["brief"]]["outputs"].values() if (out / name / path).is_file()]
         if files:
             reports, tokens = style_census.measure(files), token_file(out / name)
-            one["look"] = look(reports, [area for seen in areas.values() for area in seen or []])
+            letters = next((report.get("letters") for (run, _), report in measured.items() if run == name), None)
+            one["look"] = look(reports, [area for seen in areas.values() for area in seen or []], letters)
             one["styles"] = {kind: value for kind, value in style_census.findings(reports, tokens).items() if kind != "outside"}
     (out / "collected.json").write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return json.loads((out / "collected.json").read_text(encoding="utf-8"))
@@ -463,15 +465,22 @@ def summary(out, picks, only=()):
     return result
 
 
+def shared(trait, one, other):
+    """An app can give its font any name, so letters of the same widths are the same typeface too."""
+    a, b = one.get("letters"), other.get("letters")
+    if trait == "typeface" and a and b and a.keys() == b.keys() and all(abs(a[letter] - b[letter]) < 3 for letter in a):
+        return True
+    return bool(one[trait]) and str(one[trait]).lower() == str(other[trait]).lower()
+
+
 def alike(apps):
     """Every two apps that share more than one of typeface, accent and corner."""
     lines, names = [], sorted(apps)
     for i, one in enumerate(names):
         for other in names[i + 1:]:
-            a, b = apps[one], apps[other]
-            shared = [trait for trait in ("typeface", "accent", "corner") if a[trait] and str(a[trait]).lower() == str(b[trait]).lower()]
-            if len(shared) > 1:
-                lines.append(f"{one} and {other}: {', '.join(shared)}")
+            traits = [trait for trait in ("typeface", "accent", "corner") if shared(trait, apps[one], apps[other])]
+            if len(traits) > 1:
+                lines.append(f"{one} and {other}: {', '.join(traits)}")
     return lines
 
 

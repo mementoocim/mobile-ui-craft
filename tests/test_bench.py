@@ -203,8 +203,16 @@ class Collected(unittest.TestCase):
         one = self.found["a1a1a1"]
         self.assertEqual((one["arm"], one["brief"], one["minutes"], one["output_tokens"]), ("old", "shop", 3.5, 700))
         self.assertEqual(set(one["audit"]["home"]), set(bench.CASES))
-        self.assertEqual(one["look"], {"typeface": "Georgia", "accent": "green", "corner": "14px"})
+        self.assertEqual({trait: one["look"][trait] for trait in ("typeface", "accent", "corner")},
+                         {"typeface": "Georgia", "accent": "green", "corner": "14px"})
         self.assertEqual(json.loads((self.out / "collected.json").read_text()), self.found)
+
+    def test_the_letters_of_the_main_typeface_are_measured(self):
+        """An app can give its font any name, so the widths of its letters say which one it is."""
+        old, new = (self.found[name]["look"]["letters"] for name in ("a1a1a1", "b2b2b2"))
+        self.assertLessEqual(set("0123456789"), set(old))
+        self.assertTrue(all(200 < width < 1100 for width in old.values()), old)
+        self.assertEqual(old, new)
 
     def test_the_colors_of_the_first_screen_are_counted_from_its_picture(self):
         white, cream = self.found["a1a1a1"]["color"], self.found["b2b2b2"]["color"]
@@ -325,6 +333,12 @@ class Alike(unittest.TestCase):
                 "cinema": {"typeface": "archivo", "accent": "blue", "corner": "4px"},
                 "crew": {"typeface": "Overpass", "accent": "red", "corner": "12px"}}
         self.assertEqual(bench.alike(apps), ["bus and cinema: typeface, accent"])
+
+    def test_a_typeface_under_another_name_is_still_the_same(self):
+        apps = {"bus": {"typeface": "Bus", "letters": {"0": 560, "1": 480, "a": 610}, "accent": "yellow", "corner": "6px"},
+                "cinema": {"typeface": "Jost", "letters": {"0": 560, "1": 480, "a": 540}, "accent": "yellow", "corner": "4px"},
+                "crew": {"typeface": "Overpass", "letters": {"0": 561, "1": 480, "a": 610}, "accent": "yellow", "corner": "8px"}}
+        self.assertEqual(bench.alike(apps), ["bus and crew: typeface, accent"])
 
     def test_two_apps_without_a_color_are_alike_in_that(self):
         apps = {"bus": {"typeface": "Archivo", "accent": "none", "corner": "12px"},
