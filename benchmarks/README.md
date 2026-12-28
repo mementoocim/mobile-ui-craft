@@ -385,3 +385,18 @@ The guides for a new screen are the ones compared here, apart from one command t
 - The looks were judged by the first view of each screen, before any scrolling.
 - The designs are mockups in a browser. Nothing here ran on a phone, and Codex was not used.
 - The judges know the shipped brands. Some of those pictures come from an app store, and two of the apps look dated.
+
+## The mended guide on three requests
+
+Written on December 28, 2026, while the three sessions ran and before anybody saw a result.
+
+Three changes answer the causes above ([`d2ef1d4`](https://github.com/mementoocim/mobile-ui-craft/commit/d2ef1d4)). The second reader gets the mended picture and says which of its points still stand. The first view ends on a whole part. A mockup uses the browser's own buttons, fields and dialogs, and its screens share their data. They are tried once on each of the three requests that the first version 3 did not win: `chairs`, `checkout` and `comedy`.
+
+Six judges for each request see version 2.0, the first version 3 and the mended one, in every order and with the same question as before. The changes helped if
+
+1. in at least two of the three requests more than half of the looks prefer the mended version to 2.0,
+2. its average score for use is not more than 0.2 below that of the first version 3,
+3. it finishes all six errands, as the first version 3 did,
+4. axe-core finds no serious or critical fault on its six screens that is still one after looking.
+
+This is weaker evidence than ten new requests. The three are known by now, and the changes were made with their faults in mind. The owner decides about the release.
