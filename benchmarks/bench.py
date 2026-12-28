@@ -554,7 +554,11 @@ def main():
         print(f"{len(found)} runs in {out / 'collected.json'}" + "".join(f"\nNOT CHECKED: {line}" for line in silent))
         return 3 if silent else 0
     if args.step == "pairs":
-        print(pairs(out, args.seed))
+        blind = pairs(out, args.seed)
+        if not json.loads((out / "blind-key.json").read_text()):
+            print("No pair. A pair is one screen that exactly two versions made.", file=sys.stderr)
+            return 3
+        print(blind)
         return 0
     if args.step == "judge":
         picks = judge(out, args.model, args.second, args.jobs)

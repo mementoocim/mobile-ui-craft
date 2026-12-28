@@ -19,9 +19,9 @@ The old screen cannot be photographed once it is gone. Fix the data, the date an
 - **An app with a web build.** Export it to a folder outside the project and keep that folder. Expo: `npx expo export --platform web --output-dir <scratch>/before`. Ionic and Capacitor: the project's own build command. Is a screen still loading in the picture? Add `--wait` and the seconds it needs.
 
   ```sh
-  python3 "<skill>/scripts/capture_app.py" before /orders before.png --sizes 390x844
-  python3 "<skill>/scripts/capture_app.py" before /orders before-large.png --sizes 390x844 --text-scale 1.5
-  python3 "<skill>/scripts/capture_app.py" before /orders before-tap.png --sizes 390x844 --tap "[aria-label='Mark packed']"
+  python3 "<skill>/scripts/capture_app.py" before orders before.png --sizes 390x844
+  python3 "<skill>/scripts/capture_app.py" before orders before-large.png --sizes 390x844 --text-scale 1.5
+  python3 "<skill>/scripts/capture_app.py" before orders before-tap.png --sizes 390x844 --tap "[aria-label='Mark packed']"
   ```
 
   With one size the picture is the screen alone, after the taps, so it can stand in a pair.

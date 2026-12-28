@@ -362,6 +362,18 @@ class Summed(unittest.TestCase):
         self.assertEqual(bench.summary(self.out, self.picks, only=["bank"])["pairs"], [])
 
 
+class NoPair(unittest.TestCase):
+    def test_a_comparison_without_a_pair_is_not_a_success(self):
+        with tempfile.TemporaryDirectory() as folder:
+            made = {name: {"brief": "bank", "arm": name, "audit": {"home": {}}} for name in ("none", "old", "new")}
+            (Path(folder) / "collected.json").write_text(json.dumps(made), encoding="utf-8")
+            (Path(folder) / "briefs.json").write_text(json.dumps({"bank": {"prompt": "A home screen"}}), encoding="utf-8")
+            done = subprocess.run([sys.executable, str(ROOT / "benchmarks/bench.py"), "pairs", "--out", folder, "--seed", "1"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(done.returncode, 3)
+        self.assertEqual(done.stdout, b"")
+        self.assertIn(b"No pair", done.stderr)
+
+
 class Alike(unittest.TestCase):
     def test_two_apps_may_share_one_trait_and_no_more(self):
         apps = {"bus": {"typeface": "Archivo", "accent": "blue", "corner": "12px"},

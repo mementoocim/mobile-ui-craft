@@ -25,7 +25,7 @@ OUTSIDE = 5      # percent of all uses. From here on the token file misses somet
 def measure(files, size=(390, 844), dark=False):
     """Return one report for each file, by name. A frame that stayed silent is None."""
     names = [path.stem if [p.stem for p in files].count(path.stem) == 1 else str(path) for path in files]
-    previews = [(name, path.read_text(encoding="utf-8-sig")) for name, path in zip(names, files)]
+    previews = [(name, preview_sizes.whole(path)) for name, path in zip(names, files)]
     before, preview_sizes.AUDIT_SCRIPT = preview_sizes.AUDIT_SCRIPT, SCRIPT
     try:
         page = preview_sizes.comparison(previews, (size,), dark=dark)
@@ -161,7 +161,7 @@ def describe(reports, tokens=None):
 def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("screens", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")
+    parser.add_argument("screens", type=Path, nargs="+", help="Trusted UTF-8 HTML")
     parser.add_argument("--size", type=preview_sizes.parse_sizes, default=((390, 844),), metavar="WxH")
     parser.add_argument("--dark", action="store_true", help="Count the prefers-color-scheme: dark version")
     parser.add_argument("--tokens", type=Path, metavar="FILE", help="Also list the values that are not in this token file")

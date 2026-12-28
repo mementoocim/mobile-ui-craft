@@ -3,7 +3,8 @@
 Takes HTML pages, opened as they are with the files next to them, or the folder of an app's exported
 web build with a --route for each screen. FAULTS are what someone cannot read, reach or use. They end
 with exit code 1. What is only worth a look is listed under them, for you to decide. A dark view is
-added when a page asks for the color scheme. No faults says nothing about how a screen looks.
+added when a page or its style sheet asks for the color scheme. No faults says nothing about how a
+screen looks.
 Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
 """
 
@@ -15,7 +16,7 @@ import re
 import subprocess
 import sys
 import threading
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import capture_app
 import console
@@ -44,6 +45,15 @@ def views(taps=(), dark=False, scale=1.5, also=()):
     rows = [("small phone", SMALL, {}), ("phone", PHONE, {}), (f"text at {scale:g}×", PHONE, {"textScale": scale})]
     rows += [("dark", PHONE, {"dark": True})] * dark + [(f"{w} × {h}", (w, h), {}) for w, h in also]
     return rows + [(f"after {tap}", PHONE, {"taps": taps[:n]}) for n, tap in enumerate(taps, 1)]
+
+
+def asks(folder, page, source, kinds=(".css", ".js")):
+    """True when the page, or a file of these kinds that it loads from its own folder, asks for the color scheme."""
+    for address in re.findall(r"<(?:link|script)\b[^>]*?\b(?:href|src)\s*=\s*[\"']?([^\"'\s>?#]+)", source, re.I):
+        file = (folder if address[0] == "/" else page.parent) / unquote(address.lstrip("/"))
+        if file.suffix.lower() in kinds and file.is_file():
+            source += file.read_text(encoding="utf-8", errors="replace")
+    return bool(re.search(r"prefers-color-scheme|light-dark\(", source, re.I))
 
 
 def names(source, selector):
@@ -152,27 +162,31 @@ def judge(rows, reports):
 def describe(name, rows, reports, servers, own):
     """The lines about one screen, how many faults it has and whether every view was checked."""
     notes = {note for server in servers for note in server.notes}
-    silent = [view for (view, *_), report in zip(rows, reports) if not report or "audit-failed" in report["counts"]]
-    if silent:
-        why = ("It draws on a canvas, where nothing can be measured or tapped. Use the project's screenshot tests or a simulator." if "canvas" in notes
-               else "It showed no text. Give a slow screen --wait and the seconds it needs." if "empty" in notes else "It never stood still.")
-        said = [note[6:] for note in sorted(notes) if note.startswith("error ")]
-        return [f"{name}  NOT CHECKED in {', '.join(silent)}. {why}", *(f"  The page said: {one}" for one in said)], 0, False
-    faults, look = judge(rows, reports)
-    away = capture_app.unloaded(servers)
+    heard = [bool(report) and "audit-failed" not in report["counts"] for report in reports]
+    faults, look = judge([row for row, there in zip(rows, heard) if there], [report for report, there in zip(reports, heard) if there])
+    away = {}
+    for (view, *_), server in zip(rows, servers):
+        for one in capture_app.unloaded([server]):
+            away.setdefault(one, []).append(view)
     if away and own:
         faults.pop(("script-error", console.UNNAMED), None)
-        faults.update({("not-loaded", one): ("is not there" if one[0] == "/" else "is another computer. Save the file next to the page", [view for view, *_ in rows]) for one in away})
-    elif away:
-        look.append(f"Not loaded, because the app is shown offline: {told(away)}")
+        faults.update({("not-loaded", one): ("is not there" if one[0] == "/" else "is another computer. Save the file next to the page", where) for one, where in away.items()})
+    else:
+        for title, some in (("Not in the build", [one for one in away if one[0] == "/"]), ("Not loaded, because the app is shown offline", [one for one in away if one[0] != "/"])):
+            look += [f"{title}: {told(some)}"] * bool(some)
     changed = [note[8:] for note in sorted(notes) if note.startswith("changed ")]
     if changed:
         look.append(f"Changed after it was measured. It first said: {told(changed)}")
     untapped = [part for kind, part in faults if kind == "script-error" and part.startswith("Nothing to tap at ")]
     found = grouped(faults, rows)
-    lines = [f"{name}  FAULTS", *found[:MOST]] if faults else [f"{name}  No faults"]
-    lines += [f"  and {len(found) - MOST} lines more"] * (len(found) > MOST)
-    return lines + ["  Worth a look, your call"] * bool(look) + [f"    {line}" for line in look], len(faults), not untapped
+    lines = [f"{name}  FAULTS"] if faults else [f"{name}  No faults in {', '.join(view for view, *_ in rows)}"]
+    if not all(heard):
+        why = ("It draws on a canvas, where nothing can be measured or tapped. Use the project's screenshot tests or a simulator." if "canvas" in notes
+               else "It showed no text. Give a slow screen --wait and the seconds it needs." if "empty" in notes else "It never stood still.")
+        lines = [f"{name}  NOT CHECKED in {', '.join(view for (view, *_), there in zip(rows, heard) if not there)}. {why}",
+                 *(f"  The page said: {note[6:]}" for note in sorted(notes) if note.startswith("error "))] + ["  FAULTS"] * bool(faults)
+    lines += found[:MOST] + [f"  and {len(found) - MOST} lines more"] * (len(found) > MOST)
+    return lines + ["  Worth a look, your call"] * bool(look) + [f"    {line}" for line in look], len(faults), all(heard) and not untapped
 
 
 def sheet(screens):
@@ -222,10 +236,10 @@ def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("target", type=Path, nargs="+", help="HTML pages, or the folder of one exported web build")
-    parser.add_argument("--route", action="append", default=[], metavar="/PATH", help="Screen of a web build to open. Repeat for more")
-    parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR", help="Tap this and show what follows, on the first screen that has it. Repeat for a sequence")
+    parser.add_argument("--route", type=capture_app.route, action="append", default=[], metavar="ROUTE", help="Screen of a web build to open, such as orders. Repeat for more")
+    parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR", help="Tap this and show what follows, on the first page that has it or the first route of a build. Repeat for a sequence")
     parser.add_argument("--capture", type=Path, metavar="PNG", help="Save the picture. An earlier one is replaced")
-    parser.add_argument("--dark", action="store_true", help="Add the dark view, also when a page does not ask for the color scheme")
+    parser.add_argument("--dark", action="store_true", help="Add the dark view, also when nothing asks for the color scheme. An app's script is not searched for that")
     parser.add_argument("--text-scale", type=float, default=1.5, metavar="N", help="How much larger the text is in its view")
     parser.add_argument("--also", type=preview_sizes.parse_sizes, default=(), metavar="WxH,...", help="More sizes, such as 844x390,820x1180 for a turned phone and a tablet")
     parser.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="Give a slow screen this long before looking, up to 20")
@@ -244,14 +258,16 @@ def main():
         print("NOT CHECKED. No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER, or look at each size by hand.", file=sys.stderr)
         return 3
     targets = []
+    if folders:
+        first = folders[0] / "index.html"
+        args.dark = args.dark or asks(folders[0], first, first.read_text(encoding="utf-8-sig", errors="replace"), (".css",))
     for route in (args.route or ["/"]) if folders else ():
-        route = "/" + route.lstrip("/")
         targets.append((route, folders[0], quote(route, safe="/?&=#%:,+@[]()!$'*;~"), views(args.tap if not targets else [], args.dark, args.text_scale, args.also)))
     sources = [] if folders else [page.read_text(encoding="utf-8-sig", errors="replace") for page in args.target]
     tapped = next((n for n, source in enumerate(sources) if args.tap and names(source, args.tap[0])), 0)
     for number, (page, source) in enumerate(zip(args.target, sources)):
-        dark = args.dark or bool(re.search(r"prefers-color-scheme|light-dark\(", source, re.I))
         folder, route = capture_app.home(page, source)
+        dark = args.dark or asks(folder, page, source)
         targets.append((page.name, folder, route, views(args.tap if number == tapped else [], dark, args.text_scale, args.also)))
     # A picture of more than two screens is too small to read when it is looked at whole.
     groups = [targets[i:i + ACROSS] for i in range(0, len(targets), ACROSS)] if args.capture else [targets]
@@ -266,6 +282,8 @@ def main():
         return 3
     code = max(code for _, code in done)
     print("\n".join(line for lines, _ in done for line in lines))
+    if folders and not args.dark:
+        print("Dark was not looked at. Add --dark if the app has it.")
     if not code:
         print("That says nothing about how it looks." + " Open the picture." * bool(args.capture))
     return code

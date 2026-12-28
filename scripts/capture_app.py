@@ -105,12 +105,20 @@ def home(page, source):
     return root, "/" + quote(page.relative_to(root).as_posix())
 
 
+def route(value):
+    """The address of a screen in the app, with or without its first slash."""
+    if re.match(r"[A-Za-z]:[/\\]", value):
+        raise argparse.ArgumentTypeError(f"{value} is a path on this computer. Git Bash on Windows makes one of a route. "
+                                         "Write it without the first slash, such as orders")
+    return "/" + value.lstrip("/")
+
+
 def serve(folder, config):
     """Serve one build to one frame on this computer only. The caller starts and stops it."""
     root = Path(folder).resolve()
 
     def find(path, page):
-        """The file for a path, never outside the build. An unknown route gets the app's first page."""
+        """The file for a path, never outside the build. A route that is no file gets the app's first page. A missing page is missing."""
         wanted = unquote(path).lstrip("/")
         for name in (wanted, wanted + ".html", wanted + "/index.html"):
             try:
@@ -119,7 +127,8 @@ def serve(folder, config):
                     return file
             except (OSError, ValueError):
                 break
-        return root / "index.html" if page else None
+        first = root / "index.html"
+        return first if page and first.is_file() and not wanted.lower().endswith((".html", ".htm")) else None
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def reply(self, status, body=b"", kind="text/plain"):
@@ -134,10 +143,14 @@ def serve(folder, config):
         def do_GET(self):
             path = urlsplit(self.path).path
             self.server.asked.append(path)
-            file = find(path, "text/html" in self.headers.get("Accept", ""))
+            page = "text/html" in self.headers.get("Accept", "")
+            file = find(path, page)
             if file is None:
                 self.server.missing.append(path)
-                return self.reply(404)
+                if not page:
+                    return self.reply(404)
+                gone = f"<!doctype html><title>Not there</title><p>Not there: {html.escape(unquote(path))}"
+                return self.reply(404, dressed(gone, config).encode("utf-8"), "text/html")
             kind = KINDS.get(file.suffix.lower()) or mimetypes.guess_type(file.name)[0] or "application/octet-stream"
             body = file.read_bytes()
             if kind in ("text/html", "text/css", "text/javascript"):
@@ -184,7 +197,7 @@ def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("build", type=Path, help="Folder of the exported web build, with index.html in it")
-    parser.add_argument("route", help="Screen to open, for example /orders")
+    parser.add_argument("route", type=route, help="Screen to open, for example orders")
     parser.add_argument("output", type=Path, help="New .png file")
     parser.add_argument("--sizes", type=sizes.parse_sizes, default=sizes.SIZES, metavar="WxH,...",
                         help="Viewports in CSS pixels. One, such as 390x844, gives the screen alone, after any taps")
@@ -210,7 +223,7 @@ def main():
         print("No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER.", file=sys.stderr)
         return 3
 
-    route = quote("/" + args.route.lstrip("/"), safe="/?&=#%:,+@[]()!$'*;~")
+    address = quote(args.route, safe="/?&=#%:,+@[]()!$'*;~")
     frames = sizes.frames_for([("app", "")], args.sizes, args.tap)
     window = (max(560, sum(f[1] + 22 for f in frames) + 20 * (len(frames) + 1)), max(f[2] for f in frames) + 100)
     style = ""
@@ -225,7 +238,7 @@ def main():
             threading.Thread(target=server.serve_forever, daemon=True).start()
         if args.output.exists():
             args.output.unlink()
-        report, captured, log = sizes.render(browser, sheet(frames, route, servers, style), window, len(frames), args.output)
+        report, captured, log = sizes.render(browser, sheet(frames, address, servers, style), window, len(frames), args.output)
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f"The browser did not finish: {error}", file=sys.stderr)
         return 3

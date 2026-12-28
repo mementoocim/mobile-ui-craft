@@ -117,6 +117,22 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(done.returncode, 2)
         self.assertIn("index.html", done.stdout)
 
+    def test_a_route_that_git_bash_has_rewritten(self):
+        with tempfile.TemporaryDirectory() as folder:
+            done = capture(build(Path(folder) / "dist"), Path(folder) / "a.png", route="C:/Program Files/Git/orders")
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("Write it without the first slash, such as orders", done.stdout)
+
+    def test_a_page_that_is_not_there_is_not_answered_with_another(self):
+        """An address without a file is a route of the app. A missing page of a mockup is a dead link."""
+        with tempfile.TemporaryDirectory() as folder:
+            server = started(self, build(Path(folder) / "dist"))
+            status, kind, page = ask(server, "/detail.html", Accept="text/html")
+            self.assertEqual((status, server.missing), (404, ["/detail.html"]))
+            self.assertIn("Not there: /detail.html", page)
+            self.assertIn("mobileUiCraft", page, "it reports, so nobody waits for it")
+            self.assertEqual(ask(server, "/orders/12", Accept="text/html")[0], 200)
+
     def test_a_wait_that_outlasts_the_browser_is_refused(self):
         done = capture(self.build, self.folder / "shot.png", "--wait", "60")
         self.assertEqual(done.returncode, 2)

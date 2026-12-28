@@ -165,7 +165,7 @@ def describe(reports):
 def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("page", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")
+    parser.add_argument("page", type=Path, nargs="+", help="Trusted UTF-8 HTML")
     parser.add_argument("--dark", action="store_true", help="Check the prefers-color-scheme: dark version")
     args = parser.parse_args()
     for page in args.page:
@@ -178,7 +178,7 @@ def main():
     codes = []
     for page in args.page:
         try:
-            reports = measure(sheet(page.read_text(encoding="utf-8-sig"), args.dark))
+            reports = measure(sheet(preview_sizes.whole(page), args.dark))
             text, missing = describe(reports)
         except UnicodeError as exc:
             parser.error(str(exc))

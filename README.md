@@ -185,7 +185,7 @@ The agent runs these by itself. They use Python 3.8 or newer with no packages to
 | --- | --- |
 | [detect_mobile.py](scripts/detect_mobile.py) | Lists evidence for the app's platform and UI framework. Without Python, the agent [checks by hand](references/platforms.md#detect-by-hand) |
 | [screens.py](scripts/screens.py) | Collects screens of real apps on numbered sheets, shows the chosen ones at reading size, and hangs yours between them |
-| [photos.py](scripts/photos.py) | Free photographs on numbered sheets, to choose by eye. Saves the chosen ones with their source and license, and says how wide each stays sharp |
+| [photos.py](scripts/photos.py) | Free photographs on numbered sheets, to choose by eye. Saves the chosen ones, names their source and license, and says how wide each stays sharp |
 | [check.py](scripts/check.py) | One picture of a page or an app's web build on a small phone, a usual one, with larger text, in dark and after a tap. Fails on what someone cannot read, reach or use, and only mentions the rest |
 | [close_up.py](scripts/close_up.py) | Crops at twice the size |
 | [before_after.py](scripts/before_after.py) | Two versions side by side at the same size, named or blind |
@@ -207,7 +207,7 @@ A preview sheet holds a copy of each screen, so keep it private when the mockup 
 
 ## Update
 
-Run the line for each Git install you have. If you used a different directory, substitute its path. What changed is in the [changelog](CHANGELOG.md).
+Run the line for each Git install you have. If you used a different directory, substitute its path. What changed is in the [changelog](CHANGELOG.md). Then start a new session, because one that is open goes on with what it has read.
 
 ```sh
 git -C "$HOME/.agents/skills/mobile-ui-craft" pull --ff-only

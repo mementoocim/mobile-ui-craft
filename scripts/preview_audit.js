@@ -281,10 +281,15 @@
     (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { try { a.finish(); } catch (e) { /* infinite */ } });
   }
 
+  // A tap can open the next page, where this script starts anew. It goes on there with the taps that are left.
+  var LEFT = "mobileUiCraftTaps", planned = config.taps;
+  try { planned = JSON.parse(sessionStorage.getItem(LEFT)) || planned; } catch (e) { /* a page inside a sheet has no storage */ }
+
   function run(taps) {
     if (taps.length) {
       var el;
       try { el = document.querySelector(taps[0]); } catch (e) { errors.push("Bad selector " + taps[0]); }
+      try { sessionStorage.setItem(LEFT, JSON.stringify(taps.slice(1))); } catch (e) { /* and opens no other */ }
       if (el) el.click(); else errors.push("Nothing to tap at " + taps[0]);
       return setTimeout(function () { run(taps.slice(1)); }, 450);
     }
@@ -304,6 +309,6 @@
       parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
     }
   }
-  function start() { setTimeout(function () { run(config.taps); }, 350); }
+  function start() { setTimeout(function () { run(planned); }, 350); }
   if (document.readyState === "complete") start(); else addEventListener("load", start);
 })();

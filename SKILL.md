@@ -91,7 +91,7 @@ What it names is a fault, however well you can explain it. Change the thing or t
 python3 "<skill>/scripts/check.py" home.html detail.html --tap "#primary-action" --capture check.png
 ```
 
-It shows a small phone, a usual one, larger text, dark if any, and what follows the tap. Open the picture. Fix every fault it lists, judge the rest yourself and run it again after the last change. No check may redesign the screen, and a clean one says nothing about beauty. For an app's exported web build name its folder and `--route /orders`. Otherwise use previews, screenshot tests, a simulator or a phone. If a sandbox blocks the browser, ask or use your own browser tool.
+It shows a small phone, a usual one, larger text, dark if any, and what follows the tap. Open the picture. Fix every fault it lists, judge the rest yourself and run it again after the last change. No check may redesign the screen, and a clean one says nothing about beauty. For an app's exported web build name its folder and `--route orders`. Otherwise use previews, screenshot tests, a simulator or a phone. If a sandbox blocks the browser, ask or use your own browser tool.
 
 ## 7. Hand off
 

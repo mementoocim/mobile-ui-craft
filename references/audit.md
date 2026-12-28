@@ -10,12 +10,12 @@ An audit delivers findings ranked by harm, and what to keep. The app's files sta
 2. **Take the pictures**: as held, on a small phone, with text at 1.5 times, in dark when it has a dark theme, after the main tap, and each state you can reach, such as empty, failed and finished. For HTML pages or an app's exported web build:
 
    ```sh
-   python3 "<skill>/scripts/check.py" dist --route /orders --tap "[role=button]" --capture orders.png
+   python3 "<skill>/scripts/check.py" dist --route orders --tap "[role=button]" --dark --capture orders.png > faults.txt
    ```
 
    Otherwise use a simulator, or the screenshots the user sent.
-3. **Look before you measure.** Leave the list of faults, the code and the maker's notes closed, because first impressions cannot be had twice. Hang the screen between two or three [real apps](research.md) that do this job. As the person holding it: what leads, what do they still have to guess, what could they press by mistake? As the design lead of one of those apps: what looks cheap, and what exactly makes it so?
-4. **Then measure and read.** Go through the faults and the code of the screen. Hold the small and the large-text picture against the usual one: what is gone, and what moved out of sight? Try the main action twice, offline and with an empty list.
+3. **Look before you measure.** Leave `faults.txt`, the code and the maker's notes closed, because first impressions cannot be had twice. Hang the screen between two or three [real apps](research.md) that do this job. As the person holding it: what leads, what do they still have to guess, what could they press by mistake? As the design lead of one of those apps: what looks cheap, and what exactly makes it so?
+4. **Then measure and read.** Go through `faults.txt` and the code of the screen. Hold the small and the large-text picture against the usual one: what is gone, and what moved out of sight? Try the main action twice, offline and with an empty list.
 5. **Ask someone fresh.** A second agent gets only the pictures, who the person is and what they want to do. What it does not understand is a finding.
 
 ## Write the report

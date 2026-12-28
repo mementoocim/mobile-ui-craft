@@ -222,6 +222,24 @@ class Check(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertEqual(said.count("Nothing to tap at #gone"), 1, said)
 
+    def test_a_tap_that_opens_the_next_page(self):
+        """The main button of a mockup is often a link to its second screen. The taps that are left go on there."""
+        self.page("<p style='color:#bbb'>Owed since May</p><button id='paid'>Paid</button><p id='r'></p>"
+                  "<script>paid.onclick=function(){r.innerHTML=\"<i style='color:#bbb'>Settled</i>\"}</script>", name="detail.html")
+        page = self.page("<a id='go' href='detail.html' style='display:block;padding:16px'>Open the order</a>")
+        code, said, wrong = self.run_tool(page, "--tap", "#go", "--tap", "#paid")
+        self.assertEqual((code, wrong), (1, ""), said)
+        self.assertRegex(said, r"low-contrast .*Owed since May.*\(after #go, after #paid\)")
+        self.assertRegex(said, r"low-contrast .*Settled.*\(after #paid\)")
+        self.assertNotIn("Nothing to tap", said)
+
+    def test_a_tap_that_leads_nowhere_names_the_page(self):
+        for name in ("home.html", "index.html"):        # an index.html in the folder is not the page that was asked for
+            with self.subTest(name):
+                code, said, wrong = self.run_tool(self.page("<a id='go' href='detail.html?id=12' style='display:block;padding:16px'>Open the order</a>", name=name), "--tap", "#go")
+                self.assertEqual((code, wrong), (1, ""), said)
+                self.assertRegex(said, r"(?m)^  not-loaded +/detail\.html is not there \(after #go\)$")
+
     def test_what_lies_behind_an_open_sheet_is_not_covered(self):
         """It comes back when the sheet closes. A bar that a tap brings and that stays is another thing."""
         for name, mark, kinds in (("a dialog", "<dialog id='s'><h2>Take out</h2><button>12 sacks</button></dialog>", []),
@@ -239,6 +257,21 @@ class Check(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertRegex(said, r"low-contrast .*\(dark\)")
 
+    def test_the_views_that_were_looked_at_are_named(self):
+        """Dark was left out for a linked style sheet and for every build, and nothing said so."""
+        dark, usual = "@media (prefers-color-scheme: dark){body{background:#1a1a1a;color:#eee}}", "small phone, phone, text at 1.5×"
+        for name in ("app.css", "dist/a/app.css"):
+            (self.dir / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.dir / name).write_text(dark, encoding="utf-8")
+        for body, more in (("<p>Hi</p>", ""), ("<link rel='stylesheet' href='app.css?v=2'><p>Hi</p>", ", dark")):
+            self.assertIn(f"home.html  No faults in {usual}{more}\n", self.run_tool(self.page(body))[1])
+        for body, words, seen, left in (("<p>Hi</p>", (), "", True), ("<p>Hi</p>", ("--dark",), ", dark", False),
+                                        ("<link rel='stylesheet' href='/a/app.css'><p>Hi</p>", (), ", dark", False)):
+            self.page(body, name="dist/index.html")
+            code, said, _ = self.run_tool(self.dir / "dist", "--route", "orders", *words)
+            self.assertIn(f"/orders  No faults in {usual}{seen}\n", said)
+            self.assertEqual("Dark was not looked at. Add --dark if the app has it." in said, left, said)
+
     def test_files_next_to_the_page_and_one_folder_up_are_found(self):
         page = self.page("<p>Hi</p><img src='pics/a.svg' alt=''><img src='../shared/b.svg' alt=''>", name="app å/home.html")
         for name in ("app å/pics/a.svg", "shared/b.svg"):
@@ -254,12 +287,31 @@ class Check(unittest.TestCase):
         self.assertRegex(said, r"(?m)^/orders  No faults")
         self.assertRegex(said, r"(?m)^/orders/12  No faults")
 
+    def test_what_a_build_lacks_is_told_apart_from_what_the_network_would_bring(self):
+        self.page("<p>Hi</p><img src='/gone.png' alt=''><img src='https://photos.example/a.jpg' alt=''>", name="dist/index.html")
+        _, said, _ = self.run_tool(self.dir / "dist", "--route", "orders")
+        self.assertIn("    Not in the build: /gone.png\n", said)
+        self.assertIn("    Not loaded, because the app is shown offline: photos.example\n", said)
+
     def test_a_page_that_shows_nothing_is_not_a_pass(self):
         page = self.dir / "drawn.html"
         page.write_text("<!doctype html><canvas width='300' height='300'></canvas>", encoding="utf-8")
         code, said, _ = self.run_tool(page)
         self.assertEqual(code, 3)
         self.assertIn("NOT CHECKED in small phone, phone, text at 1.5×. It draws on a canvas", said)
+
+    def test_a_view_that_shows_nothing_does_not_hide_the_faults_of_the_others(self):
+        code, said, _ = self.run_tool(self.page("<p style='color:#bbb'>Take two tablets</p><script>if(innerWidth<360)document.body.innerHTML='<canvas></canvas>'</script>"))
+        self.assertEqual(code, 3)
+        self.assertIn("home.html  NOT CHECKED in small phone. It draws on a canvas", said)
+        self.assertRegex(said, r"(?m)^  low-contrast +.*Take two tablets.*\(phone, text at 1\.5×\)$")
+
+    def test_a_route_that_git_bash_has_rewritten(self):
+        """On Windows it hands over C:/Program Files/Git/orders for /orders, and an app shows its page for unknown addresses."""
+        self.page("<p>Hi</p>", name="dist/index.html")
+        code, _, wrong = self.run_tool(self.dir / "dist", "--route", "C:/Program Files/Git/orders")
+        self.assertEqual(code, 2)
+        self.assertIn("Write it without the first slash, such as orders", wrong)
 
     def test_wrong_input(self):
         page = self.page("<p>Hi</p>")

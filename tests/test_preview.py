@@ -1,4 +1,9 @@
 """Run from the skill directory with: python -m unittest discover -s tests"""
+import base64
+import contextlib
+import html
+import importlib
+import io
 from pathlib import Path
 import re
 import struct
@@ -6,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -84,6 +90,60 @@ class Preview(Fixture):
 
 
 @unittest.skipUnless(BROWSER, "No Chrome, Chromium or Edge installed")
+class Beside(Fixture):
+    """These sheets hold copies of a page, and a copy can load nothing. What lay next to the page was left out without a word."""
+    def setUp(self):
+        super().setUp()
+        for name, text in (("app å/css/app.css", '@font-face{font-family:A;src:url("../fonts/a.woff2") format("woff2")}.hero{background:url(../img/b.png)}'),
+                           ("app å/app.js", "document.title='</script' + ' runs'"), ("app å/img/a b.png", "PICTURE"), ("app å/img/b.png", "GROUND"), ("app å/fonts/a.woff2", "FONT"),
+                           ("app å/img/c.webp", "SMALL"), ("shared/d.svg", "<svg/>")):
+            path = self.dir / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        self.path = self.dir / "app å/home.html"
+        self.path.write_text("""<!doctype html><link rel="stylesheet" href="css/app.css?v=2"><script src="app.js" defer></script>
+<img src="img/a%20b.png?v=3" alt=""><img src='img/a b.png' srcset="img/b.png 1x, img/c.webp 2x"><img src=/img/b.png><img src="../shared/d.svg#mark">
+<script>rows = [{photo: "img/c.webp"}]</script><img src="img/gone.png"><img src="https://x.example/img/b.png"><img src="data:image/png;base64,AAAA"><p>img/b.png""", encoding="utf-8")
+
+    def test_files_next_to_a_page_are_put_into_it(self):
+        data = {name: f"data:{kind};base64,{base64.b64encode(text).decode()}" for name, kind, text in (
+            ("a", "image/png", b"PICTURE"), ("b", "image/png", b"GROUND"), ("c", "image/webp", b"SMALL"), ("d", "image/svg+xml", b"<svg/>"), ("font", "font/woff2", b"FONT"))}
+        page = preview_sizes.whole(self.path)
+        for part in (f'src:url("{data["font"]}") format("woff2")', f'.hero{{background:url({data["b"]})}}</style>', "document.title='<\\/script' + ' runs'",
+                     f'<img src="{data["a"]}" alt="">', f"<img src='{data['a']}' srcset=\"{data['b']} 1x, {data['c']} 2x\">", f'<img src={data["b"]}>',
+                     f'<img src="{data["d"]}#mark">', f'photo: "{data["c"]}"',
+                     'src="img/gone.png"', 'src="https://x.example/img/b.png"', 'src="data:image/png;base64,AAAA"', "<p>img/b.png"):
+            self.assertIn(part, page)
+        self.assertNotIn("app.css", page)
+        self.assertGreater(page.index("document.title"), page.index("<p>img/b.png"), "a script that waits for the page comes after it")
+
+    def test_a_style_sheet_for_the_dark_or_for_print_stays_one(self):
+        (self.dir / "app å/css/dark.css").write_text("body{background:#000}", encoding="utf-8")
+        self.path.write_text("""<!doctype html><link rel="stylesheet" href="css/dark.css" media="(prefers-color-scheme: dark)">
+<link media=print rel=stylesheet href=css/dark.css><link rel="alternate stylesheet" href="css/dark.css" title="Night"><p>Hi""", encoding="utf-8")
+        page = preview_sizes.whole(self.path)
+        self.assertIn('<style media="(prefers-color-scheme: dark)">body{background:#000}</style>', page)
+        self.assertIn("<style media=print>body{background:#000}</style>", page)
+        self.assertEqual(page.count("background:#000"), 2, "an alternate style sheet is off until someone picks it")
+        self.assertNotIn("prefers-color-scheme", preview_sizes.one_theme(page, False))
+
+    def test_every_tool_that_shows_copies_puts_them_in(self):
+        for tool, words in (("preview_sizes", [self.path, self.dir / "a.html", "--audit"]), ("close_up", [self.dir / "a.png", self.path]), ("first_screen", [self.path]),
+                            ("before_after", [self.dir / "b.html", "--pair", "Home", self.path, self.path, "--capture", self.dir / "b.png"]),
+                            ("color_balance", [self.path]), ("style_census", [self.path])):
+            with self.subTest(tool):
+                shown, module = [], importlib.import_module(tool)
+
+                def render(_, page, *more):
+                    shown.append(html.unescape(html.unescape(page)))
+                    raise OSError("seen enough")
+                with mock.patch.object(preview_sizes, "render", render), mock.patch.object(preview_sizes, "find_browser", lambda: "browser"), \
+                        mock.patch.object(sys, "argv", [tool + ".py", *map(str, words)]), contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(io.StringIO()), contextlib.suppress(SystemExit):
+                    module.main()
+                self.assertIn(base64.b64encode(b"PICTURE").decode(), shown[0])
+
+
 class Audit(Fixture):
     def audit(self, body, css="", *args):
         code, out, err, _ = self.run_viewer(self.page(body, css), "--sizes", "390x844", "--audit", *args)

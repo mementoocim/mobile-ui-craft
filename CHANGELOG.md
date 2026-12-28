@@ -22,8 +22,10 @@ Three apps were continued by a new session that had this page and nothing else. 
 | Tool | What it does |
 | --- | --- |
 | [screens.py](scripts/screens.py) | Finds the step itself, such as a seat map, in every App Store screenshot and in recorded flows. The agent chooses from up to 144 numbered pictures instead of 12 that were cut before anyone had looked. Cuts the phone out of a store advertisement, and hangs your own screens between the chosen ones. Replaces `find_references.py` |
-| [photos.py](scripts/photos.py) | Free photographs on numbered sheets, saved with source and license. Says how wide each stays sharp |
+| [photos.py](scripts/photos.py) | Free photographs on numbered sheets. Names the source and license of each, and says how wide it stays sharp |
 | [check.py](scripts/check.py) | One command and one picture in place of up to seven. Fails only on what someone cannot read, reach or use. Smaller matters are listed and left to the designer, such as an edge or a bar that runs through a line of text |
+
+The older tools now show the pictures, fonts and style sheets that lie next to a page, where they had left them out. A route of a web build is written without its first slash, such as `orders`, because Git Bash on Windows turns `/orders` into a path on the computer.
 
 A mockup takes the phone's clock row and home bar from [one file](assets/phone-bars.html), so nobody draws them again. A list fades out above the home bar, which no longer strikes a word through.
 

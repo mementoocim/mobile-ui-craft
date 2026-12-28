@@ -1,6 +1,6 @@
 """Show a screen before and after a change, side by side at the same size.
 
-Each side is a self-contained HTML page or a PNG screenshot. --blind hides which side
+Each side is an HTML page or a PNG screenshot. --blind hides which side
 is which and saves the answer in a separate file. --capture runs an installed Chrome,
 Chromium or Edge. Python 3.8+, no extra package.
 """
@@ -96,7 +96,7 @@ def sheet(pairs, size, seed=None):
             parts.append(f"<figure><figcaption>{name}</figcaption>")
             if is_page(path):
                 frame += 1
-                source = path.read_text(encoding="utf-8-sig")
+                source = preview_sizes.whole(path)
                 source = source if seed is None else without_comments(source)
                 source = html.escape(preview_sizes.instrument(source, f"frame-{frame}", measure=False), quote=True)
                 parts.append(f'<iframe id="frame-{frame}" title="{label}" width="{width}" height="{height}" '

@@ -1,4 +1,4 @@
-"""Review trusted, self-contained mobile HTML mockups at real CSS sizes.
+"""Review trusted mobile HTML mockups at real CSS sizes. The files next to a mockup are put into the sheet.
 
 One file shows three phone sizes. --compare shows several files at one size.
 --tap shows one file before and after each tap. --capture and --audit run an
@@ -6,6 +6,7 @@ installed Chrome, Chromium or Edge, so no extra package is needed. Python 3.8+.
 """
 
 import argparse
+import base64
 import glob
 import html
 import http.server
@@ -20,6 +21,7 @@ import sys
 import tempfile
 import threading
 import time
+from urllib.parse import unquote
 
 import console
 
@@ -65,7 +67,61 @@ addEventListener("message", function (e) {
 """
 
 
+MEDIA = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "avif": "image/avif", "gif": "image/gif", "svg": "image/svg+xml",
+         "woff2": "font/woff2", "woff": "font/woff", "ttf": "font/ttf", "otf": "font/otf", "mp4": "video/mp4", "webm": "video/webm"}
+NAMED = re.compile(r"""([\"'(=]\s*|,\s+)([^\"'()<>=,\n]{1,300}?\.(%s))(?:\?[^\"')\s#>]*)?(?=[\"')#\s>])""" % "|".join(MEDIA), re.I)
 ANSWERS = {True: "(min-width:0px)", False: "(max-width:0px)"}
+
+
+def whole(path):
+    """A page with the files that lie next to it put into it. The sheets hold copies of a page, and a copy can load nothing."""
+    page, late = Path(path), []
+
+    def near(address, folder):
+        """The file that an address in the page means, or None when it is gone or on another computer."""
+        name = unquote(re.split("[?#]", html.unescape(address))[0])
+        if re.match(r"[\w+.-]+:|//|$", name):
+            return None
+        try:
+            file = (page.parent if name[0] == "/" else folder) / name.lstrip("/")
+            return file if file.is_file() else None
+        except (OSError, ValueError):
+            return None
+
+    def media(text, folder):
+        """Pictures, fonts and films as data, wherever markup, styles or a script name one."""
+        def one(found):
+            file = near(found[2], folder)
+            return f"{found[1]}data:{MEDIA[found[3].lower()]};base64,{base64.b64encode(file.read_bytes()).decode('ascii')}" if file else found[0]
+        return NAMED.sub(one, text)
+
+    def said(tag, name):
+        """What an attribute of a tag says, in its quotation marks."""
+        value = re.search(rf"\s{name}\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", tag, re.I)
+        return value[1] if value else ""
+
+    def linked(tag, name):
+        return near(said(tag, name).strip("\"' "), page.parent)
+
+    def styles(found):
+        file = said(found[0], "rel").strip("\"' ").lower() == "stylesheet" and linked(found[0], "href")
+        meant = said(found[0], "media")
+        return f"<style{meant and f' media={meant}'}>{media(file.read_text(encoding='utf-8-sig', errors='replace'), file.parent)}</style>" if file else found[0]
+
+    def script(found):
+        file = linked(found[1], "src")
+        if not file:
+            return found[0]
+        kind = ' type="module"' if re.search(r"\bmodule\b", found[1], re.I) else ""
+        text = f"<script{kind}>{file.read_text(encoding='utf-8-sig', errors='replace')}".replace("</script", "<\\/script") + "</script>"
+        if re.search(r"\bdefer\b", found[1], re.I) and not kind:
+            late.append(text)
+            return ""
+        return text
+    source = page.read_text(encoding="utf-8-sig")
+    source = re.sub(r"<link\b[^>]*>", styles, source, flags=re.I)
+    source = re.sub(r"<script\b([^>]*)>\s*</script>", script, source, flags=re.I)
+    return media(source + "".join(late), page.parent)
 
 
 def one_theme(source, dark=False):
@@ -265,7 +321,7 @@ def parse_sizes(value):
 def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("preview", type=Path, help="Trusted UTF-8 HTML with inline assets")
+    parser.add_argument("preview", type=Path, help="Trusted UTF-8 HTML")
     parser.add_argument("output", type=Path, help="New .html file for local review")
     parser.add_argument("--compare", type=Path, nargs="+", default=[],
                         help="Other trusted HTML previews to show at the same size")
@@ -294,7 +350,7 @@ def main():
     try:
         previews = []
         for path in inputs:
-            source = path.read_text(encoding="utf-8-sig")
+            source = whole(path)
             if not source.strip():
                 parser.error(f"Empty preview: {path}")
             previews.append((path.stem, source))

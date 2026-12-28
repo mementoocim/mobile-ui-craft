@@ -196,7 +196,7 @@ def measure(browser, screens, size, dark=False, capture=None):
     with tempfile.TemporaryDirectory(prefix="mobile-ui-craft-") as folder:
         if pages:
             shot = Path(folder) / "pages.png"
-            places, said = photograph(browser, [path.read_text(encoding="utf-8-sig") for path in pages.values()], size, dark, shot)
+            places, said = photograph(browser, [preview_sizes.whole(path) for path in pages.values()], size, dark, shot)
             reports = dict(zip(pages, said))
             data["pages"] = ("png", shot.read_bytes())
             boxes = {name: ("pages", box) for name, box in zip(pages, places) if reports[name]}
@@ -230,7 +230,7 @@ def measure(browser, screens, size, dark=False, capture=None):
 def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("screens", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets, or a PNG, JPEG or WebP picture of a screen")
+    parser.add_argument("screens", type=Path, nargs="+", help="Trusted UTF-8 HTML, or a PNG, JPEG or WebP picture of a screen")
     parser.add_argument("--size", type=preview_sizes.parse_sizes, default=((390, 844),), metavar="WxH", help="The part of an HTML page that is counted")
     parser.add_argument("--dark", action="store_true", help="Count the prefers-color-scheme: dark version of the HTML pages")
     parser.add_argument("--capture", type=Path, metavar="PNG", help="Save a picture of each screen as it is, in gray and for color-blind eyes")

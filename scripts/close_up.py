@@ -62,7 +62,7 @@ def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path, help="New .png file")
-    parser.add_argument("pages", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")
+    parser.add_argument("pages", type=Path, nargs="+", help="Trusted UTF-8 HTML")
     parser.add_argument("--size", type=preview_sizes.parse_sizes, default=((390, 844),), metavar="WxH",
                         help="Screen size in CSS pixels. A study of a few parts can be shorter, such as 390x420")
     parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR",
@@ -78,7 +78,7 @@ def main():
     if not 0.5 <= args.text_scale <= 4:
         parser.error("Use a text scale from 0.5 to 4.")
     try:
-        previews = [(path.stem, path.read_text(encoding="utf-8-sig")) for path in args.pages]
+        previews = [(path.stem, preview_sizes.whole(path)) for path in args.pages]
     except (OSError, UnicodeError) as exc:
         parser.error(str(exc))
     browser = preview_sizes.find_browser()
