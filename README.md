@@ -8,26 +8,26 @@ Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft lo
 
 | Prompt | The idea it found |
 | --- | --- |
-| “Gawan mo ako ng checkout screen at ng screen habang hinihintay ang order, para sa isang food delivery app.” | The dishes are the order. Each lies beside its price and count, and two soups are two bowls |
+| “Make me a checkout screen and the screen while waiting for the order, for a food delivery app.” | The dishes are the order. Each lies beside its price and count, and two soups are two bowls |
 | “Design the portfolio screen and the screen for adding money, for a premium app where people invest their savings. It has no brand yet.” | What you put in is the ground you stand on. What it earned lies on top, in orange |
 | “Make the trip screen and the screen of one day for an app that plans city trips with friends. It has no brand yet.” | Four days are four routes on one map, and each day keeps its color on its own screen |
 
-The first two prompts also said what the person likes: white, near white or near black with one full accent color. The third left the look open.
+The first prompt was given in Filipino and is translated here. The first two also said what the person likes: white, near white or near black with one full accent color. The third left the look open.
 
 These are browser prototypes with made-up data, picked from the [comparison with version 2.0](benchmarks/README.md#what-the-first-version-3-did) and its [second round](benchmarks/README.md#the-mended-guide-on-three-requests), where the weaker ones stand too. The guide has changed a little since. Results vary with the prompt, the model and the tools at hand. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, photographs in the [credits](CREDITS.md#photographs-and-the-map-in-the-readme).
 
 ## Choose a mode
 
-Ask in your own words. The skill picks the mode.
+Ask in your own words, in English, Tagalog or another language. The skill picks the mode.
 
 | Mode | Say something like | You get |
 | --- | --- | --- |
-| **Screen work** · default | “Gawan mo ako ng checkout screen” | The screen in your app, looked at beside real apps and checked on a small phone, with large text and after the main tap |
-| **Premium Design** | “premium”, “pang-App Store ang ganda” | The same steps, which are made for it. A small change skips some of them, this never does |
-| **UI Kit Builder** | “Gumawa ka ng UI kit” | Components in your framework, one sheet with every state, `COMPONENTS.md` |
+| **Screen work** · default | “Make me a checkout screen” | The screen in your app, looked at beside real apps and checked on a small phone, with large text and after the main tap |
+| **Premium Design** | “premium”, “world-class” | The same steps, which are made for it. A small change skips some of them, this never does |
+| **UI Kit Builder** | “Make a UI kit” | Components in your framework, one sheet with every state, `COMPONENTS.md` |
 | **Design System** | “design system”, “tokens”, “theme” | `tokens.json`, your app's theme file, `DESIGN.md` |
-| **Redesign** | “I-redesign mo ang Orders screen” | The screen changed in place, with before and after at the same size |
-| **Design Audit** | “I-audit mo”, “score mo” | What goes wrong, worst first, with the place and a fix for each, and what to keep. No file is changed |
+| **Redesign** | “Redesign the Orders screen” | The screen changed in place, with before and after at the same size |
+| **Design Audit** | “audit this”, “score it” | What goes wrong, worst first, with the place and a fix for each, and what to keep. No file is changed |
 
 **Autopilot is the default in every mode.** The agent decides, builds and shows the result. Ask to see options first and it switches to **Design Exploration**: three directions drawn as whole screens in one picture, a recommendation, and a stop for your choice before it edits the app.
 
@@ -127,8 +127,8 @@ You get an answer like this one, with a place in the code and a fix for each pro
 ### A new product with its own look
 
 ```text
-/mobile-ui-craft Gawan mo ako ng premium na home screen para sa app ng maliit na panaderya.
-Wala pa itong brand.
+/mobile-ui-craft Make me a premium home screen for a small bakery's app.
+It has no brand yet.
 ```
 
 ### A UI kit for the app you have
@@ -157,8 +157,8 @@ For standalone mockups, name the target platform and say **mockups only**. You c
 ### One screen, redesigned in your app
 
 ```text
-/mobile-ui-craft I-redesign mo ang Orders screen ng app na ito.
-Huwag baguhin ang ginagawa nito.
+/mobile-ui-craft Redesign the Orders screen of this app.
+Do not change what it does.
 ```
 
 ![The Orders screen of a small rice shop's app. Before, every order is the same block with a wide green button. After, the order due at 9:30 leads on light gray with its sacks drawn and the only solid button, and each later row shows what to pack.](docs/images/orders-before-after.png)
@@ -179,9 +179,9 @@ Couriers use it one-handed outdoors.
 ### Exact constraints
 
 ```text
-/mobile-ui-craft Pagandahin ang scan screen. Kapag may maling amount,
-dapat puwedeng itama agad nang hindi nawawala ang ibang fields.
-Gamitin ang existing components at huwag magdagdag ng dependencies.
+/mobile-ui-craft Improve the scan screen. When an amount is wrong,
+it must be possible to correct it at once without losing the other fields.
+Use the existing components and add no dependencies.
 ```
 
 ## Fonts
