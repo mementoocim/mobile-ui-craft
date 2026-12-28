@@ -18,21 +18,47 @@ from urllib.parse import parse_qs, urlparse
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 from before_after import png_size  # noqa: E402
 import preview_sizes  # noqa: E402
 import screens  # noqa: E402
+from test_close_up import pixels  # noqa: E402
 import web  # noqa: E402
 
 BROWSER = unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
 
 
-def png(width, height, shade=0):
+def png(width, height, shade=0, body=None, kind=0):
     def part(kind, body):
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
     row = b"\0" + bytes([shade]) * width
-    return (b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
-            + part(b"IDAT", zlib.compress(row * height)) + part(b"IEND", b""))
+    return (b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, kind, 0, 0, 0))
+            + part(b"IDAT", zlib.compress(body or row * height)) + part(b"IEND", b""))
+
+
+def poster(kind):
+    """What a store shows: "advert" is a headline over a phone that the lower edge cuts off, "slogan" has no phone in it, and "whole" is
+    a screen of its own, with a clock and a battery at the top and a card on it that is shaped like a phone."""
+    wide, high, left, top, corner = 780, 1688, 120, 480, 80
+    blue, white, dark, red = b"\x14\x5a\xdc", b"\xff\xff\xff", b"\x0c\x0c\x0e", b"\xc8\x1e\x1e"
+    rows = []
+    for y in range(high):
+        row = [(0, wide, blue)]
+        if kind != "whole" and 150 <= y < 230 and y % 40 < 26:
+            row += [(x, x + 30, white) for x in range(150, 620, 52)]
+        if kind == "whole" and 34 <= y < 52:
+            row += [(60, 74, white), (84, 98, white), (650, 700, white)]
+        if kind != "slogan" and y >= top:
+            into = max(0, corner - (y - top))
+            row.append((left + corner - round((corner ** 2 - into ** 2) ** 0.5), wide - left - corner + round((corner ** 2 - into ** 2) ** 0.5), dark))
+            if y >= top + 20:
+                row.append((left + 20, wide - left - 20, red if y < top + 170 else white))
+                row += [(left + 60, left + 300, dark)] if y >= top + 170 and y % 90 < 16 else []
+        line = bytearray()
+        for start, end, color in row:
+            line[start * 3:end * 3] = color * (end - start)
+        rows.append(b"\0" + bytes(line))
+    return png(wide, high, body=b"".join(rows), kind=2)
 
 
 HELP = """<title>Counting stock · Help</title><header><img src="/logo.svg"><img src="data:image/png;base64,AA=="></header>
@@ -74,6 +100,8 @@ class Site(http.server.BaseHTTPRequestHandler):
             self.reply(200, self.filled(pages[path]))
         elif path in sizes:
             self.reply(200, png(*sizes[path]), "image/png")
+        elif path.startswith("/poster/"):
+            self.reply(200, poster(path[8:]), "image/png")
         elif path.startswith("/art/"):
             self.reply(200, png(300, 650, sum(path.split(".png")[0].encode()) % 251), "image/png")
         elif path == "/store" or (path == "/busy" and Site.refusals == 0 and Site.answers > 0):
@@ -368,6 +396,32 @@ class Compare(Local):
         self.assertNotIn("one app", said)
         _, said, _ = self.run_tool("pick", self.refs, 4, 5, 6, 11, "--capture", self.dir / "b.png")
         self.assertIn("3 of these are from one app, middle", said)
+
+    def test_a_phone_is_cut_out_of_its_advertisement(self):
+        """A store mostly shows advertisements. Beside one of them an own screen is compared with a poster."""
+        refs, shot = self.dir / "store", self.dir / "chosen.png"
+        self.run_tool("find", refs, *(word for kind in ("advert", "slogan", "whole") for word in ("--page", f"{self.here}/poster/{kind}")))
+        for verb, more in (("pick", ()), ("beside", ("--mine", self.dir / "app.png"))):
+            with self.subTest(verb):
+                (self.dir / "app.png").write_bytes(png(780, 1688, 200))
+                code, said, wrong = self.run_tool(verb, refs, 1, 2, 3, *more, "--capture", shot)
+                self.assertEqual(code, 0, said + wrong)
+                advert, slogan, whole = [line for line in said.splitlines() if "/poster/" in line]
+                self.assertIn("cut out of an advertisement", advert)
+                self.assertIn("no whole screen", slogan)
+                self.assertTrue(whole.endswith("/poster/whole"), whole)
+                rows = pixels(shot)
+                at = {name: 10 + 398 * place for name, place in zip(("advert", "slogan", "whole"), (0, 1, 2) if verb == "pick" else (0, 2, 3))}
+                self.assertGreater(rows[70][at["advert"] + 195][0], 150)                    # its red header leads the picture
+                for x in (6, 383):
+                    self.assertGreater(min(rows[400][at["advert"] + x]), 200, (verb, x))    # and its white screen fills the place
+                    for name in ("slogan", "whole"):
+                        self.assertLess(rows[400][at[name] + x][0], 60, (verb, name, x))    # the others keep their blue ground
+
+    def test_a_recorded_screen_is_never_cut(self):
+        """Each step of a flow is a screen of its own, also one without a clock."""
+        _, said, _ = self.run_tool("pick", self.refs, 1, "--capture", self.dir / "chosen.png")
+        self.assertTrue(said.rstrip().endswith("/flow/count"), said)
 
     def test_a_number_that_is_not_on_a_sheet(self):
         code, _, wrong = self.run_tool("pick", self.refs, 1, 400, "--capture", self.dir / "chosen.png")

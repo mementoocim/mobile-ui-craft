@@ -35,7 +35,7 @@ Use the first of these that has the step you need:
 The tool cannot see, so you do. Open the sheets one after another and stop when you have four to six numbers.
 
 - **The step itself.** A cinema app is not a seat map. Look for the thing people do in that moment.
-- **A real interface.** In a store picture look at the phone inside, and pass over pages that are only a slogan, a face or a list of offers.
+- **A real interface.** In a store picture look at the phone inside, and pass over pages that are only a slogan, a face or a list of offers. `pick` and `beside` cut an upright phone out of its advertisement and name the pictures without a whole screen. Beside a poster nothing can be compared, so replace those.
 - **A level worth reaching.** Leave dated and careless ones, however well they fit.
 - **Different answers.** At most two from one app, and one or two from another trade whose feeling or craft suits this product.
 

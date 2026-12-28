@@ -4,6 +4,7 @@ find    collects phone screens for a step of a task on numbered sheets: every sc
         App Store, recorded flows step by step from Lazyweb, and pages you name
 pick    shows the numbers you name at reading size, with the page each one came from
 beside  puts your own screens in one row with the numbers you name, all at the same size
+        Both cut the phone out of an advertisement and say where they found no whole screen
 Free and without an account. The words and addresses you give are all that is sent. The
 pictures belong to their owners: keep the folder in a scratch place, and ship nothing from it.
 Runs an installed Chrome, Chromium or Edge. Python 3.8+, no extra package.
@@ -38,6 +39,8 @@ WAIT, SLOW, AGAIN = 40, 20, 7       # seconds for a whole search, for the librar
 MOST, ON_ONE, ACROSS = 144, 48, 12  # screens in one search, on one sheet, and side by side
 SMALL, LARGE = "300x650bb.jpg", "780x1688bb.jpg"
 PHONE = (390, 844)
+CUT = Path(__file__).with_name("phone.js")
+WHAT = {"cut": "  (its screen, cut out of an advertisement)", "none": "  (no whole screen in it, take another)"}
 LITTLE = {"the", "and", "for", "with", "from", "into", "your", "app", "screen"}     # words that say nothing about a flow
 STYLE = """
 body{padding:10px;gap:8px;background:#dedede;font:700 14px/20px Arial,sans-serif;color:#111}
@@ -153,7 +156,7 @@ def ask_library(words, until):
         except web.FAILED:
             return []
         name = re.sub(r"\s*[|:—–-]\s*Lazyweb.*$|\s+flow$", "", re.sub(r"\s*[|:—–-]\s*Lazyweb.*$", "", flow["title"]))
-        return [{"from": name, "page": flow["url"], "step": step, "small": html.unescape(address), "large": html.unescape(address)}
+        return [{"from": name, "page": flow["url"], "step": step, "small": html.unescape(address), "large": html.unescape(address), "whole": True}
                 for step, address in enumerate(re.findall(r'<img[^>]*src="([^"]+)"[^>]*alt="Step \d+', page), 1)]
     with ThreadPoolExecutor(6) as pool:
         found = [(named(flow) >= min(2, len(asked)), taken) for flow, taken in zip(flows, pool.map(steps, flows))]
@@ -230,20 +233,24 @@ def load(addresses, seconds):
         return list(pool.map(one, addresses))
 
 
-def shown(data, label):
+def shown(data, label, number=None):
+    """One picture for a sheet. With a number it may be an advertisement, and phone.js looks for the screen in it."""
     kind = web.measure(data)[0]
-    return (f'<figure><img class="shot" alt="" src="data:image/{kind};base64,{base64.b64encode(data).decode("ascii")}">'
+    mark = "" if number is None else f' data-number="{number}"'
+    return (f'<figure><img class="shot" alt=""{mark} src="data:image/{kind};base64,{base64.b64encode(data).decode("ascii")}">'
             f"<figcaption>{html.escape(label)}</figcaption></figure>\n")
 
 
-def draw(cells, size, across, out, live=0):
-    """Save the cells as one picture. `live` counts the frames among them, which report once they stand still."""
+def draw(cells, size, across, out, live=0, cut=False):
+    """Save the cells as one picture. `live` counts the frames among them, which report once they stand still.
+    With `cut` the report also has "pictures": what phone.js made of each number."""
     style = STYLE.replace("WIDE", str(size[0])).replace("TALL", str(size[1]))
+    ready = f"<script>{CUT.read_text(encoding='utf-8')}</script>" if cut else before_after.DRAWN
     page = (preview_sizes.HEADER.replace("frame-src about:;", "frame-src http://127.0.0.1:*;", 1).replace("</style></head>", style + "</style></head>", 1)
-            + preview_sizes.COLLECT + "".join(cells) + before_after.DRAWN + "</body></html>\n")
+            + preview_sizes.COLLECT + "".join(cells) + ready + "</body></html>\n")
     window = (20 + across * size[0] + (across - 1) * 8, 20 + -(-len(cells) // across) * (size[1] + 28) - 8)
     out.unlink(missing_ok=True)
-    return preview_sizes.render(preview_sizes.find_browser(), page, window, live, out)
+    return preview_sizes.render(preview_sizes.find_browser(), page, window, live + cut, out)
 
 
 def index(items, first):
@@ -319,16 +326,23 @@ def chosen(args):
     if wrong:
         args.wrong(f"Not on a sheet in {args.folder}: {', '.join(wrong)}")
     items = [known[n - 1] for n in args.numbers]
-    return [(n, item, shown(data, f"{n} {item['from']}")) for n, item, data in zip(args.numbers, items, load([item["large"] for item in items], WAIT)) if data]
+    return [(n, item, shown(data, f"{n} {item['from']}", None if item.get("whole") else n))
+            for n, item, data in zip(args.numbers, items, load([item["large"] for item in items], WAIT)) if data]
+
+
+def named(cells, reports):
+    """A line for each picture: its number, its app and page, and what was found in it."""
+    return [index([item], n)[0] + WHAT.get(reports.get("pictures", {}).get(str(n)), "") for n, item, _ in cells]
 
 
 def pick(args):
     cells = chosen(args)
-    if not cells or not draw([cell for *_, cell in cells], PHONE, min(4, len(cells)), args.capture)[1]:
+    reports, drawn, _ = draw([cell for *_, cell in cells], PHONE, min(4, len(cells)), args.capture, cut=True) if cells else ({}, False, "")
+    if not drawn:
         print("The pictures could not be loaded or drawn.", file=sys.stderr)
         return 3
     print(args.capture)
-    print("\n".join(line for n, item, _ in cells for line in index([item], n)))
+    print("\n".join(named(cells, reports)))
     apps = [item["from"] for _, item, _ in cells]
     for app in dict.fromkeys(apps):
         if apps.count(app) > 2:
@@ -356,7 +370,7 @@ def beside(args):
                         f"<figcaption>{label}</figcaption></figure>\n")
         half = len(theirs) // 2
         cells = [cell for *_, cell in theirs[:half]] + mine + [cell for *_, cell in theirs[half:]]
-        reports, drawn, log = draw(cells, PHONE, len(cells), args.capture, len(frames))
+        reports, drawn, log = draw(cells, PHONE, len(cells), args.capture, len(frames), cut=True)
     finally:
         for server in servers:
             server.shutdown()
@@ -365,7 +379,7 @@ def beside(args):
         print("The browser could not draw the picture.\n" + log[-600:], file=sys.stderr)
         return 3
     print(args.capture)
-    lines = [line for n, item, _ in theirs for line in index([item], n)]
+    lines = named(theirs, reports)
     print("\n".join(lines[:half] + [f"      yours: {path.name}" for path in args.mine] + lines[half:]))
     blank = [path.name for frame, path in frames if not reports.get(frame)]
     if blank:

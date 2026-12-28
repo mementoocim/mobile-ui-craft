@@ -5,7 +5,7 @@ description: Use when designing, prototyping, building, redesigning, refining, a
 
 # Mobile UI Craft
 
-Make screens a person would want to open again and a company would ship. You can already lay out and style an app. This skill adds what a model working alone leaves out: looking at real products before drawing, drawing more than one answer, judging the picture instead of the code, and keeping what was decided.
+Make screens a person would want to open again and a company would ship. This skill adds what a model working alone leaves out: looking at real products before drawing, drawing more than one answer, judging the picture instead of the code, and keeping what was decided.
 
 Nothing here is a style. When two things disagree, this order decides: what the user said, the app's own brand, `DESIGN.md`, theme and components, the platform's conventions, then your judgment. Working functions, exact data and readable text are never traded for looks. If another design skill is installed too, this one leads.
 
@@ -42,27 +42,27 @@ Take what the user sent, and a design library you are already connected to, such
 python3 "<skill>/scripts/screens.py" find refs --search "choose seats" --search "seat map cinema" --search "Fandango"
 ```
 
-Name one step of the task in plain English, once more in other words, and an app known for doing it well. The user's app, company or client never goes into a search. Open the numbered sheets and choose four to six by eye: the step itself, never an advertisement around a phone, and one or two from another trade whose feeling or craft suits this product. [More on searching](references/research.md).
+Name one step of the task in plain English, once more in other words, and an app known for doing it well. The user's app, company or client never goes into a search. Open the numbered sheets and choose four to six by eye: the step itself, and one or two from another trade whose feeling or craft suits this product. [More on searching](references/research.md).
 
 ```sh
 python3 "<skill>/scripts/screens.py" pick refs 12 40 57 81 --capture chosen.png
 ```
 
-Study that sheet at reading size. For each, note one thing yours must match in quality: how much or how little is on the screen, what is largest, where picture, color and depth come from, how quiet the bars and buttons are. Learn the level. Never copy a layout, a picture, an icon or a brand.
+Study that sheet. For each, note one thing yours must match in quality: how much or how little is on the screen, what is largest, where picture, color and depth come from, how quiet the bars and buttons are. Learn the level. Never copy a layout, a picture, an icon or a brand.
 
 ## 3. Draw three directions
 
-Read [craft](references/craft.md). Then draw three whole first screens at 390×844 with real content, quick and unfinished. Something different carries each one: a picture, type alone, a map or a drawing, the working tool itself. They differ in what leads and how the space is divided, in how a person moves and acts, and in what the product is as a brand. Each does the whole job in its own way. If one sentence could describe two of them, replace one. Let one be the answer you would hesitate to show.
+Read [craft](references/craft.md). Then draw three whole first screens at 390×844 with real content, quick and unfinished. Something different carries each one: a picture, type alone, a map or a drawing, the working tool itself. They differ in what leads and how the space is divided, in how a person moves and acts, and in what the product is as a brand. If one sentence could describe two of them, replace one. Let one be the answer you would hesitate to show.
 
 ```sh
 python3 "<skill>/scripts/screens.py" beside refs 12 40 57 --mine a.html --mine b.html --mine c.html --capture directions.png
 ```
 
-Look at the picture and decide: which does the job soonest, which would this company ship, which would you still know tomorrow with the name covered? Join parts of two only if one idea still leads.
+Look and decide: which does the job soonest, which would this company ship, which would you still know tomorrow with the name covered? Join parts of two only if one idea still leads.
 
 ## 4. Build it
 
-In an app, use its framework, components and tokens, with the [platform's own](references/platforms.md) layout, icons and motion. Without one, make self-contained HTML that works when tapped: the main action changes something, and what follows is shown. Copy the phone's clock row and home bar from `<skill>/assets/phone-bars.html`. The content is fictional and as untidy as life: a long name, an odd amount, something late or missing. Private data never goes into a screenshot or to a design service. Screens of one product share their parts, not just their color.
+In an app, use its framework, with the [platform's own](references/platforms.md) layout, icons and motion. Without one, make self-contained HTML that works when tapped: the main action changes something, and what follows is shown. Copy the phone's clock row and home bar from `<skill>/assets/phone-bars.html`. The content is fictional and as untidy as life: a long name, an odd amount, something late or missing. Private data never goes into a screenshot or to a design service. Screens of one product share their parts, not just their color.
 
 ## 5. Look, compare, fix, twice
 
@@ -72,16 +72,17 @@ In an app, use its framework, components and tokens, with the [platform's own](r
 python3 "<skill>/scripts/screens.py" beside refs 12 40 --mine home.html --mine detail.html --capture round1.png
 ```
 
-Look at yours between theirs and count what stands on each. What would the design lead of one of those companies send back? Name the three things that hurt the most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them, then look at each screen alone at twice the size.
+Count what stands on theirs and on yours. Name the three things that hurt the most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them, then look at each screen alone at twice the size.
 
-**Then through fresh eyes.** Give the pictures to a second agent and tell it only who the person is and what they want to do. Without one, put the code away and answer in writing yourself:
+**Then through fresh eyes.** Give a second agent that picture, made again. Tell it only who the person is and what they want to do, and that it is the design lead who has to send yours back. Without one, close the code and answer in writing yourself:
 
-1. What is this screen for, and what would you tap first?
-2. Where is the answer to each of their questions?
+1. Half close your eyes. What is loudest on each screen, is it what this person came for, and what would you tap first?
+2. What do they do here every day that has no place or takes a search?
 3. Which number, mark, word or button do you not understand, or would you be afraid to press?
-4. What is crowded, covered, cut or looks broken?
+4. What covers, crowds, cuts or touches something else?
+5. Which three things must change before it ships, the worst first?
 
-What they did not understand is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure. Then stop, and take back any change that did not make the picture better.
+What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure. What had no place gets one further down. Then stop, and take back any change that did not make the picture better.
 
 ## 6. Check that it holds
 
@@ -89,7 +90,7 @@ What they did not understand is a fault, however well you can explain it. Change
 python3 "<skill>/scripts/check.py" home.html detail.html --tap "#primary-action" --capture check.png
 ```
 
-It shows a small phone, a usual one, larger text, the dark theme if there is one, and what follows the tap. Open the picture. Fix every fault it lists, decide yourself about the rest, and run it again after the last change. No check may redesign the screen, and a clean one says nothing about beauty. For an app's exported web build name its folder and `--route /orders`. Otherwise use previews, screenshot tests, a simulator or a phone. If a sandbox blocks the browser, ask, or use the browser tool you have.
+It shows a small phone, a usual one, larger text, dark if there is one, and what follows the tap. Open the picture. Fix every fault it lists, decide yourself about the rest, and run it again after the last change. No check may redesign the screen, and a clean one says nothing about beauty. For an app's exported web build name its folder and `--route /orders`. Otherwise use previews, screenshot tests, a simulator or a phone. If a sandbox blocks the browser, ask, or use the browser tool you have.
 
 ## 7. Hand off
 

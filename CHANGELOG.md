@@ -7,7 +7,7 @@ Version 2 wrote down what good design is and measured whether a screen followed.
 ### How a screen is made
 
 - **Three directions**, each a whole first screen with real content. They differ in what leads, how a person moves and what the product is as a brand, and one is chosen from a picture that hangs them between real apps
-- **Two rounds of fixing**, then stop. First beside the real apps, as their design lead would look. Then a second agent that never saw the screen says what it would tap and what it does not understand
+- **Two rounds of fixing**, then stop. First beside the real apps, as their design lead would look. Then a second agent that never saw the screen says, as the design lead who has to send it back, what is loudest, what has no place, what it does not understand and which three things must change
 - **Less to read.** The [instructions](SKILL.md) and one page on [craft](references/craft.md) are about 15 KB. Version 2 made an agent read 60 to 83 KB before it drew. The other guides open when a task needs them
 - **Screens for work**, such as stock, invoices or a ward round, have [a guide of their own](references/work-screens.md). The layout note, its check and the fifteen parts live there and no longer shape every other app
 
@@ -15,7 +15,7 @@ Version 2 wrote down what good design is and measured whether a screen followed.
 
 | Tool | What it does |
 | --- | --- |
-| [screens.py](scripts/screens.py) | Finds the step itself, such as a seat map, in every App Store screenshot and in recorded flows. The agent chooses from up to 144 numbered pictures instead of 12 that were cut before anyone had looked. Hangs your own screens between the chosen ones. Replaces `find_references.py` |
+| [screens.py](scripts/screens.py) | Finds the step itself, such as a seat map, in every App Store screenshot and in recorded flows. The agent chooses from up to 144 numbered pictures instead of 12 that were cut before anyone had looked. Cuts the phone out of a store advertisement, and hangs your own screens between the chosen ones. Replaces `find_references.py` |
 | [photos.py](scripts/photos.py) | Free photographs on numbered sheets, saved with source and license. Says how wide each stays sharp |
 | [check.py](scripts/check.py) | One command and one picture in place of up to seven. Fails only on what someone cannot read, reach or use. Smaller matters are listed and left to the designer |
 
