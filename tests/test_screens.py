@@ -95,7 +95,7 @@ class Site(http.server.BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         self.seen.append((self.path, dict(self.headers)))
         sizes = {"/shot-1200.png": (1200, 2600), "/logo-64.png": (64, 64), "/icon-512.png": (512, 512), "/phone.png": (390, 844), "/wide.png": (900, 500)}
-        pages = {"/help": HELP, "/mixed": MIXED, "/flow/count": FLOW, "/flow/log": FLOW.replace("flow-", "log-"), "/flow/profile": FLOW.replace("flow-", "profile-"), "/flow/category/stock": FLOW, "/article": HELP, "/empty": "<title>None</title>"}
+        pages = {"/help": HELP, "/mixed": MIXED, "/flow/count": FLOW, "/flow/log": FLOW.replace("flow-", "log-"), "/flow/profile": FLOW.replace("flow-", "profile-"), "/flow/category/stock": FLOW, "/article": HELP, "/refusing": '<title>Shut</title><img src="/refused/1.png">', "/empty": "<title>None</title>"}
         if path in pages:
             self.reply(200, self.filled(pages[path]))
         elif path in sizes:
@@ -107,11 +107,21 @@ class Site(http.server.BaseHTTPRequestHandler):
         elif path == "/store" or (path == "/busy" and Site.refusals == 0 and Site.answers > 0):
             Site.answers -= path == "/busy"
             self.reply(200, self.filled(json.dumps(APPS)), "text/javascript")
-        elif path in ("/refused", "/busy"):
+        elif path in ("/refused", "/busy") or path.startswith("/refused/"):
             Site.refusals = max(0, Site.refusals - 1)
             self.reply(403, b"no")
         elif path == "/silent":
             time.sleep(4)
+        elif path == "/leave":
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/phone.png")
+            self.end_headers()
+        elif path == "/broken-off":
+            body = png(390, 844)
+            self.send_response(200)
+            self.send_header("Content-Length", str(2 * len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         elif path in ("/drip", "/drip-headers"):
             self.wfile.write(b"HTTP/1.1 200 OK\r\n" + (b"\r\n" if path == "/drip" else b""))
             for _ in range(40):
@@ -156,6 +166,7 @@ class Local(unittest.TestCase):
         self.dir = Path(tmp.name)
         for name, value in (("STORE", self.here + "/store"), ("LIBRARY", self.here + "/library"), ("AGAIN", 0.2)):
             self.swap(screens, name, value)
+        self.swap(web, "NAMED", {"127.0.0.1"})      # the site above stands on this computer
 
     def swap(self, module, name, value):
         patch = mock.patch.object(module, name, value)
@@ -211,6 +222,25 @@ class Asking(Local):
     def test_a_refusal_is_named(self):
         self.assertEqual(self.ask("/refused")[0], "the site answered 403")
 
+    def test_an_answer_that_breaks_off_is_no_answer(self):
+        """Half a photograph has the size of the whole one in its first bytes."""
+        self.assertEqual(self.ask("/broken-off")[0], "the answer was not readable")
+
+    def test_a_site_cannot_send_the_tool_into_this_computer_or_its_network(self):
+        """Pictures and flows are opened where another site says they are."""
+        port, own = self.server.server_port, self.dir / "own.png"
+        own.write_bytes(png(390, 844))
+        with mock.patch.dict(os.environ, {"no_proxy": "*", "NO_PROXY": "*"}):
+            web.NAMED.clear()
+            for address in (f"http://127.0.0.1:{port}/phone.png", f"http://127.1:{port}/phone.png", f"http://localhost:{port}/phone.png",
+                            f"http://0x7f.1:{port}/phone.png", "http://[::1]/a.png", "http://192.168.1.1/a.png", "http://169.254.169.254/a", own.as_uri()):
+                with self.subTest(address):
+                    self.assertEqual(self.ask(address)[0], "not reachable: an address inside this network")
+            self.assertEqual(Site.seen, [])
+            web.NAMED.add("localhost")                  # the user named this page, and it leads somewhere else
+            self.assertEqual(self.ask(f"http://localhost:{port}/leave", 8)[0], "not reachable: an address inside this network")
+            self.assertEqual([s[0] for s in Site.seen], ["/leave"])
+
     def test_sizes_are_read_from_the_file(self):
         jpeg = b"\xff\xd8\xff\xe0\x00\x04ab\xff\xc2\x00\x0b\x08\x05\x14\x02\x56\x01\x01\x11\x00"
         webp = b"RIFF\x00\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x00\x00\x00\x00\x55\x02\x00\x13\x05\x00"
@@ -232,6 +262,9 @@ class Pictures(Local):
         <img src="a-small.jpg"></picture> <img data-src="late.jpg" src="data:image/gif;base64,R0" width="640"> <img src="b.png 1x" srcset="b.png 1x, b@2x.png 2x">"""
         self.assertEqual(screens.pictures(page, "https://help.example/a/list"),
                          [f"https://help.example/a/{n}" for n in ("a-600.webp", "late.jpg", "b@2x.png")])
+
+    def test_markup_that_no_parser_understands_does_not_end_the_search(self):
+        self.assertEqual(screens.pictures('<img src="a.png"><![foo[x]]><p>', "https://help.example/x"), ["https://help.example/a.png"])
 
     def test_addresses_inside_a_network_are_left_alone(self):
         page = '<img src="http://localhost/a.png"><img src="http://169.254.169.254/b.png"><img src="file:///c.png"><img src="//cdn.example/d.png">'
@@ -337,6 +370,31 @@ class Find(Local):
         self.run_tool("find", self.dir / "refs", "--page", self.here + "/phone.png")
         self.assertEqual([(i["from"], i["small"]) for i in self.found()], [("127.0.0.1", self.here + "/phone.png")])
 
+    def test_a_sheet_that_could_not_be_drawn_can_be_asked_for_again(self):
+        """The list was saved first, so the second search knew every screen already and said that there are none."""
+        for name, broken in (("no picture", lambda *given: ({}, False, "")), ("no answer", mock.Mock(side_effect=subprocess.TimeoutExpired("chrome", 60)))):
+            with self.subTest(name):
+                with mock.patch.object(preview_sizes, "render", broken):
+                    self.assertEqual(self.run_tool("find", self.dir / name, "--search", "stock count")[0], 3)
+                code, said, _ = self.run_tool("find", self.dir / name, "--search", "stock count")
+                self.assertEqual(code, 0, said)
+
+    def test_pictures_that_cannot_be_loaded_are_not_called_nothing(self):
+        self.swap(screens, "LIBRARY", self.here + "/refused")
+        for where, reason in (("http://127.0.0.1:9", "If a sandbox blocks the network, ask for access"),
+                              (self.here + "/refused", "Pictures were found, but none could be loaded, the site answered 403")):
+            gone = {"results": [{**app, "screenshotUrls": [where + "/392x696bb.jpg"]} for app in APPS["results"]]}
+            with self.subTest(where), mock.patch.dict(APPS, gone):
+                code, said, _ = self.run_tool("find", self.dir / "refs", "--search", "stock count")
+                self.assertEqual(code, 3)
+                self.assertIn(reason, said)
+                self.assertNotIn("Nothing found", said)
+
+    def test_a_page_whose_pictures_refuse_is_told_apart_from_one_without_pictures(self):
+        code, said, _ = self.run_tool("find", self.dir / "refs", "--page", self.here + "/refusing", "--page", self.here + "/help")
+        self.assertEqual(code, 0)
+        self.assertIn(f"{self.here}/refusing: skipped, its pictures could not be loaded, the site answered 403.", said)
+
     def test_a_file_that_is_not_ours_is_left_alone(self):
         (self.dir / "refs").mkdir()
         for mine in ('{"found": 3}', '[{"name": "mine"}]', "not json"):
@@ -423,6 +481,28 @@ class Compare(Local):
         _, said, _ = self.run_tool("pick", self.refs, 1, "--capture", self.dir / "chosen.png")
         self.assertTrue(said.rstrip().endswith("/flow/count"), said)
 
+    def test_a_real_screen_that_is_missing_is_named(self):
+        """Without them an own screen hung between nothing, and nobody was told."""
+        (self.dir / "a.html").write_text("<!doctype html><p>A", encoding="utf-8")
+        items = json.loads((self.refs / "found.json").read_text(encoding="utf-8"))
+        items[3]["large"] = self.here + "/gone.png"
+        (self.refs / "found.json").write_text(json.dumps(items), encoding="utf-8")
+        for verb, more in (("pick", ()), ("beside", ("--mine", self.dir / "a.html"))):
+            with self.subTest(verb):
+                code, said, _ = self.run_tool(verb, self.refs, 1, 4, *more, "--capture", self.dir / "a.png")
+                self.assertEqual(code, 3)
+                self.assertRegex(said, r"(?m)^ +4  +middle: could not be loaded, the site answered 404\. Run it again or take another number\.$")
+                self.assertIn("/flow/count", said)
+                self.assertTrue((self.dir / "a.png").is_file())
+
+    def test_a_second_look_needs_no_network(self):
+        """An agent hangs its screen between the same real ones three or four times."""
+        (self.dir / "a.html").write_text("<!doctype html><p>A", encoding="utf-8")
+        self.assertEqual(self.run_tool("pick", self.refs, 1, 4, "--capture", self.dir / "a.png")[0], 0)
+        Site.seen.clear()
+        self.assertEqual(self.run_tool("beside", self.refs, 1, 4, "--mine", self.dir / "a.html", "--capture", self.dir / "b.png")[0], 0)
+        self.assertEqual(Site.seen, [])
+
     def test_a_number_that_is_not_on_a_sheet(self):
         code, _, wrong = self.run_tool("pick", self.refs, 1, 400, "--capture", self.dir / "chosen.png")
         self.assertEqual(code, 2)
@@ -464,6 +544,24 @@ class Compare(Local):
             self.assertEqual(self.run_tool("beside", self.dir / "none", "--mine", self.dir / "a.html", "--capture", shot)[0], 0)
         self.assertEqual(shots[0].read_bytes(), shots[1].read_bytes())
 
+    def test_what_an_own_page_could_not_load_is_named(self):
+        """A draft that hangs there without its font or its photograph is judged wrongly."""
+        (self.dir / "a.html").write_text('<!doctype html><link rel="stylesheet" href="https://fonts.example/css2?family=Inter"><img src="img/gone.jpg"><p>A', encoding="utf-8")
+        code, said, _ = self.run_tool("beside", self.dir / "none", "--mine", self.dir / "a.html", "--capture", self.dir / "beside.png")
+        self.assertEqual(code, 0)
+        self.assertIn("Not loaded: /img/gone.jpg, fonts.example", said)
+        self.assertNotIn("A resource failed to load", said)
+
+    def test_a_screenshot_may_be_a_jpeg_and_a_broken_one_is_refused(self):
+        (self.dir / "shot.jpg").write_bytes(b"\xff\xd8\xff\xc0\x00\x11\x08" + (844).to_bytes(2, "big") + (390).to_bytes(2, "big") + b"\x03" * 12)
+        for name in ("empty.png", "text.png"):
+            (self.dir / name).write_bytes(b"<html>404</html>" * (name == "text.png"))
+            code, _, wrong = self.run_tool("beside", self.dir / "none", "--mine", self.dir / name, "--capture", self.dir / "beside.png")
+            self.assertEqual(code, 2, name)
+            self.assertIn(f"{name} is not an HTML page or a picture", wrong)
+        with mock.patch.object(preview_sizes, "render", lambda *given: ({"pictures": {}}, True, "")):
+            self.assertEqual(self.run_tool("beside", self.dir / "none", "--mine", self.dir / "shot.jpg", "--capture", self.dir / "beside.png")[0], 0)
+
     def test_own_screens_can_be_compared_without_references(self):
         (self.dir / "a.html").write_text("<!doctype html><p>A", encoding="utf-8")
         code, _, _ = self.run_tool("beside", self.dir / "none", "--mine", self.dir / "a.html", "--capture", self.dir / "beside.png")
@@ -486,7 +584,8 @@ class Outside(unittest.TestCase):
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
         self.assertEqual(done.returncode, 3, done.stderr)
         self.assertIn("App Store: skipped, not reachable", done.stdout)
-        self.assertIn("Nothing found", done.stdout)
+        self.assertIn("If a sandbox blocks the network, ask for access", done.stdout)
+        self.assertNotIn("Nothing found", done.stdout, "or an agent goes on without real apps and reports that there are none")
 
 
 if __name__ == "__main__":

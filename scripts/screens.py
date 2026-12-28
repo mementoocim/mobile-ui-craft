@@ -57,7 +57,10 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.groups, self.together, self.title, self.titled = [], None, "", False
-        self.feed(source)
+        try:
+            self.feed(source)
+        except (NotImplementedError, AssertionError):       # older Pythons give up on some markup. What came before it counts
+            pass
 
     def handle_starttag(self, tag, attrs):
         given = {name: value or "" for name, value in attrs}
@@ -134,7 +137,7 @@ def ask_store(words, until, country=None):
     found = sorted((app for app in found if app.get("screenshotUrls")),
                    key=lambda app: (app.get("primaryGenreName") == "Games", app.get("userRatingCount", 0) < 100))
     size = lambda address, wanted: re.sub(r"/\d+x\d+bb[^/]*$", "/" + wanted, address)       # noqa: E731
-    return [{"from": app["trackName"], "page": app["trackViewUrl"].split("?")[0], "step": step, "small": size(address, SMALL), "large": size(address, LARGE)}
+    return [{"from": web.line(app["trackName"]), "page": web.line(app["trackViewUrl"].split("?")[0], 300), "step": step, "small": size(address, SMALL), "large": size(address, LARGE)}
             for app in found for step, address in enumerate(app["screenshotUrls"], 1)]
 
 
@@ -156,7 +159,7 @@ def ask_library(words, until):
         except web.FAILED:
             return []
         name = re.sub(r"\s*[|:—–-]\s*Lazyweb.*$|\s+flow$", "", re.sub(r"\s*[|:—–-]\s*Lazyweb.*$", "", flow["title"]))
-        return [{"from": name, "page": flow["url"], "step": step, "small": html.unescape(address), "large": html.unescape(address), "whole": True}
+        return [{"from": web.line(name), "page": web.line(flow["url"], 300), "step": step, "small": html.unescape(address), "large": html.unescape(address), "whole": True}
                 for step, address in enumerate(re.findall(r'<img[^>]*src="([^"]+)"[^>]*alt="Step \d+', page), 1)]
     with ThreadPoolExecutor(6) as pool:
         found = [(named(flow) >= min(2, len(asked)), taken) for flow, taken in zip(flows, pool.map(steps, flows))]
@@ -164,12 +167,14 @@ def ask_library(words, until):
 
 
 def ask_page(address, until):
+    web.NAMED.add(urlparse(address).hostname)
     data = web.download(address, until)
     if web.measure(data):
-        return [{"from": urlparse(address).hostname, "page": address, "step": 1, "small": address, "large": address}]
+        return [{"from": urlparse(address).hostname, "page": address, "step": 1, "small": address, "large": address, "named": True}]
     markup = data.decode("utf-8", "replace")
     title = " ".join(Page(markup).title.replace("\u200e", "").split()) or address
-    return [{"from": title, "page": address, "step": step, "small": one, "large": one} for step, one in enumerate(pictures(markup, address), 1)]
+    return [{"from": web.line(title), "page": address, "step": step, "small": one, "large": one, "named": True}
+            for step, one in enumerate(pictures(markup, address), 1)]
 
 
 def ask_all(searches, pages, country, until):
@@ -206,7 +211,7 @@ def ask_all(searches, pages, country, until):
             which = " for " + ", ".join(f'"{words}"' for words, _ in silent) if some else ""
             again = " It limits searches from one address: ask again in a minute." if site == "App Store" and "answered" in web.why(silent[0][1]) else ""
             lines.append(f"{site}{which}: skipped, {web.why(silent[0][1])}.{again}")
-    return parts + last, lines
+    return parts + last, lines + [web.CLOSED] * web.closed([answer for *_, answer in answers])
 
 
 def shared(parts, room):
@@ -217,20 +222,6 @@ def shared(parts, room):
             if room > 0 and len(part) > take[at]:
                 take[at], room = take[at] + 1, room - 1
     return [part[:n] for part, n in zip(parts, take)]
-
-
-def load(addresses, seconds):
-    """The pictures that are large enough to read, None for the others."""
-    until = time.monotonic() + seconds
-
-    def one(address):
-        try:
-            data = web.download(address, until)
-            return data if web.readable(web.measure(data)) else None
-        except web.FAILED:
-            return None
-    with ThreadPoolExecutor(12) as pool:
-        return list(pool.map(one, addresses))
 
 
 def shown(data, label, number=None):
@@ -272,6 +263,7 @@ def read(args, keys=frozenset(("from", "page", "small", "large", "print"))):
     try:
         known = json.loads(file.read_text(encoding="utf-8-sig")) if file.is_file() else []
         if all(keys <= set(item) for item in known):
+            web.NAMED.update(urlparse(item["page"]).hostname for item in known if item.get("named"))
             return known
     except (ValueError, TypeError):
         pass
@@ -279,9 +271,8 @@ def read(args, keys=frozenset(("from", "page", "small", "large", "print"))):
 
 
 def save(folder, items, pictures, first, size, across, on_one):
-    """Keep the list, draw the new pictures on numbered sheets and return their paths. None when the browser fails."""
+    """Draw the new pictures on numbered sheets, keep the list and return the paths. None when the browser fails: nothing was seen then."""
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "found.json").write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     sheets = []
     for at in range(0, len(pictures), on_one):
         sheets.append(folder / f"sheet-{first + at:03}.png")
@@ -289,6 +280,7 @@ def save(folder, items, pictures, first, size, across, on_one):
         if not draw(cells, size, across, sheets[-1])[1]:
             print("The browser could not draw the sheet.", file=sys.stderr)
             return None
+    (folder / "found.json").write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return sheets
 
 
@@ -300,16 +292,21 @@ def find(args):
     wanted = [item for part in shared(parts, args.most) for item in part]
     prints = {item.get("print") for item in known}
     fresh = []
-    for item, data in zip(wanted, load([item["small"] for item in wanted], 25)):
-        mark = data and hashlib.sha256(data).hexdigest()[:16]
-        if data and mark not in prints:             # the same screen under two addresses is shown once
+    loaded = web.fetch([item["small"] for item in wanted], 25, web.readable)
+    for item, data in zip(wanted, loaded):
+        mark = isinstance(data, bytes) and hashlib.sha256(data).hexdigest()[:16]
+        if mark and mark not in prints:             # the same screen under two addresses is shown once
             prints.add(mark)
             fresh.append((dict(item, print=mark), data))
-    empty = [address for address in args.page if not any(item["page"] == address for item, _ in fresh)]
-    lines += [f"{address}: skipped, no picture large enough to read." for address in empty if not any(line.startswith(address) for line in lines)]
+    for address in args.page:
+        if not any(item["page"] == address for item, _ in fresh) and not any(line.startswith(address) for line in lines):
+            failed = [data for item, data in zip(wanted, loaded) if item["page"] == address and isinstance(data, Exception)]
+            lines.append(f"{address}: skipped, " + (f"its pictures could not be loaded, {web.why(failed[0])}." if failed else "no picture large enough to read."))
+    if not fresh and web.CLOSED not in lines:
+        lines.append(web.nothing(loaded, "Nothing found. Search in other words, or name an app that is known for this step. "
+                                         "After that go on without, and say so."))
     print("\n".join(lines), end="\n" * bool(lines))
     if not fresh:
-        print("Nothing found. Search in other words, or name an app that is known for this step. After that go on without, and say so.")
         return 3
     first = len(known) + 1
     sheets = save(args.folder, known + [item for item, _ in fresh], [data for _, data in fresh], first, (150, 325), ACROSS, ON_ONE)
@@ -320,14 +317,23 @@ def find(args):
 
 
 def chosen(args):
-    """The numbers from the sheets as (number, item, cell), at reading size."""
+    """The numbers from the sheets as (number, item, cell), at reading size, and a line for each that is missing.
+    The pictures stay in the folder: the next look at them needs no network."""
     known = read(args)
     wrong = [str(n) for n in args.numbers if not 1 <= n <= len(known)]
     if wrong:
         args.wrong(f"Not on a sheet in {args.folder}: {', '.join(wrong)}")
-    items = [known[n - 1] for n in args.numbers]
-    return [(n, item, shown(data, f"{n} {item['from']}", None if item.get("whole") else n))
-            for n, item, data in zip(args.numbers, items, load([item["large"] for item in items], WAIT)) if data]
+    wanted = [(n, known[n - 1], args.folder / f"{known[n - 1]['print']}.large") for n in args.numbers]
+    away = [one for one in wanted if not one[2].is_file()]
+    loaded, lines = web.fetch([item["large"] for _, item, _ in away], WAIT, web.readable), []
+    for (n, item, file), data in zip(away, loaded):
+        if isinstance(data, bytes):
+            file.write_bytes(data)
+        else:
+            reason = web.why(data) if data else "too small to read"
+            lines.append(f"{n:>4}      {item['from']}: could not be loaded, {reason}. Run it again or take another number.")
+    return [(n, item, shown(file.read_bytes(), f"{n} {item['from']}", None if item.get("whole") else n))
+            for n, item, file in wanted if file.is_file()], lines + [web.CLOSED] * web.closed(loaded)
 
 
 def named(cells, reports):
@@ -336,28 +342,28 @@ def named(cells, reports):
 
 
 def pick(args):
-    cells = chosen(args)
+    cells, missing = chosen(args)
     reports, drawn, _ = draw([cell for *_, cell in cells], PHONE, min(4, len(cells)), args.capture, cut=True) if cells else ({}, False, "")
-    if not drawn:
-        print("The pictures could not be loaded or drawn.", file=sys.stderr)
-        return 3
-    print(args.capture)
-    print("\n".join(named(cells, reports)))
+    if cells and not drawn:
+        print("The browser could not draw the picture.", file=sys.stderr)
+    if drawn:
+        print("\n".join([str(args.capture)] + named(cells, reports)))
+    print("\n".join(missing), end="\n" * bool(missing))
     apps = [item["from"] for _, item, _ in cells]
     for app in dict.fromkeys(apps):
         if apps.count(app) > 2:
             print(f"{apps.count(app)} of these are from one app, {app}. Two show its hand, a third teaches nothing new.")
-    return 0
+    return 0 if drawn and not missing else 3
 
 
 def beside(args):
     """Own pages are opened as they are, with the files next to them, and measured only for whether they show anything."""
-    theirs = chosen(args) if args.numbers else []
+    theirs, missing = chosen(args) if args.numbers else ([], [])
     servers, mine, frames = [], [], []
     try:
         for path in args.mine:
             label = html.escape(f"yours: {path.name}", quote=True)
-            if path.suffix.lower() == ".png":
+            if not before_after.is_page(path):
                 mine.append(shown(path.read_bytes(), f"yours: {path.name}"))
                 continue
             frame = f"frame-{len(frames) + 1}"
@@ -380,13 +386,13 @@ def beside(args):
         return 3
     print(args.capture)
     lines = named(theirs, reports)
-    print("\n".join(lines[:half] + [f"      yours: {path.name}" for path in args.mine] + lines[half:]))
+    print("\n".join(lines[:half] + [f"      yours: {path.name}" for path in args.mine] + lines[half:] + missing))
     blank = [path.name for frame, path in frames if not reports.get(frame)]
     if blank:
         print(f"Nothing to see on {', '.join(blank)}. Open the page and look for an error in its script.")
-    faults, _ = console.page_faults((path.name, reports.get(frame)) for frame, path in frames)
+    faults, _ = console.page_faults(((path.name, reports.get(frame)) for frame, path in frames), capture_app.unloaded(servers))
     print("\n".join(faults), end="\n" * bool(faults))
-    return 3 if blank else 0
+    return 3 if blank or missing else 0
 
 
 def web_address(value):
@@ -409,8 +415,8 @@ def picture_file(value):
 
 def own_screen(value):
     path = Path(value)
-    if path.suffix.lower() not in (".html", ".htm", ".png") or not path.is_file():
-        raise argparse.ArgumentTypeError(f"{value} is not an HTML page or a PNG picture")
+    if not path.is_file() or not (before_after.is_page(path) or web.measure(path.read_bytes())):
+        raise argparse.ArgumentTypeError(f"{value} is not an HTML page or a picture in PNG, JPEG or WebP")
     return path
 
 
@@ -433,7 +439,7 @@ def main():
             verb.add_argument("numbers", type=int, nargs="+" if name == "pick" else "*", help="Numbers from the sheets")
             verb.add_argument("--capture", type=picture_file, required=True, metavar="PNG", help="Picture to save")
         if name == "beside":
-            verb.add_argument("--mine", type=own_screen, action="append", required=True, metavar="FILE", help="Own HTML page or PNG picture. Repeat for more")
+            verb.add_argument("--mine", type=own_screen, action="append", required=True, metavar="FILE", help="Own HTML page or screenshot. Repeat for more")
     args = parser.parse_args()
     if args.verb == "find" and (not (args.search or args.page) or args.most < 1):
         args.wrong("Give --search WORDS or --page URL")

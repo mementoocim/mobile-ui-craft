@@ -2,6 +2,9 @@
 import sys
 
 
+UNNAMED = "A resource failed to load"
+
+
 def any_alphabet():
     """Print UTF-8. Piped Python on Windows uses an old code page, where one ₱ or → would stop the script."""
     for stream in (sys.stdout, sys.stderr):
@@ -9,13 +12,14 @@ def any_alphabet():
             stream.reconfigure(encoding="utf-8", errors="replace")
 
 
-def page_faults(reports):
-    """What went wrong inside the pages, line by line, and whether a tap found nothing. Takes (name, report) pairs."""
+def page_faults(reports, away=()):
+    """What went wrong inside the pages, line by line, and whether a tap found nothing. Takes (name, report) pairs,
+    and what the pages asked for and did not get, which they cannot name themselves."""
     lines = [("  " + (f"{name}: " if name else "") + finding["detail"]) for name, report in reports
-             for finding in (report or {}).get("findings", ()) if finding["kind"] == "script-error"]
+             for finding in (report or {}).get("findings", ()) if finding["kind"] == "script-error" and not (away and finding["detail"] == UNNAMED)]
     missed = any("Nothing to tap at " in line for line in lines)
     said = ["Went wrong in the page:", *dict.fromkeys(lines)] if lines else []
-    return said + ["The picture shows the screen without that tap."] * missed, missed
+    return [f"Not loaded: {', '.join(away)}"] * bool(away) + said + ["The picture shows the screen without that tap."] * missed, missed
 
 
 def late(page):

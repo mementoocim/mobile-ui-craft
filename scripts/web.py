@@ -1,16 +1,50 @@
 """Shared by the other scripts, not a tool of its own: careful, anonymous requests to public pages."""
 
+from concurrent.futures import ThreadPoolExecutor
 import http.client
+import ipaddress
 import socket
 import threading
 import time
 import urllib.error
+from urllib.parse import urlparse
 import urllib.request
 
 
 PATIENCE = 8                        # seconds for one silent answer
 SMALLEST = 240                      # pixels on the short side that still let someone read a screen
+NAMED = set()                       # hosts the user has named. They may lie in the user's own network
+INSIDE = [ipaddress.ip_network(net) for net in ("0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
+                                                "192.168.0.0/16", "::/127", "fc00::/7", "fe80::/10")]
 FAILED = (OSError, http.client.HTTPException, ValueError, LookupError, TypeError)
+CLOSED = "Nothing could be reached from here. If a sandbox blocks the network, ask for access and run the same command again."
+
+
+def guard(address):
+    """Another site says where its pictures are. That may not be a file, this computer or the network it is on."""
+    parts, found = urlparse(address), []
+    if parts.scheme in ("http", "https") and parts.hostname:
+        if parts.hostname in NAMED:
+            return
+        proxy = parts.scheme in urllib.request.getproxies() and not urllib.request.proxy_bypass(parts.hostname)
+        try:
+            found = socket.getaddrinfo(parts.hostname, None, flags=socket.AI_NUMERICHOST if proxy else 0)
+        except socket.gaierror:
+            if proxy:               # a name, which the proxy looks up
+                return
+            raise
+    places = [ipaddress.ip_address(one[4][0].split("%")[0]) for one in found]
+    if not places or any((getattr(ip, "ipv4_mapped", None) or ip) in net for ip in places for net in INSIDE):
+        raise PermissionError("an address inside this network")
+
+
+class Redirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, answer, code, message, headers, address):
+        guard(address)
+        return super().redirect_request(request, answer, code, message, headers, address)
+
+
+OPENER = urllib.request.build_opener(Redirects)
 
 
 def download(address, until, body=None, patience=PATIENCE, limit=15_000_000):
@@ -26,11 +60,14 @@ def download(address, until, body=None, patience=PATIENCE, limit=15_000_000):
 
     def fetch():
         parts, size = [], 0
-        with urllib.request.urlopen(urllib.request.Request(address, data=body, headers=headers), timeout=left) as answer:
+        guard(address)
+        with OPENER.open(urllib.request.Request(address, data=body, headers=headers), timeout=left) as answer:
             begun.set()
             while True:
                 part = answer.read1(65536)
                 if not part:
+                    if size < int(answer.headers.get("Content-Length") or 0):
+                        raise ValueError("the answer broke off")
                     return b"".join(parts)
                 parts.append(part)
                 size += len(part)
@@ -54,6 +91,38 @@ def download(address, until, body=None, patience=PATIENCE, limit=15_000_000):
     if isinstance(result[0], Exception):
         raise result[0]
     return result[0]
+
+
+def fetch(addresses, seconds, good=bool, **more):
+    """For each address its picture, None when the answer is no picture of that kind, or what went wrong."""
+    until = time.monotonic() + seconds
+
+    def one(address):
+        try:
+            data = download(address, until, **more)
+            return data if good(measure(data)) else None
+        except FAILED as problem:
+            return problem
+    with ThreadPoolExecutor(12) as pool:
+        return list(pool.map(one, addresses))
+
+
+def closed(answers):
+    """True when no request got as far as a site, as in a sandbox without a network."""
+    return bool(answers) and all(isinstance(one, (OSError, http.client.HTTPException)) and not isinstance(one, urllib.error.HTTPError)
+                                 for one in answers)
+
+
+def nothing(loaded, advice):
+    """The last line of a search that has nothing to show: what it found did not come, or it found nothing."""
+    failed = [one for one in loaded if isinstance(one, Exception)]
+    return CLOSED if closed(loaded) else f"Pictures were found, but none could be loaded, {why(failed[0])}." if failed else advice
+
+
+def line(text, most=80):
+    """What someone wrote on another site, as part of one line in a list."""
+    text = " ".join(str(text).split())
+    return text if len(text) <= most else text[:most - 1] + "…"
 
 
 def why(problem):

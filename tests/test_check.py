@@ -186,6 +186,21 @@ class Check(unittest.TestCase):
         self.assertEqual((code, said.count("low-contrast")), (1, 1), said)
         self.assertRegex(said, r"low-contrast +p “Shop number 0” 2\.32:1, p “Shop number 1” 2\.32:1, .* and 2 more needs 4\.5:1 \(every view\)")
 
+    def test_a_fault_behind_many_harmless_findings_is_not_lost(self):
+        """A page lists its findings in the order they stand on it. Chips of 36 px, then the close button nobody can hit."""
+        short = ".n{width:170px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"
+        pages = {
+            "small-target": ("".join(f"<button class='chip'>Filter {n}</button> " for n in range(8)) + "<button class='x' aria-label='Close'>x</button>",
+                             "button{min-width:0;min-height:0;height:36px;width:80px;padding:0}.x{width:14px;height:14px}"),
+            "number": ("".join(f"<p class='n'>Shop number {n} on a very long street</p>" for n in range(8)) + "<p class='n'>Ligaya Marikit de los Reyes ₱1,406.00</p>", short),
+            "tiny-text": ("".join(f"<p style='font-size:10.5px'>Label {n}</p>" for n in range(8)) + "<p style='font-size:7px'>Two tablets</p>", "")}
+        code, said, _ = self.run_tool(*(self.page(body, css, f"{name}.html") for name, (body, css) in pages.items()))
+        self.assertEqual(code, 1, said)
+        for name, (faults, look) in self.parts(said).items():
+            with self.subTest(name):
+                self.assertRegex(faults, rf"(?m)^  {name[:-5]} .*(Close|Ligaya|Two tablets)")
+                self.assertRegex(look, r"and \d more")
+
     def test_after_a_tap(self):
         page = self.page("<button id='go'>Go on</button><p id='r'></p><script>go.onclick=function(){r.innerHTML=\"<span style='color:#bbb'>Saved</span>\"}</script>")
         code, said, _ = self.run_tool(page, "--tap", "#go")

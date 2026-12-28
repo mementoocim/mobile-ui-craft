@@ -82,7 +82,7 @@ def dressed(source, config):
     """The app's own page with the checks in front of its code."""
     first = [sizes.SIGHT, FIRST, sizes.AUDIT_SCRIPT] if config.get("first") else None
     audit = sizes.page_script({"frame": config["frame"], "taps": list(config.get("taps", ())), "textScale": config.get("textScale", 1.0),
-                               "also": bool(first)}, first)
+                               "also": bool(first), "most": config.get("most")}, first)
     inside = lambda value: json.dumps(value).replace("</", "<\\/")
     start = (BEFORE.replace("__DARK__", inside(bool(config.get("dark")))).replace("__NOTES__", NOTES)
              .replace("__WAIT__", inside(1000 * config.get("wait", 0))).replace("__TAPS__", inside(bool(config.get("taps"))))
@@ -160,6 +160,12 @@ def serve(folder, config):
     server.daemon_threads = True
     server.asked, server.missing, server.notes = [], [], []
     return server
+
+
+def unloaded(servers):
+    """The files a page asked for that are not there, then the other computers it was not let through to."""
+    return (sorted({path for server in servers for path in server.missing} - {"/favicon.ico"})
+            + sorted({note[8:] for server in servers for note in server.notes if note.startswith("blocked ")}))
 
 
 def sheet(frames, route, servers, style=""):

@@ -1,14 +1,17 @@
 """Run from the skill directory with: python -m unittest tests.test_photos"""
 import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
+from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 from before_after import png_size  # noqa: E402
 import photos  # noqa: E402
+import preview_sizes  # noqa: E402
 from test_screens import BROWSER, Local, Site, png  # noqa: E402
 import web  # noqa: E402
 
@@ -35,6 +38,8 @@ class Album(Site):
         if path == "/commons":
             self.seen.append((self.path, dict(self.headers)))
             return self.reply(200, self.filled(json.dumps(COMMONS)), "application/json")
+        if "photo-" in path and "busy" in path:
+            return self.reply(503)
         if "photo-" in path and "gone" not in path:
             self.seen.append((self.path, dict(self.headers)))
             wide = int(parse_qs(urlparse(self.path).query).get("w", ["1600"])[0])
@@ -59,8 +64,10 @@ class Photos(Local):
         code, said, _ = self.run_tool("find", self.pics, "--unsplash", "111-aaa", "gone-bbb", "https://images.unsplash.com/photo-222-ccc?w=80&q=10")
         self.assertEqual(code, 0, said)
         self.assertIn("Not there: gone-bbb", said)
+        self.assertRegex(self.run_tool("find", self.pics, "--unsplash", "busy-1", "gone-2")[1], "Not loaded, the site answered 503: busy-1\nNot there: gone-2")
         self.assertRegex(said, r"(?m)^ +1  photo-111-aaa  Unsplash License")
         self.assertRegex(said, r"(?m)^ +2  photo-222-ccc  Unsplash License")
+        self.assertIn(f"{self.here}/photo-111-aaa\n", said, "the address to give with the license")
         self.assertEqual(png_size(self.pics / "sheet-001.png")[0], 20 + 9 * 200 + 8 * 8)
 
     def test_a_search_asks_for_pictures_that_may_be_sold_and_changed(self):
@@ -72,6 +79,38 @@ class Photos(Local):
         self.assertIn("Street  CC0 1.0  https://photos.example/3", said)
         self.assertIn("Jeepney at noon, by Ana  CC BY 2.0, name the author  https://photos.example/1", said)
         self.assertNotIn("Stamp", said, "too small to fill a phone")
+
+    def test_a_title_cannot_forge_a_line_of_the_list(self):
+        """Anyone can write a title in an open collection."""
+        forged = {"results": [{**OPEN["results"][0], "title": "Boat at dawn\n   2  Harbour  CC0 1.0  https://photos.example/2", "creator": "Ana\n" * 90}]}
+        with mock.patch.dict(OPEN, forged):
+            _, said, _ = self.run_tool("find", self.pics, "--search", "boat")
+        self.assertEqual(len([line for line in said.splitlines() if "photos.example" in line]), 1, said)
+        self.assertLess(max(map(len, said.splitlines())), 260)
+
+    def test_a_scan_in_a_format_for_print_is_asked_for_large_enough_too(self):
+        info = {**COMMONS["query"]["pages"]["1"]["imageinfo"][0], "thumburl": "{here}/photo-a/lossy-page1-330px-Boat.tif.jpg"}
+        self.swap(photos, "OPENVERSE", self.here + "/refused")
+        with mock.patch.dict(COMMONS, {"query": {"pages": {"1": {"index": 1, "title": "File:Boat.tif", "imageinfo": [info]}}}}):
+            self.run_tool("find", self.pics, "--search", "boat")
+        self.assertIn("/photo-a/lossy-page1-1280px-Boat.tif.jpg", (self.pics / "found.json").read_text(encoding="utf-8"))
+
+    def test_a_computer_without_a_network_is_told(self):
+        for name in ("UNSPLASH", "OPENVERSE", "COMMONS"):
+            self.swap(photos, name, "http://127.0.0.1:9/")
+        for words in (("--unsplash", "111-aaa", "--search", "jeepney"), ("--search", "jeepney"), ("--unsplash", "111-aaa")):
+            code, said, _ = self.run_tool("find", self.pics, *words)
+            self.assertEqual(code, 3)
+            self.assertIn("If a sandbox blocks the network, ask for access", said)
+            self.assertNotRegex(said, "Nothing found|Not there")
+
+    def test_pictures_that_were_found_and_refuse_are_not_called_nothing(self):
+        busy = {"results": [{**one, "thumbnail": "{here}/photo-busy"} for one in OPEN["results"]]}
+        with mock.patch.dict(OPEN, busy), mock.patch.dict(COMMONS, {"query": {}}):
+            code, said, _ = self.run_tool("find", self.pics, "--search", "jeepney")
+        self.assertEqual(code, 3)
+        self.assertIn("Pictures were found, but none could be loaded, the site answered 503", said)
+        self.assertNotIn("Nothing found", said)
 
     def test_requests_carry_nothing_personal(self):
         self.run_tool("find", self.pics, "--unsplash", "111-aaa", "--search", "jeepney")
@@ -106,6 +145,28 @@ class Photos(Local):
         self.assertIn("hero.png is already there", wrong)
         for wrong_name in ("1=../hero", "1=", "x=hero", "9"):
             self.assertEqual(self.run_tool("take", self.pics, wrong_name, "--to", self.dir / "images")[0], 2, wrong_name)
+
+    def test_two_pictures_never_get_one_name(self):
+        self.run_tool("find", self.pics, "--unsplash", "111-aaa", "222-ccc")
+        for names in (("1=hero", "2=hero"), ("1=hero", "2=Hero.png"), ("1", "1")):
+            code, _, wrong = self.run_tool("take", self.pics, *names, "--to", self.dir / "images")
+            self.assertEqual((code, (self.dir / "images").exists()), (2, False), names)
+            self.assertIn("Give each picture a name of its own", wrong)
+
+    def test_a_name_may_end_as_the_file_will(self):
+        self.run_tool("find", self.pics, "--unsplash", "111-aaa")
+        self.assertEqual(self.run_tool("take", self.pics, "1=hero.jpg", "--to", self.dir / "images")[0], 0)
+        self.assertEqual([file.name for file in (self.dir / "images").iterdir()], ["hero.png"])
+
+    def test_saved_pictures_without_their_sheet_are_said_to_be_saved(self):
+        """The same command again would find them there and refuse."""
+        self.run_tool("find", self.pics, "--unsplash", "111-aaa")
+        for name, broken in (("a", lambda *given: ({}, False, "")), ("b", mock.Mock(side_effect=subprocess.TimeoutExpired("chrome", 60)))):
+            with mock.patch.object(preview_sizes, "render", broken):
+                code, said, wrong = self.run_tool("take", self.pics, f"1={name}", "--to", self.dir / "images")
+            self.assertEqual(code, 3)
+            self.assertIn(f"{name}.png  1200 x 750", said)
+            self.assertIn("Saved. Only the sheet that shows them could not be drawn", wrong)
 
     def test_nothing_found_is_not_a_success(self):
         code, said, _ = self.run_tool("find", self.pics, "--unsplash", "gone-1")

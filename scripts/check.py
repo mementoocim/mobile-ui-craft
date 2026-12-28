@@ -28,6 +28,7 @@ LEAST, COMFORT = 28, 44        # px. Apple's smallest control and its usual one
 TINY = 10                      # px. The labels under a tab bar are this small, nothing is smaller
 BARS = 40                      # percent of the height that may stay in place while the rest scrolls
 MOST = 20                      # lines for one page
+EVERY = 9999                   # findings a page may report. Harmful and harmless ones are told apart here, not there
 ACROSS = 2                     # screens in one picture
 STYLE = """
 body{display:block;padding:12px}
@@ -36,7 +37,6 @@ figure{border:0;border-radius:0;flex:none}
 figcaption{padding:4px 8px}
 """
 TIMES = re.compile(r"\d{1,2}:\d{2}")
-UNNAMED = "A resource failed to load"
 
 
 def views(taps=(), dark=False, scale=1.5, also=()):
@@ -159,10 +159,9 @@ def describe(name, rows, reports, servers, own):
         said = [note[6:] for note in sorted(notes) if note.startswith("error ")]
         return [f"{name}  NOT CHECKED in {', '.join(silent)}. {why}", *(f"  The page said: {one}" for one in said)], 0, False
     faults, look = judge(rows, reports)
-    away = sorted({path for server in servers for path in server.missing} - {"/favicon.ico"})
-    away += sorted(note[8:] for note in notes if note.startswith("blocked "))
+    away = capture_app.unloaded(servers)
     if away and own:
-        faults.pop(("script-error", UNNAMED), None)
+        faults.pop(("script-error", console.UNNAMED), None)
         faults.update({("not-loaded", one): ("is not there" if one[0] == "/" else "is another computer. Save the file next to the page", [view for view, *_ in rows]) for one in away})
     elif away:
         look.append(f"Not loaded, because the app is shown offline: {told(away)}")
@@ -198,7 +197,7 @@ def run(targets, own, args, capture):
             mine = []
             for number, (_, _, settings) in enumerate(rows, count + 1):
                 first = not settings.get("taps") and not settings.get("dark")
-                mine.append(capture_app.serve(folder, {"frame": f"frame-{number}", "network": args.network, "wait": args.wait, "first": first, **settings}))
+                mine.append(capture_app.serve(folder, {"frame": f"frame-{number}", "network": args.network, "wait": args.wait, "first": first, "most": EVERY, **settings}))
                 threading.Thread(target=mine[-1].serve_forever, daemon=True).start()
                 servers.append(mine[-1])
             screens.append((name, rows, [f"http://127.0.0.1:{server.server_port}{route}" for server in mine], count + 1, mine))

@@ -2,7 +2,7 @@
 // Findings are measurements to look at, never a quality score.
 (function () {
   "use strict";
-  var config = __CONFIG__, errors = window.__mucErrors || [], LIMIT = 6;
+  var config = __CONFIG__, errors = window.__mucErrors || [], LIMIT = config.most || 6;
 
   var sight = window.__muc || {}, rgba = sight.rgba, seen = sight.seen, ink = sight.ink;      // not there when the page is only shown
 
