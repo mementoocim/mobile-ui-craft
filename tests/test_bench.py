@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
@@ -64,7 +65,7 @@ class Prepared(unittest.TestCase):
         for run in (self.out / name for name in self.key):
             self.assertEqual([p.name for p in (run / ".claude/skills").iterdir()], ["mobile-ui-craft"])
             self.assertEqual(sorted(p.name for p in (run / ".claude/skills/mobile-ui-craft").iterdir()),
-                             ["SKILL.md", "agents", "references", "scripts"])
+                             ["SKILL.md", "agents", "assets", "references", "scripts"])
             self.assertEqual(list(run.rglob("*.key.json")), [])
 
     def test_a_second_version_is_added_beside_the_first(self):
@@ -73,6 +74,22 @@ class Prepared(unittest.TestCase):
             both = bench.prepare(self.briefs[:1], {"one": "HEAD", "two": "HEAD"}, Path(folder), seed=4)
             self.assertEqual(len(both), 2)
             self.assertEqual({k: both[k] for k in first}, first)
+
+
+@unittest.skipUnless(shutil.which("git"), "Needs git")
+class Installed(unittest.TestCase):
+    def test_a_version_from_before_a_folder_was_added_holds_what_it_had(self):
+        """Version 2 has no assets, and it is the one that every later version is compared with."""
+        with tempfile.TemporaryDirectory() as folder:
+            old, run = Path(folder) / "old", Path(folder) / "run"
+            (old / "scripts").mkdir(parents=True)
+            for name in ("SKILL.md", "README.md", "scripts/check.py"):
+                (old / name).write_text("x", encoding="utf-8")
+            for step in (("init", "-q"), ("add", "."), ("-c", "user.name=x", "-c", "user.email=x@example.com", "commit", "-qm", "x")):
+                subprocess.run(["git", *step], cwd=str(old), check=True)
+            with mock.patch.object(bench, "ROOT", old):
+                bench.install("HEAD", run)
+            self.assertEqual(sorted(p.name for p in (run / ".claude/skills/mobile-ui-craft").iterdir()), ["SKILL.md", "scripts"])
 
 
 KEEPS_THE_PROMPT = "import sys\nopen('prompt.txt', 'wb').write(sys.stdin.buffer.read())\n"

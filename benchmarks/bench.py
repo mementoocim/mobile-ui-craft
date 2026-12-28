@@ -37,7 +37,7 @@ import preview_sizes  # noqa: E402
 import style_census  # noqa: E402
 
 SKILL = "mobile-ui-craft"
-PARTS = ("SKILL.md", "agents", "references", "scripts")
+PARTS = ("SKILL.md", "agents", "assets", "references", "scripts")
 TOOLS = "Bash,Read,Write,Edit,Glob,Grep,Skill,Agent,WebSearch,WebFetch"
 FIELDS = ("id", "prompt", "outputs", "task", "first_tap", "minutes")
 PHONE = (390, 844)
@@ -109,10 +109,11 @@ def note(brief):
 
 
 def install(commit, workspace):
-    """Put the four parts of the skill, as they were at that commit, where a session looks for them."""
+    """Put the parts of the skill, those it had at that commit, where a session looks for them."""
     target = workspace / ".claude/skills" / SKILL
     target.mkdir(parents=True)
-    tar = subprocess.run(["git", "archive", commit, *PARTS], cwd=str(ROOT), check=True, stdout=subprocess.PIPE).stdout
+    had = subprocess.run(["git", "ls-tree", "--name-only", commit], cwd=str(ROOT), check=True, stdout=subprocess.PIPE).stdout.decode().split("\n")
+    tar = subprocess.run(["git", "archive", commit, *(part for part in PARTS if part in had)], cwd=str(ROOT), check=True, stdout=subprocess.PIPE).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as files:
         if hasattr(tarfile, "data_filter"):
             files.extraction_filter = tarfile.data_filter
