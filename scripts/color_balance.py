@@ -18,8 +18,8 @@ import tempfile
 
 import console
 import design_tokens
-import find_references
 import preview_sizes
+import web
 
 
 TINT, FULL = 0.015, 0.09        # OKLCH chroma: below the first a color reads as white, gray or black, from the second on as strong
@@ -203,7 +203,7 @@ def measure(browser, screens, size, dark=False, capture=None):
             boxes = {name: ("pages", box) for name, box in zip(pages, places) if reports[name]}
         for number, (name, path) in enumerate(screens.items()):
             if name not in pages:
-                kind = find_references.measure(path.read_bytes())
+                kind = web.measure(path.read_bytes())
                 if kind and min(kind[1:]) > 0:
                     data[f"picture-{number}"] = (kind[0], path.read_bytes())
                     boxes[name] = (f"picture-{number}", (0, 0, *kind[1:]))

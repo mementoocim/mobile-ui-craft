@@ -201,7 +201,7 @@ The agent runs these by itself. They use Python 3.8 or newer with no packages to
 | [design_tokens.py](scripts/design_tokens.py) | Checks tokens and contrast, makes color ramps, writes theme files |
 | [kit_check.py](scripts/kit_check.py) | Finds parts and states that a kit's sheet does not show |
 | [scorecard.py](scripts/scorecard.py) | Twelve criteria with evidence and a verdict from the weakest part |
-| [find_references.py](scripts/find_references.py) | One sheet of real app screens for the same job |
+| [screens.py](scripts/screens.py) | Collects screens of real apps on numbered sheets, shows the chosen ones at reading size, and hangs yours between them |
 | [check_library.py](scripts/check_library.py) | License, age and native code of a free package |
 
 To see one yourself, run this from your app directory. The path is for Codex. Replace `.agents` with `.claude` for Claude Code, and use `python3` if needed.

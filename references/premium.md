@@ -4,7 +4,7 @@ Delivers the real apps it learned from, one art direction, the screens, the toke
 
 The [steps of the skill](../SKILL.md#1-find-the-target) stay the same. These come on top of them.
 
-1. **Open three to five real screens** for the same job, as [research](research.md#open-real-apps) says. Write the decision you take from each, with its link. The best finished one of them is the screen yours has to stand beside.
+1. **Open three to five real screens** for the same job, as [research](research.md#where-to-look) says. Write the decision you take from each, with its link. The best finished one of them is the screen yours has to stand beside.
 2. **No brand yet?** Do [the identity](identity.md) first. A brand that exists is kept, and this mode works on how well it is used.
 3. **Choose one art direction from three.** Put three Worlds on the [strip](look.md#try-two-looks-on-a-strip) in place of two. In the look note's World line name the two you passed over and what each lacked.
 4. **Study three parts before the screen.** The signature, one ordinary row and the main action, each drawn three ways with real values in one file, looked at twice the size. Keep the best of each. In the signature that is the one that says the most with the fewest lines.

@@ -13,8 +13,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import check_library  # noqa: E402
-import find_references  # noqa: E402
 import preview_sizes  # noqa: E402
+import screens  # noqa: E402
 from token_files import GOOD  # noqa: E402
 
 BROWSER = unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
@@ -96,10 +96,8 @@ class OldCodePage(unittest.TestCase):
         self.assertIn("₱.html", self.said("before_after.py", self.dir / "₱.html", "--pair", "Bayad", page, page))
 
     def test_names_from_a_store_and_a_registry(self):
-        item = {"title": "在庫 ₱", "note": "4.8", "page": "https://example.com"}
-        with mock.patch.object(find_references, "gather", lambda *_: ([], [])), \
-                mock.patch.object(find_references, "search", lambda *_: ([], [f"{item['title']}: skipped"])):
-            self.assertIn("在庫 ₱", self.said_inside(find_references, self.dir / "sheet.html", "--search", "stock"))
+        with mock.patch.object(screens, "ask_all", lambda *_: ([], ["在庫 ₱: skipped"])):
+            self.assertIn("在庫 ₱", self.said_inside(screens, "find", self.dir / "refs", "--search", "stock"))
         with mock.patch.object(check_library, "report", lambda *_: ("在庫 → MIT", 0)):
             self.assertIn("在庫 → MIT", self.said_inside(check_library, "npm", "stock"))
 
