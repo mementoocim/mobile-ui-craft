@@ -186,6 +186,14 @@ var __muc = (function () {
     return hits / (across * down);
   }
 
+  // Words that let a tap through, such as the phone's own clock, are left out when the browser is asked what lies at a point.
+  // This brings them back until it is removed.
+  function solidify() {
+    var all = document.createElement("style");
+    all.textContent = "*{pointer-events:auto!important}";
+    return document.head.appendChild(all);
+  }
+
   // The page and every wide part of it that scrolls.
   function areas() {
     var root = document.scrollingElement;
@@ -210,5 +218,5 @@ var __muc = (function () {
     ends.forEach(function (el) { el.scrollTo({ top: el.scrollHeight, behavior: "instant" }); });
     dispatchEvent(new Event("resize"));
   }
-  return { pen: pen, tidy: tidy, drawn: drawn, rgba: rgba, mix: mix, behind: behind, light: light, over: over, seen: seen, share: share, areas: areas, ended: ended, enlarge: enlarge };
+  return { pen: pen, tidy: tidy, drawn: drawn, rgba: rgba, mix: mix, behind: behind, light: light, over: over, seen: seen, share: share, solidify: solidify, areas: areas, ended: ended, enlarge: enlarge };
 })();

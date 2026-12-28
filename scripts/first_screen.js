@@ -306,9 +306,7 @@
   }
 
   function look() {
-    var free = document.createElement("style");
-    free.textContent = "*{pointer-events:auto!important}";       // or words that let a tap through would seem hidden
-    document.head.appendChild(free);
+    var all = __muc.solidify();
     var controls = Array.prototype.filter.call(document.querySelectorAll(CONTROLS), control), scrolling = areas();
     var out = { controls: [], texts: [], plain: [], cut: [], apart: [], page: [], letters: 0 }, owner = null, before = null;
     controls.forEach(function (el) {
@@ -344,7 +342,7 @@
     out.together = together(controls);
     out.loose = loose();
     out.opens = Math.round(Math.max.apply(null, scrolling.map(function (el) { return ended(el) ? 0 : el.scrollTop; }).concat(0)));
-    free.remove();      // the dark layer of a closed sheet lies over the page and lets every tap through
+    all.remove();      // the dark layer of a closed sheet lies over the page and lets every tap through
     out.pinned = pinned(scrolling);
     return out;
   }

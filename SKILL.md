@@ -58,7 +58,7 @@ Read [craft](references/craft.md). Then draw three whole first screens at 390×8
 python3 "<skill>/scripts/screens.py" beside refs 12 40 57 --mine a.html --mine b.html --mine c.html --capture directions.png
 ```
 
-Look at the picture and decide: which would this company ship, which would you still know tomorrow with the name covered, which does the job soonest? Join parts of two only if one idea still leads.
+Look at the picture and decide: which does the job soonest, which would this company ship, which would you still know tomorrow with the name covered? Join parts of two only if one idea still leads.
 
 ## 4. Build it
 
@@ -72,14 +72,14 @@ In an app, use its framework, components and tokens, with the [platform's own](r
 python3 "<skill>/scripts/screens.py" beside refs 12 40 --mine home.html --mine detail.html --capture round1.png
 ```
 
-Look at yours between theirs. What would the design lead of one of those companies send back? Name the three things that hurt the most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them, then look at each screen alone at twice the size.
+Look at yours between theirs and count what stands on each. What would the design lead of one of those companies send back? Name the three things that hurt the most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them, then look at each screen alone at twice the size.
 
 **Then through fresh eyes.** Give the pictures to a second agent and tell it only who the person is and what they want to do. Without one, put the code away and answer in writing yourself:
 
 1. What is this screen for, and what would you tap first?
 2. Where is the answer to each of their questions?
 3. Which number, mark, word or button do you not understand, or would you be afraid to press?
-4. What is crowded, cut or looks broken?
+4. What is crowded, covered, cut or looks broken?
 
 What they did not understand is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure. Then stop, and take back any change that did not make the picture better.
 

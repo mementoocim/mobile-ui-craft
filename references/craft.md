@@ -20,7 +20,7 @@ Decide each of these on purpose, and be able to say why this product needs it:
 
 ## Compose it
 
-A screen is a page someone laid out, not a stack of parts. Decide where the eye enters and where it leaves. Set something very large against something small and a full area against an empty one. Let one part break the margin or run off the edge if it earns it.
+A screen is a page someone laid out, not a stack of parts. Decide where the eye enters and where it leaves. Set something very large against something small and a full area against an empty one. Let one part break the margin, overlap another or run off the edge if it earns it, and then plainly. Things that just touch, a crop that shaves off a corner and a button resting on words look like mistakes.
 
 Space does the grouping: constant margins, tight inside a group, generous outside. Lines, boxes and outlines come last, when space cannot do it. Vary the rhythm, such as a tall picture, a quiet row, then a compact list. Seen blurred, two or three areas remain, and the strongest is what matters now.
 
@@ -33,7 +33,7 @@ python3 "<skill>/scripts/photos.py" find shoot --unsplash ID ID ID --search "jee
 python3 "<skill>/scripts/photos.py" take shoot 3=hero 7=adobo --to img --width 1200
 ```
 
-An ID is what follows `photo-` in an `images.unsplash.com` address. Those you remember are nearly always real and professional, so start with a dozen and search only for rare subjects. Take a set with one light and one distance. Where the content is yours to invent, the words follow the picture: name the dish that is on the plate. No picture twice, none wider than the tool says it stays sharp, none with another maker's name or product. Keep the source and license it lists. No good picture? Take a direction that needs none.
+An ID is what follows `photo-` in an `images.unsplash.com` address. Those you remember are nearly always real and professional, so start with a dozen and search only for rare subjects. Take a set with one light and one distance. Where the content is yours to invent, the words follow the picture: name the dish that is on the plate. No picture twice, none wider than the tool says it stays sharp, none with another maker's name. A shoe, a phone or a car is always somebody's, logo or not: take one whose maker cannot be told or show it in use, and call it a stand-in in the hand-off. Keep the source and license it lists. No good picture? Take a direction that needs none.
 
 Draw only what drawing does better: a map, a diagram, a simple character or object in one consistent hand. A drawing standing in for a product photograph makes a shop look fake.
 

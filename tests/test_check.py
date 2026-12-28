@@ -75,6 +75,9 @@ QUIET = {
         "<div class='air'></div><p style='margin:0'>Ada paid for dinner</p><div style='height:1200px'></div><nav><b>Activity</b></nav>",
         ".air{height:400px}nav{position:fixed;left:0;right:0;bottom:0;height:320px;background:linear-gradient(#fff,#fff)}"),
     "the dark layer of a closed sheet": (LONG + "<div class='dim'></div>", ".dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}"),
+    "the phone's own clock, which lets taps through, above a header that stays": (
+        "<b>7:52</b><header>Inbox</header>" + LONG,
+        "body{padding-top:50px}b{position:fixed;z-index:9;top:12px;left:35px;pointer-events:none}header{position:sticky;top:0;padding:47px 20px 9px;background:#fff}"),
     "a clock": ("<p>It is <span id='t'></span> now</p><script>t.textContent='9:'+(10+innerWidth%7)+' '</script>", ""),
 }
 
@@ -139,6 +142,20 @@ class Check(unittest.TestCase):
         self.assertRegex(said, r"collision +span “Today” runs into “Payday 28 Oct” \(every view\)")
         self.assertRegex(said, r"collision +text “January” runs into “February” \(every view\)")
 
+    def test_words_that_let_a_tap_through_are_looked_at_too(self):
+        """The browser leaves them out when it is asked what lies at a point."""
+        for kind, (body, css) in {"covered": FAULTS["covered"], "low-contrast": FAULTS["low-contrast"], "collision": FAULTS["collision"]}.items():
+            with self.subTest(kind):
+                code, said, _ = self.run_tool(self.page(body, css + "p,div{pointer-events:none}"))
+                self.assertEqual(code, 1, said)
+                self.assertRegex(said, rf"(?m)^  {kind} ")
+
+    def test_a_layer_that_takes_no_tap_makes_no_target(self):
+        body, css = FAULTS["small-target"]
+        for taps, kinds in (("auto", []), ("none", ["small-target"])):
+            code, said, _ = self.run_tool(self.page(body, css + f"button{{position:relative;margin:20px}}button::after{{content:'';position:absolute;inset:-14px;pointer-events:{taps}}}"))
+            self.assertEqual((code, re.findall(r"(?m)^  (small-target) ", said)), (len(kinds), kinds), said)
+
     def test_a_choice_is_named_and_is_no_fault(self):
         code, said, wrong = self.run_tool(*(self.page(body, css, f"{name}.html") for name, (body, css, _) in CHOICES.items()))
         self.assertEqual((code, wrong), (0, ""), said)
@@ -175,6 +192,29 @@ class Check(unittest.TestCase):
         code, said, _ = self.run_tool(page, "--tap", "#nowhere")
         self.assertEqual(code, 3)
         self.assertIn("Nothing to tap at #nowhere", said)
+
+    def test_a_tap_goes_to_the_page_that_has_it(self):
+        """Two screens are checked at once, and the button to try is often on the second."""
+        other = self.page("<p>Six rows</p>", name="list.html")
+        page = self.page("<button data-do='take'>Take</button><p id='r'></p><script>document.querySelector('[data-do]').onclick=function(){r.innerHTML=\"<i style='color:#bbb'>Taken</i>\"}</script>")
+        code, said, _ = self.run_tool(other, page, "--tap", "[data-do='take']")
+        self.assertEqual(code, 1, said)
+        self.assertRegex(said, r"(?m)^list\.html  No faults")
+        self.assertRegex(said, r"low-contrast .*Taken.*\(after \[data-do='take'\]\)")
+        code, said, _ = self.run_tool(other, page, "--tap", "#gone")
+        self.assertEqual(code, 3)
+        self.assertEqual(said.count("Nothing to tap at #gone"), 1, said)
+
+    def test_what_lies_behind_an_open_sheet_is_not_covered(self):
+        """It comes back when the sheet closes. A bar that a tap brings and that stays is another thing."""
+        for name, mark, kinds in (("a dialog", "<dialog id='s'><h2>Take out</h2><button>12 sacks</button></dialog>", []),
+                                  ("a part that says it is one", "<div id='s' role='dialog' aria-modal='true' hidden><h2>Take out</h2><button>12 sacks</button></div>", []),
+                                  ("a bar", "<div id='s' hidden><h2>View bag</h2><button>12 sacks</button></div>", ["covered"])):
+            with self.subTest(name):
+                code, said, _ = self.run_tool(self.page(
+                    f"<button id='go'>Go on</button>{LONG}{mark}<script>go.onclick=function(){{s.showModal?s.showModal():s.hidden=false}}</script>",
+                    "#s{position:fixed;inset:auto 0 0;height:300px;width:auto;max-width:none;margin:0;border:0;padding:0;background:#fff}"), "--tap", "#go")
+                self.assertEqual((code, re.findall(r"(?m)^  (\S+) ", said)), (len(kinds), kinds), said)
 
     def test_a_page_with_a_dark_version_is_checked_in_dark_too(self):
         css = "p{color:#222}@media (prefers-color-scheme:dark){body{background:#1a1a1a}}"

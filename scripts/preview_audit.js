@@ -178,6 +178,7 @@
     var pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     if (pageWidth > w + 1) add("sideways-scroll", null, "page is " + pageWidth + "px wide in a " + w + "px frame");
 
+    var all = sight.solidify();
     var texts = textNodes(), done = new Set(), held = Array.prototype.filter.call(document.querySelectorAll("*"), function (el) {
       return el === document.scrollingElement || /auto|scroll|hidden/.test(getComputedStyle(el).overflow);
     }).map(function (el) { return [el, el.scrollLeft, el.scrollTop]; });
@@ -233,6 +234,7 @@
 
     collisions(texts, add);
 
+    all.remove();      // how far a control can be tapped is measured as it is
     var controls = Array.prototype.filter.call(document.querySelectorAll(
       "button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=switch],[role=checkbox],[role=radio],[role=link],[onclick]"),
       function (el) { return visible(el) || (el.labels && el.labels[0] && visible(el.labels[0])); });
@@ -265,12 +267,15 @@
       }
     });
     if (moved.length) {
+      all = sight.solidify();
       texts.slice(-12).forEach(function (node) {
         var el = node.parentElement, by = null;
         lines(node).forEach(function (r, line) { by = by || onScreen(r) && cover(el, node, line, moved); });
-        if (by) add("covered", el, "still under " + name(by).slice(0, 40) + " at the end of the scroll");
+        var sheet = by && by.closest("dialog,[role=dialog],[role=alertdialog],[aria-modal=true]");      // what is behind one comes back when it closes
+        if (by && (!sheet || sheet.contains(el))) add("covered", el, "still under " + name(by).slice(0, 40) + " at the end of the scroll");
       });
       moved.forEach(function (m) { m[0].scrollTop = m[1]; m[0].style.scrollBehavior = ""; });
+      all.remove();
     }
 
     var counts = {}, kept = [];

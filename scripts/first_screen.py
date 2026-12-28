@@ -165,25 +165,29 @@ def describe(reports):
 def main():
     console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("page", type=Path, help="Trusted UTF-8 HTML with inline assets")
+    parser.add_argument("page", type=Path, nargs="+", help="Trusted UTF-8 HTML with inline assets")
     parser.add_argument("--dark", action="store_true", help="Check the prefers-color-scheme: dark version")
     args = parser.parse_args()
-    if not args.page.is_file():
-        parser.error(f"{args.page} does not exist")
+    for page in args.page:
+        if not page.is_file():
+            parser.error(f"{page} does not exist")
     if not preview_sizes.find_browser():
         print("NOT CHECKED. No Chrome, Chromium or Edge found. Set MOBILE_UI_CRAFT_BROWSER, or compare the first "
               "screens by eye.", file=sys.stderr)
         return 3
-    try:
-        reports = measure(sheet(args.page.read_text(encoding="utf-8-sig"), args.dark))
-        text, missing = describe(reports)
-    except UnicodeError as exc:
-        parser.error(str(exc))
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        print(f"NOT CHECKED. The browser did not finish: {exc}", file=sys.stderr)
-        return 3
-    print(text)
-    return 3 if missing else 0 if promise(reports)[1] else 1
+    codes = []
+    for page in args.page:
+        try:
+            reports = measure(sheet(page.read_text(encoding="utf-8-sig"), args.dark))
+            text, missing = describe(reports)
+        except UnicodeError as exc:
+            parser.error(str(exc))
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"NOT CHECKED. The browser did not finish: {exc}", file=sys.stderr)
+            return 3
+        print(f"{page.name}\n{text}" if len(args.page) > 1 else text)
+        codes.append(3 if missing else 0 if promise(reports)[1] else 1)
+    return max(codes)
 
 
 if __name__ == "__main__":

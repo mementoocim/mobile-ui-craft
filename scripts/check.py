@@ -46,6 +46,14 @@ def views(taps=(), dark=False, scale=1.5, also=()):
     return rows + [(f"after {tap}", PHONE, {"taps": taps[:n]}) for n, tap in enumerate(taps, 1)]
 
 
+def names(source, selector):
+    """True when this page has the id, the classes and the attributes in the selector, or a script in it that makes them."""
+    selector = re.sub(r":[\w-]+(\([^()]*\))?|=[^\]]*", "", selector)
+    marks = [rf"\bid\s*=\s*[\"'`]?{one}(?![\w-])" for one in re.findall(r"#([\w-]+)", selector)]
+    marks += [rf"(?<![\w-]){one}(?![\w-])" for one in re.findall(r"[.\[]([\w-]+)", selector)]
+    return bool(marks) and all(re.search(mark, source) for mark in marks)
+
+
 def harms(kind, detail):
     """True when someone cannot read, reach or use the part. The rest is a decision the designer may take."""
     if kind == "small-target":
@@ -214,7 +222,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("target", type=Path, nargs="+", help="HTML pages, or the folder of one exported web build")
     parser.add_argument("--route", action="append", default=[], metavar="/PATH", help="Screen of a web build to open. Repeat for more")
-    parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR", help="Tap this on the first screen and show what follows. Repeat for a sequence")
+    parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR", help="Tap this and show what follows, on the first screen that has it. Repeat for a sequence")
     parser.add_argument("--capture", type=Path, metavar="PNG", help="Save the picture. An earlier one is replaced")
     parser.add_argument("--dark", action="store_true", help="Add the dark view, also when a page does not ask for the color scheme")
     parser.add_argument("--text-scale", type=float, default=1.5, metavar="N", help="How much larger the text is in its view")
@@ -238,11 +246,12 @@ def main():
     for route in (args.route or ["/"]) if folders else ():
         route = "/" + route.lstrip("/")
         targets.append((route, folders[0], quote(route, safe="/?&=#%:,+@[]()!$'*;~"), views(args.tap if not targets else [], args.dark, args.text_scale, args.also)))
-    for page in () if folders else args.target:
-        source = page.read_text(encoding="utf-8-sig", errors="replace")
+    sources = [] if folders else [page.read_text(encoding="utf-8-sig", errors="replace") for page in args.target]
+    tapped = next((n for n, source in enumerate(sources) if args.tap and names(source, args.tap[0])), 0)
+    for number, (page, source) in enumerate(zip(args.target, sources)):
         dark = args.dark or bool(re.search(r"prefers-color-scheme|light-dark\(", source, re.I))
         folder, route = capture_app.home(page, source)
-        targets.append((page.name, folder, route, views(args.tap if not targets else [], dark, args.text_scale, args.also)))
+        targets.append((page.name, folder, route, views(args.tap if number == tapped else [], dark, args.text_scale, args.also)))
     # A picture of more than two screens is too small to read when it is looked at whole.
     groups = [targets[i:i + ACROSS] for i in range(0, len(targets), ACROSS)] if args.capture else [targets]
     shots = [args.capture and (args.capture if not i else args.capture.with_name(f"{args.capture.stem}-{i + 1}.png")) for i in range(len(groups))]

@@ -6,11 +6,11 @@ For tools people work in for hours: stock, invoices, orders, payroll, a till, a 
 
 ## What makes one good
 
+- **What needs someone comes first.** Short, late, wrong or waiting for an answer: each stands at the top with its figure, its reason and what is already on the way, and color is kept for it. Behind a filter nobody finds it. All the rest follows in the order people look things up, and stays in ink.
 - **One line of sight.** Names on one edge, amounts on another, decimals under each other. The eye runs down a column and stops where something differs.
-- **The exception speaks, the normal is quiet.** What is late, short or wrong has its figure and its word, and color is kept for it. What is fine stays in ink.
 - **Full, not cramped.** Small gaps inside a row, clear ones between groups, few sizes. A table set with care is beautiful. The same table in boxes is a form.
 - **The next act is where the eye already is**, on the row or under the thumb.
-- **What this trade already reads fast** gives the screen its character: rack codes, the order of the shelves, a delivery note, the colors of the aisles.
+- **What this trade already reads fast** gives the screen its character: rack codes, the order of the shelves, a delivery note, the colors of the aisles. A picture is there to tell two things apart, small and on the row. It never takes the place of the answer.
 
 ## Promise what stays in view
 

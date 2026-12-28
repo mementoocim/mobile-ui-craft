@@ -240,6 +240,16 @@ class Arguments(unittest.TestCase):
                 self.assertEqual(self.run_tool(self.path).returncode, code)
 
     @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+    def test_several_pages_are_told_apart(self):
+        other = self.path.with_name("detail.html")
+        for page, note in ((self.path, KEPT), (other, KEPT.replace("Go", "Undo"))):
+            page.write_text(noted(note, PAGES["all in view"]), encoding="utf-8")
+        done = self.run_tool(self.path, other)
+        self.assertEqual(done.returncode, 1)
+        self.assertRegex(done.stdout, r"(?s)^home\.html\n.*\ndetail\.html\n.*Undo")
+        self.assertNotIn("home.html", self.run_tool(self.path).stdout)
+
+    @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
     def test_a_page_that_draws_nothing_is_not_checked(self):
         self.path.write_text(PAGE % PAGES["broken"], encoding="utf-8")
         done = self.run_tool(self.path)
