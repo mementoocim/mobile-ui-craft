@@ -402,6 +402,14 @@ class Compare(Local):
         self.run_tool("beside", self.dir / "none", "--mine", self.dir / "pages å/home.html", "--capture", shots[1])
         self.assertNotEqual(shots[0].read_bytes(), shots[1].read_bytes())
 
+    def test_a_draft_without_a_ground_stands_on_white(self):
+        """That is how a phone shows it. On the gray of the sheet its colors would be judged wrongly."""
+        shots = [self.dir / "one.png", self.dir / "two.png"]
+        for shot, style in zip(shots, ("", "<style>html{background:#fff}</style>")):
+            (self.dir / "a.html").write_text(f"<!doctype html>{style}<p>A", encoding="utf-8")
+            self.assertEqual(self.run_tool("beside", self.dir / "none", "--mine", self.dir / "a.html", "--capture", shot)[0], 0)
+        self.assertEqual(shots[0].read_bytes(), shots[1].read_bytes())
+
     def test_own_screens_can_be_compared_without_references(self):
         (self.dir / "a.html").write_text("<!doctype html><p>A", encoding="utf-8")
         code, _, _ = self.run_tool("beside", self.dir / "none", "--mine", self.dir / "a.html", "--capture", self.dir / "beside.png")

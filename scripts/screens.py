@@ -43,7 +43,8 @@ STYLE = """
 body{padding:10px;gap:8px;background:#dedede;font:700 14px/20px Arial,sans-serif;color:#111}
 figure{width:WIDEpx;border:0;border-radius:0;background:none;overflow:hidden}
 figcaption{border:0;padding:0;height:20px;overflow:hidden;white-space:nowrap;text-align:center}
-.shot,iframe{display:block;width:WIDEpx;height:TALLpx;object-fit:contain;object-position:top;background:#cfcfcf}
+.shot,iframe{display:block;width:WIDEpx;height:TALLpx;object-fit:contain;object-position:top}
+.shot{background:#cfcfcf}
 """
 
 
