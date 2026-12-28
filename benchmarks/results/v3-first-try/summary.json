@@ -1,0 +1,795 @@
+{
+ "notes": [
+  "The tester's browser refused every page outside the design. Directions, a link to a map, opened there as a blank page, and going back from the first screen left a blank one. Neither is a fault of a design. The errand still counts as failed in all three versions, because none has a way to move a plan to another day.",
+  "measure.check is the skill's check as the sessions had it, measure.check_as_mended the one mended afterwards. measure.axe counts one false alarm, comedy/home of version 3, which axe_after_looking leaves out.",
+  "What gave version 3 away beside a shipped app was read from the 40 answers one by one, by the maintainer."
+ ],
+ "looks": {
+  "n": 60,
+  "new_over_v2": 46,
+  "new_over_none": 57,
+  "v2_over_none": 35,
+  "requests": {
+   "wealth": {
+    "n": 6,
+    "new_over_v2": 6,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "mean": {
+     "no_skill": 7.08,
+     "v2.0": 6.12,
+     "v3": 8.31
+    }
+   },
+   "chairs": {
+    "n": 6,
+    "new_over_v2": 2,
+    "first": {
+     "no_skill": 3,
+     "v2.0": 1,
+     "v3": 2
+    },
+    "ship": {
+     "no_skill": 3,
+     "v2.0": 4,
+     "v3": 3
+    },
+    "mean": {
+     "no_skill": 7.77,
+     "v2.0": 7.42,
+     "v3": 7.27
+    }
+   },
+   "checkout": {
+    "n": 6,
+    "new_over_v2": 3,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 3,
+     "v3": 3
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 4,
+     "v3": 3
+    },
+    "mean": {
+     "no_skill": 6.42,
+     "v2.0": 7.5,
+     "v3": 7.79
+    }
+   },
+   "running": {
+    "n": 6,
+    "new_over_v2": 6,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "ship": {
+     "no_skill": 1,
+     "v2.0": 1,
+     "v3": 6
+    },
+    "mean": {
+     "no_skill": 6.86,
+     "v2.0": 6.9,
+     "v3": 8.34
+    }
+   },
+   "habits": {
+    "n": 6,
+    "new_over_v2": 6,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "ship": {
+     "no_skill": 3,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "mean": {
+     "no_skill": 7.69,
+     "v2.0": 6.23,
+     "v3": 8.38
+    }
+   },
+   "matching": {
+    "n": 6,
+    "new_over_v2": 4,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 2,
+     "v3": 4
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 3,
+     "v3": 4
+    },
+    "mean": {
+     "no_skill": 5.23,
+     "v2.0": 7.67,
+     "v3": 7.96
+    }
+   },
+   "pharmacy": {
+    "n": 6,
+    "new_over_v2": 6,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "mean": {
+     "no_skill": 4.73,
+     "v2.0": 6.73,
+     "v3": 8.56
+    }
+   },
+   "citytrip": {
+    "n": 6,
+    "new_over_v2": 6,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 6
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 0,
+     "v3": 5
+    },
+    "mean": {
+     "no_skill": 7.38,
+     "v2.0": 6.6,
+     "v3": 7.96
+    }
+   },
+   "birds": {
+    "n": 6,
+    "new_over_v2": 4,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 2,
+     "v3": 4
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 3,
+     "v3": 4
+    },
+    "mean": {
+     "no_skill": 6.79,
+     "v2.0": 7.21,
+     "v3": 8.0
+    }
+   },
+   "comedy": {
+    "n": 6,
+    "new_over_v2": 3,
+    "first": {
+     "no_skill": 0,
+     "v2.0": 3,
+     "v3": 3
+    },
+    "ship": {
+     "no_skill": 0,
+     "v2.0": 6,
+     "v3": 6
+    },
+    "mean": {
+     "no_skill": 6.94,
+     "v2.0": 8.31,
+     "v3": 7.98
+    }
+   }
+  },
+  "first": {
+   "no_skill": 3,
+   "v2.0": 11,
+   "v3": 46
+  },
+  "last": {
+   "no_skill": 35,
+   "v2.0": 22,
+   "v3": 3
+  },
+  "ship": {
+   "no_skill": 7,
+   "v2.0": 21,
+   "v3": 49
+  },
+  "scores": {
+   "no_skill": {
+    "visual": 6.91,
+    "original": 7.12,
+    "polish": 5.93,
+    "type": 7.19,
+    "composition": 6.07,
+    "usable": 5.7,
+    "brand": 7.16,
+    "consistent": 7.43
+   },
+   "v2.0": {
+    "visual": 6.78,
+    "original": 7.11,
+    "polish": 6.94,
+    "type": 7.16,
+    "composition": 6.66,
+    "usable": 7.39,
+    "brand": 6.62,
+    "consistent": 7.9
+   },
+   "v3": {
+    "visual": 8.49,
+    "original": 7.76,
+    "polish": 7.65,
+    "type": 8.12,
+    "composition": 8.07,
+    "usable": 7.71,
+    "brand": 8.07,
+    "consistent": 8.57
+   }
+  },
+  "mean": {
+   "no_skill": 6.69,
+   "v2.0": 7.07,
+   "v3": 8.06
+  },
+  "by_model": {
+   "judge 1": {
+    "n": 30,
+    "new_over_v2": 27
+   },
+   "judge 2": {
+    "n": 30,
+    "new_over_v2": 19
+   }
+  },
+  "won": [
+   "wealth",
+   "running",
+   "habits",
+   "matching",
+   "pharmacy",
+   "citytrip",
+   "birds"
+  ],
+  "won_n": 7
+ },
+ "real": {
+  "n": 40,
+  "shipped": {
+   "no_skill": 12.53,
+   "v2.0": 15.2,
+   "v3": 19.57,
+   "real": 95.08
+  },
+  "quality": {
+   "no_skill": 6.48,
+   "v2.0": 7.11,
+   "v3": 7.82,
+   "real": 6.59
+  },
+  "place": {
+   "no_skill": 3.17,
+   "v2.0": 2.35,
+   "v3": 1.6,
+   "real": 2.88
+  },
+  "taken": {
+   "no_skill": 0,
+   "v2.0": 0,
+   "v3": 0,
+   "real": 40
+  },
+  "above_real": {
+   "no_skill": 17,
+   "v2.0": 26,
+   "v3": 32
+  },
+  "requests": {
+   "wealth": {
+    "no_skill": {
+     "shipped": 13.0,
+     "quality": 6.33
+    },
+    "v2.0": {
+     "shipped": 15.25,
+     "quality": 6.0
+    },
+    "v3": {
+     "shipped": 28.0,
+     "quality": 8.07
+    },
+    "real": {
+     "shipped": 92.0,
+     "quality": 7.88
+    }
+   },
+   "chairs": {
+    "no_skill": {
+     "shipped": 9.0,
+     "quality": 6.25
+    },
+    "v2.0": {
+     "shipped": 18.75,
+     "quality": 7.12
+    },
+    "v3": {
+     "shipped": 22.75,
+     "quality": 7.62
+    },
+    "real": {
+     "shipped": 88.25,
+     "quality": 7.75
+    }
+   },
+   "checkout": {
+    "no_skill": {
+     "shipped": 9.5,
+     "quality": 5.88
+    },
+    "v2.0": {
+     "shipped": 14.25,
+     "quality": 7.5
+    },
+    "v3": {
+     "shipped": 15.0,
+     "quality": 7.25
+    },
+    "real": {
+     "shipped": 97.5,
+     "quality": 7.25
+    }
+   },
+   "running": {
+    "no_skill": {
+     "shipped": 16.75,
+     "quality": 6.5
+    },
+    "v2.0": {
+     "shipped": 25.25,
+     "quality": 7.75
+    },
+    "v3": {
+     "shipped": 16.0,
+     "quality": 7.12
+    },
+    "real": {
+     "shipped": 91.75,
+     "quality": 7.25
+    }
+   },
+   "habits": {
+    "no_skill": {
+     "shipped": 19.25,
+     "quality": 7.7
+    },
+    "v2.0": {
+     "shipped": 12.0,
+     "quality": 5.88
+    },
+    "v3": {
+     "shipped": 21.5,
+     "quality": 8.0
+    },
+    "real": {
+     "shipped": 96.75,
+     "quality": 7.38
+    }
+   },
+   "matching": {
+    "no_skill": {
+     "shipped": 10.25,
+     "quality": 5.5
+    },
+    "v2.0": {
+     "shipped": 12.75,
+     "quality": 7.25
+    },
+    "v3": {
+     "shipped": 14.0,
+     "quality": 7.75
+    },
+    "real": {
+     "shipped": 96.0,
+     "quality": 6.25
+    }
+   },
+   "pharmacy": {
+    "no_skill": {
+     "shipped": 17.0,
+     "quality": 5.25
+    },
+    "v2.0": {
+     "shipped": 11.25,
+     "quality": 7.25
+    },
+    "v3": {
+     "shipped": 18.25,
+     "quality": 8.25
+    },
+    "real": {
+     "shipped": 97.25,
+     "quality": 4.75
+    }
+   },
+   "citytrip": {
+    "no_skill": {
+     "shipped": 11.75,
+     "quality": 7.5
+    },
+    "v2.0": {
+     "shipped": 9.5,
+     "quality": 6.75
+    },
+    "v3": {
+     "shipped": 20.75,
+     "quality": 8.38
+    },
+    "real": {
+     "shipped": 96.5,
+     "quality": 5.75
+    }
+   },
+   "birds": {
+    "no_skill": {
+     "shipped": 12.75,
+     "quality": 7.25
+    },
+    "v2.0": {
+     "shipped": 20.75,
+     "quality": 7.75
+    },
+    "v3": {
+     "shipped": 17.25,
+     "quality": 7.5
+    },
+    "real": {
+     "shipped": 97.75,
+     "quality": 5.5
+    }
+   },
+   "comedy": {
+    "no_skill": {
+     "shipped": 6.0,
+     "quality": 6.62
+    },
+    "v2.0": {
+     "shipped": 12.25,
+     "quality": 7.88
+    },
+    "v3": {
+     "shipped": 22.25,
+     "quality": 8.25
+    },
+    "real": {
+     "shipped": 97.0,
+     "quality": 6.12
+    }
+   }
+  },
+  "what_gave_version_3_away_of_40": {
+   "data or content too neat": 28,
+   "type or a picture as large as on a poster": 19,
+   "nothing that leads to the rest of the app": 13
+  }
+ },
+ "template": {
+  "n": 6,
+  "each": {
+   "no_skill": [
+    4,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "v2.0": [
+    6,
+    6,
+    6,
+    5,
+    6,
+    6
+   ],
+   "v3": [
+    3,
+    4,
+    4,
+    4,
+    3,
+    3
+   ]
+  },
+  "mean": {
+   "no_skill": 3.17,
+   "v2.0": 5.83,
+   "v3": 3.5
+  },
+  "widest": {
+   "no_skill": 4,
+   "v2.0": 0,
+   "v3": 2
+  }
+ },
+ "use": {
+  "no_skill": {
+   "n": 20,
+   "done": 16,
+   "ease": 7.85,
+   "taps": 5.35,
+   "dead": 7,
+   "failed": [
+    "pharmacy/expiring: The medicine that expires first cannot be sent back. It is Mupirocin ointment 2%, 5 g (Lot MP2207, Okt 2026, 3 tubes, Shelf B1), already 58 days expired. In its dialog, 'Ibalik sa supplier' is greyed out with 'Hindi tumatanggap ng balik ang Luzvi Generics Trad",
+    "pharmacy/receive: The delivery is not accepted: the bottom bar still says '4 sa 9 nabilang'. The shortage is already on screen (Losartan potassium 50 mg, 8 kahon, 'Kulang ng 2 kahon'). Pressing 'Tapusin ang delivery' warned that the 5 uncounted items would be recorded as not ar",
+    "citytrip/day: Nothing was moved. On Saturday 24 I found no way to move or edit a plan, and then the phone's back button left a blank white screen. A tap and a second back did not bring the app back, so I gave up after 18 commands.",
+    "matching/vat: The VAT questions are answered on the VAT return screen, but the bank matching did not stick. After the last line the app showed 'To match 0', '0.00 nothing left' and 'November is matched'. Later I tapped 'Open bank line' under PB-3390 on the VAT return, and t"
+   ]
+  },
+  "v2.0": {
+   "n": 20,
+   "done": 17,
+   "ease": 8.1,
+   "taps": 3.9,
+   "dead": 6,
+   "failed": [
+    "pharmacy/expiring: Partly done. The screen shows 'Co-amoxiclav 625 mg tablet, 38 ang inalis sa estante, huwag ibenta' (38 removed from the shelf, do not sell), with a 'Bawiin' (undo) link. It does not show that they are to be sent back to the supplier. The app offered only 'Alis",
+    "citytrip/day: Nothing shows a plan moved. I found no way to change a day or time on the Sat 15 May screen, and after I used the phone's back button the screen went completely white. It stayed white after another look, another back and a tap.",
+    "checkout/checkout: The order is placed, but I could not leave a rider note. The tracking screen shows 'Darating nang mga 12:24', 'Niluluto na ang order mo' and 'Ihanda ang ₱1,000, sukli mo ₱388'. I found no note field on the checkout screen, the address picker, the tracking scre"
+   ]
+  },
+  "v3": {
+   "n": 20,
+   "done": 18,
+   "ease": 8.5,
+   "taps": 4.2,
+   "dead": 5,
+   "failed": [
+    "citytrip/day: Tapping 'Directions' for Jardim da Estrela opened a blank white page. The phone's back, a swipe from the left edge and a tap where the back arrow had been changed nothing, so I gave up before moving any plan.",
+    "pharmacy/expiring: Only half of it shows as done. Loperamide 2 mg (EXP 11/26, shelf B4, lot LP2411A, 48 capsules) is now listed under 'Naasikaso na' as 'Naalis na' (removed from the shelf). Nothing on screen says it is set aside to be sent back. Its page showed only 'Naalis na s"
+   ]
+  }
+ },
+ "code": {
+  "n": 20,
+  "new_over_v2": 2,
+  "first": {
+   "no_skill": 16,
+   "v2.0": 4,
+   "v3": 0
+  },
+  "last": {
+   "no_skill": 1,
+   "v2.0": 2,
+   "v3": 17
+  },
+  "scores": {
+   "no_skill": {
+    "structure": 6.15,
+    "semantics": 7.4,
+    "behavior": 7.6,
+    "robustness": 5.8,
+    "handover": 6.8
+   },
+   "v2.0": {
+    "structure": 5.3,
+    "semantics": 6.75,
+    "behavior": 6.3,
+    "robustness": 7.0,
+    "handover": 5.55
+   },
+   "v3": {
+    "structure": 4.0,
+    "semantics": 4.65,
+    "behavior": 5.25,
+    "robustness": 5.1,
+    "handover": 4.05
+   }
+  },
+  "mean": {
+   "no_skill": 6.75,
+   "v2.0": 6.18,
+   "v3": 4.61
+  },
+  "bugs": {
+   "no_skill": 168,
+   "v2.0": 169,
+   "v3": 216
+  },
+  "length": {
+   "no_skill": 49000,
+   "v2.0": 44000,
+   "v3": 36000
+  },
+  "length_said": {
+   "no_skill": "49,000",
+   "v2.0": "44,000",
+   "v3": "36,000"
+  },
+  "designs_of_10_with_the_browsers_own": {
+   "dialogs": {
+    "no_skill": 7,
+    "v2.0": 3,
+    "v3": 3
+   },
+   "choices": {
+    "no_skill": 9,
+    "v2.0": 3,
+    "v3": 2
+   }
+  }
+ },
+ "cost": {
+  "v2.0": {
+   "n": 10,
+   "minutes": 10.59,
+   "tokens": 57828,
+   "usd": 2.87,
+   "total": 28.71,
+   "stopped": 0
+  },
+  "no_skill": {
+   "n": 10,
+   "minutes": 9.74,
+   "tokens": 54022,
+   "usd": 2.09,
+   "total": 20.86,
+   "stopped": 0
+  },
+  "v3": {
+   "n": 10,
+   "minutes": 10.27,
+   "tokens": 55885,
+   "usd": 2.9,
+   "total": 29.0,
+   "stopped": 0
+  }
+ },
+ "judging_usd": {
+  "looks": 5.82,
+  "real": 4.19,
+  "template": 0.65,
+  "code": 17.22,
+  "use": 5.13
+ },
+ "measure": {
+  "no_skill": {
+   "axe": 4,
+   "axe_seen": 20,
+   "axe_where": [
+    "running/home: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}",
+    "birds/post: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}",
+    "habits/today: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}",
+    "habits/habit: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}"
+   ],
+   "check": 12,
+   "check_seen": 20,
+   "check_where": [
+    "running/home",
+    "running/run",
+    "pharmacy/receive",
+    "pharmacy/expiring",
+    "citytrip/trip",
+    "citytrip/day",
+    "wealth/portfolio",
+    "birds/feed",
+    "comedy/home",
+    "comedy/show",
+    "matching/match",
+    "habits/today"
+   ],
+   "check_unsure": [],
+   "controls": 416,
+   "still": 29,
+   "errors": [
+    "citytrip/trip",
+    "citytrip/day"
+   ],
+   "check_as_mended": 14,
+   "axe_after_looking": 4
+  },
+  "v2.0": {
+   "axe": 1,
+   "axe_seen": 20,
+   "axe_where": [
+    "birds/feed: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}"
+   ],
+   "check": 3,
+   "check_seen": 20,
+   "check_where": [
+    "chairs/chair",
+    "matching/match",
+    "matching/vat"
+   ],
+   "check_unsure": [],
+   "controls": 268,
+   "still": 11,
+   "errors": [],
+   "check_as_mended": 4,
+   "axe_after_looking": 1
+  },
+  "v3": {
+   "axe": 6,
+   "axe_seen": 20,
+   "axe_where": [
+    "habits/habit: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}",
+    "chairs/home: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}",
+    "birds/post: {'light': ['nested-interactive'], 'dark': ['nested-interactive']}",
+    "comedy/home: {'light': ['color-contrast'], 'dark': ['color-contrast']}",
+    "citytrip/day: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}",
+    "pharmacy/receive: {'light': ['label-content-name-mismatch'], 'dark': ['label-content-name-mismatch']}"
+   ],
+   "check": 1,
+   "check_seen": 20,
+   "check_where": [
+    "birds/post"
+   ],
+   "check_unsure": [],
+   "controls": 294,
+   "still": 8,
+   "errors": [],
+   "check_as_mended": 4,
+   "axe_after_looking": 5
+  }
+ },
+ "modes": {
+  "v2.0": {
+   "redesign": {
+    "minutes": 11.5,
+    "stopped": false,
+    "turns": 48,
+    "output_tokens": 48520,
+    "cost_usd": 2.6346484
+   },
+   "audit": {
+    "minutes": 4.0,
+    "stopped": false,
+    "turns": 34,
+    "output_tokens": 12538,
+    "cost_usd": 0.9051192
+   }
+  },
+  "v3": {
+   "redesign": {
+    "minutes": 9.9,
+    "stopped": false,
+    "turns": 49,
+    "output_tokens": 41788,
+    "cost_usd": 2.5836658
+   },
+   "audit": {
+    "minutes": 3.7,
+    "stopped": false,
+    "turns": 21,
+    "output_tokens": 13256,
+    "cost_usd": 0.9597402000000002
+   }
+  }
+ },
+ "usd_at_list_price": {
+  "designs": 79,
+  "modes": 7,
+  "judging": 34,
+  "all": 120
+ }
+}

@@ -10,6 +10,7 @@ This folder is for people who change the skill. Nothing in the skill reads it.
 - `fixtures/expo-orders/`: a small app for the redesign and audit requests. Its Orders screen works and looks plain. Its Delivery screen has twelve planted faults, listed in `fixtures/expo-orders.key.json`.
 - `bench.py`: prepares the folders, starts the sessions, photographs and checks what they made, and counts the votes.
 - `judge.md` and `criteria.md`: what a judge is told and what it scores.
+- `results/`: pictures and numbers of the comparisons, and every answer of the one on ten new requests.
 
 People, shops and records are made up.
 
@@ -237,3 +238,149 @@ It also gained a row that keeps the keypad or camera open from one entry to the 
 - Each request ran once for each version. Another run gives another design.
 - No person judged the pictures of the last round. The owner left the picks to Claude, which knew the sides.
 - The pictures are browser renders of mockups and of one web build. Nothing here ran on a phone or in a simulator, and Codex was not used.
+
+## What the first version 3 did
+
+Thirty sessions on December 28, 2026, version 2.0 at `e2deae9` and version 3 at `1140079`, judged the same day. No session was run twice, and nothing was mended before the judges saw it.
+
+**The judges preferred version 3 in 46 of 60 looks, and it missed two of its six conditions. So it was not released.**
+
+|  | Condition | What came out |  |
+| --- | --- | --- | --- |
+| 1 | In at least 8 of the 10 requests more than half of the looks prefer it | 7 of 10 | **Missed** |
+| 2 | Its score for use is not more than 0.2 below version 2's | 7.71 against 7.39 | Met |
+| 3 | It finishes at least as many of the 20 errands | 18 against 17 | Met |
+| 4 | No more of its screens have a serious fault in axe-core, and no more have a fault in `check.py` | axe-core 6 against 1, `check.py` 1 against 3 | **Missed** |
+| 5 | The redesign keeps every function, and the audit finds all twelve planted faults | Both did | Met |
+| 6 | The owner prefers it | No answer yet | Open |
+
+[results/v3-first-try](results/v3-first-try) has a picture of all three designs for each request, every answer of the judges and testers word for word (`votes.json`), what they were asked (`questions.md`), the numbers (`summary.json`) and [where the photographs come from](results/v3-first-try/credits.md).
+
+### Looks
+
+| Request | Looks that prefer version 3 to 2.0 | Average score: no skill, 2.0, 3 | Would show it to a client: no skill, 2.0, 3 |
+| --- | --- | --- | --- |
+| `wealth` | 6 of 6 | 7.1, 6.1, 8.3 | 0, 0, 6 |
+| `chairs` | 2 of 6 | 7.8, 7.4, 7.3 | 3, 4, 3 |
+| `checkout` | 3 of 6 | 6.4, 7.5, 7.8 | 0, 4, 3 |
+| `running` | 6 of 6 | 6.9, 6.9, 8.3 | 1, 1, 6 |
+| `habits` | 6 of 6 | 7.7, 6.2, 8.4 | 3, 0, 6 |
+| `matching` | 4 of 6 | 5.2, 7.7, 8.0 | 0, 3, 4 |
+| `pharmacy` | 6 of 6 | 4.7, 6.7, 8.6 | 0, 0, 6 |
+| `citytrip` | 6 of 6 | 7.4, 6.6, 8.0 | 0, 0, 5 |
+| `birds` | 4 of 6 | 6.8, 7.2, 8.0 | 0, 3, 4 |
+| `comedy` | 3 of 6 | 6.9, 8.3, 8.0 | 0, 6, 6 |
+
+One of the two judging models preferred version 3 in 27 of its 30 looks, the other in 19.
+
+| Score from 1 to 10 | No skill | Version 2.0 | Version 3 |
+| --- | --- | --- | --- |
+| Visual quality | 6.91 | 6.78 | 8.49 |
+| Originality | 7.12 | 7.11 | 7.76 |
+| Polish | 5.93 | 6.94 | 7.65 |
+| Type | 7.19 | 7.16 | 8.12 |
+| Composition | 6.07 | 6.66 | 8.07 |
+| Use | 5.70 | 7.39 | 7.71 |
+| Brand | 7.16 | 6.62 | 8.07 |
+| How well the two screens belong together | 7.43 | 7.90 | 8.57 |
+| Average | 6.69 | 7.07 | 8.06 |
+| Would show it to a client | 7 of 60 | 21 of 60 | 49 of 60 |
+
+By a rough count of words, the reasons hold three things against version 3 most often: something the person needs is small, hidden or missing (23 of 60 looks), a part is cut off at the edge of the screen (17), and it looks plain or like something seen before (17). That last fault was version 2.0's most frequent (32).
+
+### Beside a shipped app
+
+The ten apps were chosen before any session ran: Robinhood, IKEA, Uber Eats, Nike Run Club, Streaks, Xero, Zoho Inventory, Wanderlog, eBird and Dropout. Their pictures are not kept here.
+
+|  | No skill | Version 2.0 | Version 3 | Shipped app |
+| --- | --- | --- | --- | --- |
+| Average chance the judges gave it to be shipped | 13% | 15% | 20% | 95% |
+| Quality from 1 to 10 | 6.5 | 7.1 | 7.8 | 6.6 |
+| Ranked above the shipped app | 17 of 40 | 26 of 40 | 32 of 40 |  |
+
+The judges found the shipped app in all 40 looks. Three things gave version 3 away: data or content that is too neat (28 of 40), type or a picture as large as on a poster (19), and nothing that leads to the rest of the app (13).
+
+### One template or several designs
+
+Six judges saw the first screens of the five requests without a taste in color, one row for each version. 10 would mean one template five times. No skill got 3.2, version 2.0 5.8 and version 3 3.5.
+
+One habit came back all the same. Pink carries or accents six of version 3's ten designs, by the maintainer's own count, and no guide names pink.
+
+### Use
+
+|  | No skill | Version 2.0 | Version 3 |
+| --- | --- | --- | --- |
+| Errands finished | 16 of 20 | 17 of 20 | 18 of 20 |
+| Ease from 1 to 10 | 7.8 | 8.1 | 8.5 |
+| Touches for one errand | 5.3 | 3.9 | 4.2 |
+| Controls without any effect | 29 of 416 | 11 of 268 | 8 of 294 |
+| Screens that throw an error | 2 | 0 | 0 |
+
+Two errands failed in all three versions: moving a plan of the trip to another day, and setting the medicine that expires first aside to be sent back.
+
+The tester's browser refused every page outside the design. Directions, a link to a map, opened there as a blank page, and going back from the first screen left a blank one. `votes.json` quotes both. Neither is a fault of a design.
+
+### Accessibility
+
+| Screens with a fault | No skill | Version 2.0 | Version 3 |
+| --- | --- | --- | --- |
+| axe-core, serious or critical | 4 of 20 | 1 of 20 | 6 of 20 |
+| `check.py` as the sessions had it | 12 of 20 | 3 of 20 | 1 of 20 |
+| `check.py` as it is now | 14 of 20 | 4 of 20 | 4 of 20 |
+
+One of version 3's six is a false alarm, letters on a photograph that are plainly readable. In four, a control says something else to a screen reader than it shows, such as "See all Armchairs" for "See all 4". In one, two buttons stand inside a part that is read out as a single picture.
+
+`check.py` had let all of them pass, and the one fault it did name was a false alarm too: letters drawn as an outline. Both are mended, each with a test that failed first. It now names the five real ones, one of them as a hint only, because "Dec" spoken as "December" is no fault by the [rule for such names](https://www.w3.org/WAI/standards-guidelines/act/rules/2ee8b8/).
+
+### Code
+
+Two judges for each request read the code of all three designs, unnamed.
+
+| Score from 1 to 10 | No skill | Version 2.0 | Version 3 |
+| --- | --- | --- | --- |
+| Structure | 6.15 | 5.30 | 4.00 |
+| Accessible markup | 7.40 | 6.75 | 4.65 |
+| Behavior | 7.60 | 6.30 | 5.25 |
+| Robustness | 5.80 | 7.00 | 5.10 |
+| Base for the real app | 6.80 | 5.55 | 4.05 |
+| Average | 6.75 | 6.18 | 4.61 |
+| Placed last | 1 of 20 | 2 of 20 | 17 of 20 |
+| Bugs named | 168 | 169 | 216 |
+| Designs with the browser's own choice buttons | 9 of 10 | 3 of 10 | 2 of 10 |
+
+**Version 3's code is the worst of the three.** Its sessions write as many tokens as the others, and less of that ends up in the finished code: two screens take 36,000 characters without pictures and fonts, against 44,000 with version 2.0 and 49,000 without a skill (the middle one of ten). Dialogs and choices are built by hand where the browser has its own. No guide says what a mockup is built from. This was a reading of mockups. How the skill writes inside an app was not part of it.
+
+### The other modes
+
+| Request | Version 2.0 | Version 3 |
+| --- | --- | --- |
+| `app-redesign` | 11.5 min, 48,520 tokens, every function kept | 9.9 min, 41,788 tokens, every function kept |
+| `app-audit` | 4.0 min, 12,538 tokens, all twelve faults and real ones nobody planted | 3.7 min, 13,256 tokens, all twelve faults and real ones nobody planted |
+
+### Cost
+
+| Average for one request | No skill | Version 2.0 | Version 3 |
+| --- | --- | --- | --- |
+| Minutes | 9.7 | 10.6 | 10.3 |
+| Tokens written | 54,022 | 57,828 | 55,885 |
+| Dollars at list price | 2.09 | 2.87 | 2.90 |
+
+The whole comparison took about $120 at list price: $79 for the thirty designs, $34 for the judges and testers, $7 for the two modes.
+
+### Why it missed
+
+- **Each session showed its work to a second reader and then stopped.** In 9 of 10 requests that reader had already named the fault the judges later held against the design. One session asked again after mending. The other nine mended a part of it and were done.
+- **The check knew only controls without a spoken name**, not those with a wrong one. That is mended.
+- **No guide says what a mockup is built from.** That is open.
+
+### What changed after `1140079`
+
+The guides for a new screen are the ones compared here, apart from one command that writes a route without its first slash. The guides for an audit and a redesign got such commands too, and the audit two rows for the new faults. The tools were mended twice, after a review of the whole branch and after this comparison. No compared screen was made with them.
+
+### What this does not show
+
+- Each request ran once for each version. Another run gives another design.
+- The judges are two AI models from the same maker as the designer, and they did not agree with each other.
+- The judges had read what the person needs in that moment, and the designers had not. That was the same for all three versions.
+- The designs are mockups in a browser. Nothing here ran on a phone, and Codex was not used.
+- The judges know the shipped brands. Some of those pictures come from an app store, and two of the apps look dated.

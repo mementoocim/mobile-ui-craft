@@ -4,6 +4,8 @@
 
 Version 2 wrote down what good design is and measured whether a screen followed. Its screens were tidy, full and alike. Version 3 looks at real apps before it draws, draws more than one answer, and judges the picture instead of the note.
 
+The first try stood against 2.0 on ten new requests. Blind judges preferred it in 46 of 60 looks, and it missed two of the six conditions written down beforehand, so it was not released. [What came out](benchmarks/README.md#what-the-first-version-3-did), with what was mended since.
+
 ### How a screen is made
 
 - **Three directions**, each a whole first screen with real content. They differ in what leads, how a person moves and what the product is as a brand, and one is chosen from a picture that hangs them between real apps
