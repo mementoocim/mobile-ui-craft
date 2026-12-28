@@ -27,6 +27,7 @@ import preview_sizes as sizes
 KINDS = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
          ".html": "text/html", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".woff2": "font/woff2"}
 NOTES = "/.mobile-ui-craft"
+FIRST = Path(__file__).with_name("first_screen.js")
 ALONE = """
 body{padding:0;display:block;overflow:hidden}
 figure{border:0;border-radius:0;overflow:visible}
@@ -79,8 +80,9 @@ BEFORE = """<script>(function () {
 
 def dressed(source, config):
     """The app's own page with the checks in front of its code."""
-    audit = sizes.AUDIT_SCRIPT.read_text(encoding="utf-8").replace("__CONFIG__", json.dumps(
-        {"frame": config["frame"], "taps": list(config.get("taps", ())), "textScale": config.get("textScale", 1.0)}), 1)
+    first = [sizes.SIGHT, FIRST, sizes.AUDIT_SCRIPT] if config.get("first") else None
+    audit = sizes.page_script({"frame": config["frame"], "taps": list(config.get("taps", ())), "textScale": config.get("textScale", 1.0),
+                               "also": bool(first)}, first)
     inside = lambda value: json.dumps(value).replace("</", "<\\/")
     start = (BEFORE.replace("__DARK__", inside(bool(config.get("dark")))).replace("__NOTES__", NOTES)
              .replace("__WAIT__", inside(1000 * config.get("wait", 0))).replace("__TAPS__", inside(bool(config.get("taps"))))
@@ -93,6 +95,14 @@ def dressed(source, config):
     head = re.search(r"<head\b[^>]*>", source, re.I) or re.search(r"<!doctype[^>]*>", source, re.I)
     at = head.end() if head else 0
     return source[:at] + sizes.CATCH_ERRORS + start + source[at:]
+
+
+def home(page, source):
+    """The folder to serve for one page and its address there. The pictures of a page may stand one or two folders up."""
+    page = page.resolve()
+    above = max((len(up) // 3 for up in re.findall(r"[\"'(]((?:\.\./)+)", source)), default=0)
+    root = page.parents[min(above, len(page.parents) - 1)]
+    return root, "/" + quote(page.relative_to(root).as_posix())
 
 
 def serve(folder, config):

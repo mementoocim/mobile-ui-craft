@@ -345,14 +345,13 @@ def beside(args):
             if path.suffix.lower() == ".png":
                 mine.append(shown(path.read_bytes(), f"yours: {path.name}"))
                 continue
-            frame, path = f"frame-{len(frames) + 1}", path.resolve()
-            above = max((len(up) // 3 for up in re.findall(r"[\"'(]((?:\.\./)+)", path.read_text(encoding="utf-8", errors="replace"))), default=0)
-            root = path.parents[min(above, len(path.parents) - 1)]      # its pictures may stand next to its folder
-            server = capture_app.serve(root, {"frame": frame})
+            frame = f"frame-{len(frames) + 1}"
+            folder, route = capture_app.home(path, path.read_text(encoding="utf-8", errors="replace"))
+            server = capture_app.serve(folder, {"frame": frame})
             threading.Thread(target=server.serve_forever, daemon=True).start()
             servers.append(server)
             frames.append((frame, path))
-            mine.append(f'<figure><iframe id="{frame}" title="{label}" src="http://127.0.0.1:{server.server_port}/{quote(path.relative_to(root).as_posix())}"></iframe>'
+            mine.append(f'<figure><iframe id="{frame}" title="{label}" src="http://127.0.0.1:{server.server_port}{route}"></iframe>'
                         f"<figcaption>{label}</figcaption></figure>\n")
         half = len(theirs) // 2
         cells = [cell for *_, cell in theirs[:half]] + mine + [cell for *_, cell in theirs[half:]]

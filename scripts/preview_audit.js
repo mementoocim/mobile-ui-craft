@@ -1,19 +1,12 @@
-// Injected into each sandboxed preview frame by preview_sizes.py. Reports to the parent page.
+// Runs inside each frame of a preview or an app, behind sight.js. Reports to the parent page.
 // Findings are measurements to look at, never a quality score.
 (function () {
   "use strict";
   var config = __CONFIG__, errors = window.__mucErrors || [], LIMIT = 6;
 
-  function visible(el) {
-    var r = el.getBoundingClientRect(), s = getComputedStyle(el);
-    // Covers closed <details> and other content the browser skips but still gives a rectangle.
-    if (el.checkVisibility && !el.checkVisibility()) return false;
-    if (r.width < 2 || r.height < 2 || s.visibility !== "visible" || s.display === "none") return false;
-    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
-      if (+getComputedStyle(n).opacity < 0.05 || n.hasAttribute("inert")) return false;
-    }
-    return !/^rect\(0px,? 0px,? 0px,? 0px\)$|^rect\(1px/.test(s.clip) && s.clipPath !== "inset(50%)";
-  }
+  var sight = window.__muc || {}, rgba = sight.rgba, seen = sight.seen;      // not there when the page is only shown
+
+  function visible(el) { return sight.drawn(el) && !el.closest("[inert]"); }
   function name(el) {
     var t = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 32);
     var id = el.id ? "#" + el.id : (typeof el.className === "string" && el.className.trim())
@@ -35,11 +28,9 @@
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
     return x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
   }
-  function rgba(c) {
-    var m = /^rgba?\(([^)]+)\)$/.exec(c);
-    if (!m) return null;
-    var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
-    return p.length < 3 || p.some(isNaN) ? null : [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+  function lines(node) {
+    var r = document.createRange(); r.selectNodeContents(node);
+    return Array.prototype.filter.call(r.getClientRects(), function (one) { return one.width > 1; });
   }
   function over(top, under) {
     var a = top[3];
@@ -49,9 +40,12 @@
     var v = c.slice(0, 3).map(function (x) { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
   }
-  // Solid color painted behind an element, or null when a picture, gradient or filter makes it unknowable here.
-  function backdrop(el, rect) {
-    var stack = [], n;
+  // Solid color painted behind these words, or null when a picture, gradient or filter makes it unknowable here.
+  // What lies behind them can only be asked where they are on the screen, so words from below come up for a moment.
+  function backdrop(el, node) {
+    var stack = [], n, rect = lines(node)[0];
+    if (rect && !onScreen(rect)) { el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); rect = lines(node)[0]; }
+    if (!rect) return null;
     if (onScreen(rect)) {
       var all = document.elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2), at = all.indexOf(el);
       if (at < 0) return null;
@@ -65,7 +59,6 @@
       var s = getComputedStyle(n);
       if (/^(img|video|canvas|picture|image|path|rect|circle|g|use|svg)$/i.test(n.tagName) || s.backgroundImage !== "none") return null;
       var c = rgba(s.backgroundColor);
-      if (!c) return null;
       if (c[3] > 0) layers.push(c);
       if (c[3] === 1) break;
     }
@@ -99,71 +92,119 @@
   }
   function painted(el) {
     var s = getComputedStyle(el), c = rgba(s.backgroundColor);
-    return (c && c[3] > 0.02) || s.backgroundImage !== "none" || (parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0);
+    return c[3] > 0.02 || s.backgroundImage !== "none" || (parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0);
   }
-  // Two strings drawn on top of each other or run together, unless a panel in front hides one.
+  // Where the letters of a line really are. The box of a large line reaches far above and below them.
+  function ink(node, r) {
+    var s = getComputedStyle(node.parentElement), pen = sight.pen, size;
+    pen.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" ");
+    size = pen.measureText(node.data.trim());
+    var whole = size.fontBoundingBoxAscent + size.fontBoundingBoxDescent, by = r.height / whole, line = r.top + size.fontBoundingBoxAscent * by;
+    if (!(whole > 0)) return r;
+    return { left: r.left, right: r.right, width: r.width, top: line - size.actualBoundingBoxAscent * by, bottom: line + size.actualBoundingBoxDescent * by,
+      height: (size.actualBoundingBoxAscent + size.actualBoundingBoxDescent) * by };
+  }
+  // Two strings drawn on top of each other or run together, unless a panel in front hides one. A word that a screen
+  // reader skips may stand behind another one as a picture does. Two of them, as at the foot of a chart, may not.
   function collisions(texts, add) {
     var items = [];
     texts.forEach(function (node) {
       var el = node.parentElement;
-      if (el.closest("svg,[aria-hidden=true]")) return;
-      var range = document.createRange(); range.selectNodeContents(node);
-      Array.prototype.forEach.call(range.getClientRects(), function (r) {
+      lines(node).forEach(function (r) {
         if (r.width < 2 || !onScreen(r)) return;
         // Skip text that a scroller has clipped away. It has a rectangle but nothing is drawn.
         var drawn = [0.1, 0.5].some(function (f) {
           return document.elementsFromPoint(r.left + r.width * f, r.top + r.height / 2).indexOf(el) >= 0;
         });
-        if (drawn) items.push({ el: el, block: block(el), r: r, text: node.data.trim() });
+        if (drawn) items.push({ el: el, block: block(el), r: ink(node, r), text: node.data.trim(), silent: !!el.closest("svg,[aria-hidden=true]") });
       });
     });
+    // True when nothing solid lies over these letters where the two meet.
+    function plain(one, x, y) {
+      x = Math.max(one.r.left + 1, Math.min(one.r.right - 1, x)); y = Math.max(one.r.top + 1, Math.min(one.r.bottom - 1, y));
+      var stack = document.elementsFromPoint(x, y), at = stack.indexOf(one.el);
+      return (at < 0 ? stack : stack.slice(0, at)).every(function (top) { return sight.over(top, one.el, x, y) <= 0.6; });
+    }
     var done = new Set();
     for (var i = 0; i < items.length; i++) for (var j = i + 1; j < items.length; j++) {
       var a = items[i], b = items[j];
-      if (a.block === b.block || a.block.contains(b.block) || b.block.contains(a.block) || a.text.length < 3 || b.text.length < 3) continue;
+      if (a.block === b.block || a.block.contains(b.block) || b.block.contains(a.block) || a.text.length < 3 || b.text.length < 3 || a.silent !== b.silent) continue;
       var x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       var y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top), h = Math.min(a.r.height, b.r.height);
       if (x < -1.5 || y < h * 0.45) continue;
-      var stack = document.elementsFromPoint(Math.max(a.r.left, b.r.left) + x / 2, Math.max(a.r.top, b.r.top) + y / 2);
-      var low = -1, k;
-      for (k = 0; k < stack.length; k++) if (stack[k] === a.el || stack[k] === b.el) low = k;
-      var hidden = false;
-      for (k = 0; k < low; k++) {
-        var c = rgba(getComputedStyle(stack[k]).backgroundColor);
-        if ((c && c[3] > 0.9) && !(stack[k].contains(a.el) && stack[k].contains(b.el))) hidden = true;
-      }
-      if (hidden || done.has(a.el)) continue;
+      if (x < 2 && /\d$/.test(a.text) && /^[.,]\d/.test(b.text)) continue;      // the cents of an amount stand close on purpose
+      var across = Math.max(a.r.left, b.r.left) + x / 2, down = Math.max(a.r.top, b.r.top) + y / 2;
+      if (done.has(a.el) || !plain(a, across, down) || !plain(b, across, down)) continue;
       done.add(a.el);
       add("collision", a.el, "runs into “" + b.text.slice(0, 24) + "”");
     }
   }
 
+  // The part that hides this line for good, or null. Words under a header come out when the page moves back,
+  // words under a bar at the bottom do not, because the page ends there.
+  function cover(el, node, line, areas) {
+    var hidden = null, ends = areas.map(function (one) { return one[0].scrollTop; });
+    [0, 40, 80, 120, 160, 200, 240, 280, 320].every(function (back) {
+      areas.forEach(function (one, i) { one[0].scrollTop = ends[i] - back; });
+      var r = lines(node)[line], x = r && r.left + r.width / 2, y = r && r.top + r.height / 2;
+      if (!r || !onScreen(r)) return false;
+      if (seen(el, x, y, true)) { hidden = null; return false; }
+      var over = document.elementsFromPoint(x, y).filter(function (one) { return !one.contains(el) && !el.contains(one) && sight.over(one, el, x, y) > 0.6; })[0];
+      hidden = over || hidden;
+      return !!over;
+    });
+    areas.forEach(function (one, i) { one[0].scrollTop = ends[i]; });
+    return hidden;
+  }
+  // True when the three dots, or the edge, took a digit. An amount without its last digits is another amount.
+  function cutsDigit(node, right) {
+    var range = document.createRange(), last = node.data.search(/\p{Nd}\P{Nd}*$/u);
+    if (last < 0) return false;
+    range.setStart(node, last); range.setEnd(node, last + 1);
+    return range.getBoundingClientRect().right > right - 1;
+  }
+
+  // What went wrong in the page itself, for a page that is only shown.
+  function faults(errors) {
+    var found = errors.map(function (e) { return { kind: "script-error", where: "", detail: String(e).slice(0, 160) }; });
+    return { counts: found.length ? { "script-error": found.length } : {}, findings: found.slice(0, LIMIT) };
+  }
+
   function audit() {
     var found = [], w = innerWidth;
     function add(kind, el, detail) { found.push({ kind: kind, where: el ? name(el) : "", detail: detail }); }
-    errors.forEach(function (e) { add("script-error", null, String(e).slice(0, 160)); });
+    errors.forEach(function (e) { if (!/^ResizeObserver loop/.test(e)) add("script-error", null, String(e).slice(0, 160)); });      // that one is a notice
 
     var pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     if (pageWidth > w + 1) add("sideways-scroll", null, "page is " + pageWidth + "px wide in a " + w + "px frame");
 
-    var texts = textNodes(), seen = new Set();
+    var texts = textNodes(), done = new Set(), held = Array.prototype.filter.call(document.querySelectorAll("*"), function (el) {
+      return el === document.scrollingElement || /auto|scroll|hidden/.test(getComputedStyle(el).overflow);
+    }).map(function (el) { return [el, el.scrollLeft, el.scrollTop]; });
+    function back() {
+      held.forEach(function (one) {
+        if (one[0].scrollLeft !== one[1] || one[0].scrollTop !== one[2]) one[0].scrollTo({ left: one[1], top: one[2], behavior: "instant" });
+      });
+    }
     texts.forEach(function (node) {
       var el = node.parentElement, s = getComputedStyle(el), r = box(node), size = parseFloat(s.fontSize);
       var inSvg = !!el.closest("svg");
       if (/\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u.test(node.data)) add("emoji", el, "emoji in interface text");
-      if (seen.has(el)) return;
-      seen.add(el);
+      if (done.has(el)) return;
+      done.add(el);
       if (size < 11 && !inSvg) add("tiny-text", el, size.toFixed(1) + "px");
       // An ellipsis is reported once, as truncated.
       var shortened = [el, el.parentElement].some(function (x) { return x && getComputedStyle(x).textOverflow === "ellipsis"; });
-      if (!inSvg && !shortened && (r.right > w + 1 || r.left < -1) && !scrollable(el, "X") && r.bottom > 0) add("cut-off", el, "text runs past the screen edge");
+      if (size >= 40 && el.closest("[aria-hidden=true]")) return;      // a word as large as a picture, which the edge may cut like one
+      var out = !inSvg && !shortened && (r.right > w + 1 || r.left < -1) && !scrollable(el, "X") && r.bottom > 0;
+      if (out) add("cut-off", el, "text runs past the screen edge");
       if (!inSvg) {
         var word = brokenWord(node);
         if (word) add("broken-word", el, "“" + word + "” wraps inside the word");
         for (var p = el; p && p !== document.body; p = p.parentElement) {
           if (!painted(p)) continue;
           var edge = p.getBoundingClientRect();
-          if (edge.width > 8 && (r.right > edge.right + 1 || r.left < edge.left - 1) && !scrollable(el, "X")) add("spills-out", el, "text is wider than " + name(p).split(" “")[0]);
+          if (!out && edge.width > 8 && (r.right > edge.right + 1 || r.left < edge.left - 1) && !scrollable(el, "X")) add("spills-out", el, "text is wider than " + name(p).split(" “")[0]);
           break;
         }
       }
@@ -174,14 +215,16 @@
         if (cutX || cutY) {
           var b = n.getBoundingClientRect();
           if ((cutX && r.right > b.right + 1) || (cutY && r.bottom > b.bottom + 3)) {
-            add(c.textOverflow === "ellipsis" || c.webkitLineClamp !== "none" ? "truncated" : "cut-off", el, "text is larger than its container");
+            var dots = c.textOverflow === "ellipsis" || c.webkitLineClamp !== "none";
+            add(dots ? "truncated" : "cut-off", el, dots && cutX && cutsDigit(node, b.right) ? "a number loses digits" : "text is larger than its container");
           }
           break;
         }
       }
       if (inSvg || el.closest("[disabled],[aria-disabled=true]")) return;
-      var fg = rgba(s.color), bg = backdrop(el, r);
-      if (!fg || !bg) return;
+      var fg = rgba(s.webkitTextFillColor), bg = backdrop(el, node);
+      back();
+      if (!bg || /text/.test(s.backgroundClip)) return;      // letters filled with a picture or a gradient
       for (n = el; n; n = n.parentElement) fg[3] *= +getComputedStyle(n).opacity;
       var l = [luminance(over(fg, bg)), luminance(bg)].sort(function (a, b) { return b - a; });
       var ratio = (l[0] + 0.05) / (l[1] + 0.05), need = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
@@ -206,7 +249,9 @@
         wide = wide || (reaches(-21, 0) && reaches(21, 0));
         tall = tall || (reaches(0, -21) && reaches(0, 21));
       }
-      if (!wide || !tall) add("small-target", el, Math.round(r.width) + "×" + Math.round(r.height) + "px");
+      // A link inside a sentence is as tall as its line.
+      var inline = el.tagName === "A" && getComputedStyle(el).display === "inline" && block(el).textContent.trim().length > el.textContent.trim().length + 3;
+      if ((!wide || !tall) && !inline) add("small-target", el, Math.round(wide ? Math.max(44, r.width) : r.width) + "×" + Math.round(tall ? Math.max(44, r.height) : r.height) + "px");
       var labelled = (el.getAttribute("aria-label") || el.title || el.textContent || el.alt || "").trim() ||
         el.hasAttribute("aria-labelledby") || (el.labels && el.labels.length) || el.querySelector("img[alt]:not([alt='']),svg[aria-label]");
       if (!labelled) add("no-name", el, "control has no accessible name");
@@ -221,12 +266,9 @@
     });
     if (moved.length) {
       texts.slice(-12).forEach(function (node) {
-        var el = node.parentElement, r = box(node);
-        if (!onScreen(r)) return;
-        var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        for (var n = hit; n && !n.contains(el); n = n.parentElement) {
-          if (/(fixed|sticky|absolute)/.test(getComputedStyle(n).position)) { add("covered", el, "still under " + name(n).slice(0, 40) + " at the end of the scroll"); break; }
-        }
+        var el = node.parentElement, by = null;
+        lines(node).forEach(function (r, line) { by = by || onScreen(r) && cover(el, node, line, moved); });
+        if (by) add("covered", el, "still under " + name(by).slice(0, 40) + " at the end of the scroll");
       });
       moved.forEach(function (m) { m[0].scrollTop = m[1]; m[0].style.scrollBehavior = ""; });
     }
@@ -237,18 +279,6 @@
       if (counts[f.kind] <= LIMIT) kept.push(f);
     });
     return { counts: counts, findings: kept };
-  }
-
-  function enlarge(scale) {
-    var sizes = [];
-    document.querySelectorAll("body *").forEach(function (el) {
-      if (el.closest("svg")) return;
-      var s = getComputedStyle(el); sizes.push([el, parseFloat(s.fontSize), parseFloat(s.lineHeight)]);
-    });
-    sizes.forEach(function (x) {
-      x[0].style.setProperty("font-size", x[1] * scale + "px", "important");
-      if (x[2]) x[0].style.setProperty("line-height", x[2] * scale + "px", "important");
-    });
   }
 
   // Entrance fades caught halfway look like low contrast. Looping animations keep running.
@@ -263,7 +293,7 @@
       if (el) el.click(); else errors.push("Nothing to tap at " + taps[0]);
       return setTimeout(function () { run(taps.slice(1)); }, 450);
     }
-    if (config.textScale !== 1) { enlarge(config.textScale); dispatchEvent(new Event("resize")); }
+    if (config.textScale !== 1) sight.enlarge(config.textScale);
     setTimeout(function () {
       finishMotion();
       // Let layout code that waits for a frame run first. The timer covers a frame that never paints.
@@ -272,8 +302,10 @@
       setTimeout(go, 1200);
     }, 700);
     function send() {
-      var report;
-      try { report = audit(); } catch (e) { report = { counts: { "audit-failed": 1 }, findings: [{ kind: "audit-failed", where: "", detail: String(e) }] }; }
+      var report, first = null;
+      try { first = sight.look ? sight.look() : null; } catch (e) { errors.push("audit failed: " + e); }
+      try { report = config.still ? faults(errors) : audit(); } catch (e) { report = { counts: { "audit-failed": 1 }, findings: [{ kind: "audit-failed", where: "", detail: String(e) }] }; }
+      report.first = first;
       parent.postMessage({ mobileUiCraft: config.frame, report: report }, "*");
     }
   }

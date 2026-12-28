@@ -98,7 +98,7 @@ def sheet(pairs, size, seed=None):
                 frame += 1
                 source = path.read_text(encoding="utf-8-sig")
                 source = source if seed is None else without_comments(source)
-                source = html.escape(preview_sizes.instrument(source, f"frame-{frame}"), quote=True)
+                source = html.escape(preview_sizes.instrument(source, f"frame-{frame}", measure=False), quote=True)
                 parts.append(f'<iframe id="frame-{frame}" title="{label}" width="{width}" height="{height}" '
                              f'sandbox="allow-scripts" srcdoc="{source}"></iframe>')
             else:

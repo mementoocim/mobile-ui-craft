@@ -26,6 +26,7 @@ import console
 
 SIZES = ((320, 640), (390, 844), (430, 932))
 AUDIT_SCRIPT = Path(__file__).with_name("preview_audit.js")
+SIGHT = Path(__file__).with_name("sight.js")
 CATCH_ERRORS = (
     "<script>window.__mucErrors=[];addEventListener('error',function(e){"
     "__mucErrors.push(e.message||'A resource failed to load')},true);"
@@ -80,11 +81,19 @@ def one_theme(source, dark=False):
                   lambda found: both.sub(theme, found.group()), source, flags=re.I)
 
 
-def instrument(source, frame, taps=(), text_scale=1.0, dark=False):
-    """Add the read-only checks without disturbing the doctype."""
+def page_script(config, scripts=None):
+    """What runs inside a page: the functions that tell what can be seen, then each script with its settings."""
+    if scripts is None:
+        scripts = [SIGHT, AUDIT_SCRIPT]
+    parts = [path.read_text(encoding="utf-8") for path in scripts]
+    return "\n".join(parts).replace("__CONFIG__", json.dumps(config).replace("</", "<\\/"))
+
+
+def instrument(source, frame, taps=(), text_scale=1.0, dark=False, measure=True):
+    """Add the read-only checks without disturbing the doctype. With measure=False the page only says when it stands still."""
     source = one_theme(source, dark)
-    config = json.dumps({"frame": frame, "taps": list(taps), "textScale": text_scale})
-    script = AUDIT_SCRIPT.read_text(encoding="utf-8").replace("__CONFIG__", config.replace("</", "<\\/"), 1)
+    config = {"frame": frame, "taps": list(taps), "textScale": text_scale, "still": not measure}
+    script = page_script(config, None if measure else [AUDIT_SCRIPT])
     head = re.search(r"<head\b[^>]*>", source, re.I) or re.search(r"<!doctype[^>]*>", source, re.I)
     at = head.end() if head else 0
     scheme = "<style>:root{color-scheme:dark}</style>" if dark else ""
