@@ -70,16 +70,10 @@ class OldCodePage(unittest.TestCase):
         (build / "index.html").write_text(PAGE.replace("<p>Ngayon", '<p style="color:#ddd">Ngayon'), encoding="utf-8")
         self.assertIn("₱5,134.00", self.said("capture_app.py", build, "/", self.dir / "home.png", "--audit"))
 
-    def test_two_cards_compared(self):
-        cards = []
-        for name in ("a.json", "b.json"):
-            self.said("scorecard.py", "new", self.dir / name, "--screen", "Bayad", "--judge", "fresh")
-            card = json.loads((self.dir / name).read_text(encoding="utf-8"))
-            card["pictures"] = ["home.png"]
-            for score in card["scores"].values():
-                score.update(score=3, see="₱5,134.00 leads", where="top", fix="none", beside="")
-            cards.append(self.save(name, card))
-        self.assertIn("→", self.said("scorecard.py", "compare", *cards))
+    @BROWSER
+    def test_the_check_of_a_screen_quotes_its_words(self):
+        page = self.save("home.html", PAGE.replace("<p>Ngayon", '<p style="color:#ddd">Ngayon'))
+        self.assertIn("₱5,134.00", self.said("check.py", page))
 
     def test_a_part_named_in_any_alphabet(self):
         contract = self.save("COMPONENTS.md", "# Kit\n\n## Halaga sa ₱\nKind: display\nStates: default, zero\n")

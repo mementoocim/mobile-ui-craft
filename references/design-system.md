@@ -29,9 +29,11 @@ The app ends with the same one source, now complete, checked and explained. No s
 
 ## Make the source
 
-Begin with one real screen of this product, drawn with its [look note](look.md#write-the-look-note). A palette chosen without a screen fits nothing. Without a brand, do [the identity](identity.md) first. Then write down what that screen uses, in `design/tokens.json`, in the Design Tokens format (2025.10).
+When the user wants to choose between looks first, draw the same real screen in each. The options share one layout, and only the look differs.
 
-A start, for the piano tuner app of the look guide. The check names the roles still missing here.
+Begin with one real screen of this product that someone has approved or that came through [the steps](../SKILL.md#3-draw-three-directions). A palette chosen without a screen fits nothing. Without a brand, do [the identity](identity.md) first. Then write down what that screen uses, in `design/tokens.json`, in the Design Tokens format (2025.10).
+
+A start, for a piano tuner's app. The check names the roles still missing here.
 
 ```json
 {
@@ -87,7 +89,7 @@ A start, for the piano tuner app of the look guide. The check names the roles st
 
 - Three layers: `palette` holds raw values, `color.light` and `color.dark` give each one a job, and type, space, radius, shadow and motion are named by job too.
 - Keep only what a screen uses: about five text styles, six spaces, three corners and two shadows. A value nobody uses is a question for the next person.
-- `ramp` gives nine steps of one hue for hovers, tints and quiet grays. Pick from it. It does not choose the hue. [Color](color.md) does, and says how much of each a screen shows.
+- `ramp` gives nine steps of one hue for hovers, tints and quiet grays. Pick from it. It does not choose the hue. [Color](color.md) says how to mix grays, status colors and the dark theme.
 
 ```sh
 python3 "<skill>/scripts/design_tokens.py" check design/tokens.json
@@ -127,7 +129,7 @@ Written for the next person, or agent, who opens the app. Start with `# ` and th
 
 | Heading | Answers |
 | --- | --- |
-| Overview | Who uses it, in what moment, the World, and the three traits if there are any |
+| Overview | Who uses it, in what moment, the idea behind the look, what it never looks like, and the three traits if there are any |
 | Colors | What each role is for, and where the accent may not go |
 | Typography | The family and why, which style each kind of text takes, how amounts are set |
 | Layout | Margins, the gaps and what each one separates, small screens and large text |
@@ -146,7 +148,7 @@ python3 "<skill>/scripts/design_tokens.py" document design/tokens.json DESIGN.md
 
 ## Prove it on a real screen
 
-Build one screen the app needs from the theme alone, in the app's framework, or as a mockup with the CSS export inside. Look at it in light, in dark and [under pressure](../SKILL.md#5-look-at-it-under-pressure). For HTML, list the values that are not in the tokens:
+Build one screen the app needs from the theme alone, in the app's framework, or as a mockup with the CSS export inside. Look at it in light and dark, and [check that it holds](../SKILL.md#6-check-that-it-holds). For HTML, list the values that are not in the tokens:
 
 ```sh
 python3 "<skill>/scripts/style_census.py" home.html --tokens design/tokens.json

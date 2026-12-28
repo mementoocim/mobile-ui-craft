@@ -1,4 +1,4 @@
-"""Keep the version 2 guides complete and short. Python standard library only."""
+"""Keep the guides complete, short and true to the tools. Python standard library only."""
 from pathlib import Path
 import re
 import subprocess
@@ -8,20 +8,17 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
+import check  # noqa: E402
 import color_balance  # noqa: E402
-from design_tokens import contrast, export, from_oklch, load, problems, ramp, theme, to_oklch  # noqa: E402
+from design_tokens import contrast, export, from_oklch, load, problems, theme, to_oklch  # noqa: E402
 import first_screen  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
 import preview_sizes  # noqa: E402
-from scorecard import CRITERIA  # noqa: E402
 import style_census  # noqa: E402
 from token_files import GOOD, saved  # noqa: E402
 
-LINES = ("World", "Masses", "First read", "Type", "Color", "Shape and depth", "Signature")
-# The guides that were there before version 2. Every other guide keeps to the size limit.
-EARLIER = {"design.md", "exploration.md", "fonts.md", "platforms.md", "verify.md"}
-MODES = {"Premium Design": "look.md", "UI Kit Builder": "ui-kit.md", "Design System": "design-system.md",
-         "Redesign": "redesign.md", "Design Audit": "scoring.md"}
+MODES = {"Premium Design": "the steps below", "UI Kit Builder": "references/ui-kit.md", "Design System": "references/design-system.md",
+         "Redesign": "references/redesign.md", "Design Audit": "references/audit.md"}
 
 
 def read(path):
@@ -30,7 +27,8 @@ def read(path):
 
 class Notes(unittest.TestCase):
     """The layout note is a form to fill in, and first_screen.py holds the screen to the words quoted in it."""
-    NOTE = re.search(r"(?s)<!-- Layout note\n.*?\n-->", read("SKILL.md")).group()
+    GUIDE = read("references/work-screens.md")
+    NOTE = re.search(r"(?s)<!-- Layout note\n.*?\n-->", GUIDE).group()
 
     def test_every_kind_of_need_has_its_own_line(self):
         self.assertEqual(re.findall(r"(?m)^ *([A-Z][a-z ]+): ", self.NOTE),
@@ -45,10 +43,9 @@ class Notes(unittest.TestCase):
         self.assertEqual([(one, state) for one, state, _ in found], [(one, "in view") for one in words])
 
     def test_the_screen_gives_way_and_not_the_note(self):
-        step = read("SKILL.md").split("## 5.")[1].split("## 6.")[0]
-        self.assertRegex(step, r"first_screen\.py` ends with an error while")
-        self.assertIn("Change the screen, not the note", step)
-        self.assertIn("Only the wording of a quotation may follow the screen", step)
+        self.assertRegex(self.GUIDE, r"first_screen\.py` ends with an error while")
+        self.assertIn("Change the screen, not the note", self.GUIDE)
+        self.assertIn("Only the wording of a quotation may follow the screen", self.GUIDE)
 
     def test_an_open_question_is_promised_with_its_answers(self):
         """A note that quoted only the total and one button got a screen that hid both answers behind an arrow."""
@@ -56,32 +53,89 @@ class Notes(unittest.TestCase):
         self.assertRegex(self.NOTE, r"Waiting: [^\n]*each case still open, its figures and its action or answers")
 
 
-class Look(unittest.TestCase):
-    def test_look_note_has_seven_lines(self):
-        note = re.search(r"```html\n<!-- Look note\n(.*?)\n-->\n```", read("references/look.md"), re.S)
-        self.assertEqual(re.findall(r"(?m)^([A-Z][\w ]+): ", note.group(1)), list(LINES))
-        self.assertRegex(note.group(1), r"Shape and depth: [^\n]*corner of the button, the field and the card in px, each with the edge in the World it copies")
+class Steps(unittest.TestCase):
+    """The way from a request to a finished screen: see real apps, draw more than one answer, judge the picture."""
+    STEPS = {int(number): text for number, text in re.findall(r"(?ms)^## (\d)\. (.*?)(?=^## |\Z)", read("SKILL.md"))}
 
-    def test_worked_example_fills_every_line(self):
-        example = re.search(r"```text\n(World: .*?)\n```", read("references/look.md"), re.S)
-        self.assertEqual(re.findall(r"(?m)^([A-Z][\w ]+): ", example.group(1)), list(LINES))
+    def test_the_steps_stand_in_order(self):
+        titles = [text.split("\n")[0].lower() for _, text in sorted(self.STEPS.items())]
+        order = [next(i for i, title in enumerate(titles) if word in title)
+                 for word in ("moment", "real apps", "three directions", "build", "compare", "holds", "hand off")]
+        self.assertEqual(order, list(range(7)))
 
-    def test_the_look_is_settled_before_the_build_and_finished_after_the_renders(self):
-        steps = re.findall(r"(?m)^## \d\. (.+)$", read("SKILL.md"))
-        order = [next(i for i, step in enumerate(steps) if word in step.lower())
-                 for word in ("structure", "look before", "build", "pressure", "finish", "hand off")]
-        self.assertEqual(order, sorted(order))
-        self.assertIn("references/look.md#finish", read("SKILL.md"))
+    def test_directions_are_whole_screens_that_differ_in_more_than_paint(self):
+        self.assertRegex(self.STEPS[3], r"(?s)three whole first screens.*what leads and how the space is divided.*moves and acts.*as a brand")
+        self.assertIn("If one sentence could describe two of them, replace one", self.STEPS[3])
 
-    def test_every_concept_gets_its_own_look(self):
-        self.assertIn("look.md", read("references/exploration.md"))
+    def test_what_was_drawn_is_judged_beside_real_apps(self):
+        """Directions and the finished screens hang between the chosen references, and the judge is the picture."""
+        for step in (3, 5):
+            with self.subTest(step=step):
+                self.assertRegex(self.STEPS[step], r'screens\.py" beside refs [\d ]+--mine [^\n]*--capture')
+
+    def test_someone_who_did_not_make_it_says_what_they_do_not_understand(self):
+        """All eight judges faulted a mark that its designer had never questioned."""
+        self.assertRegex(self.STEPS[5], r"(?s)second agent.*only who the person is and what they want to do")
+        self.assertRegex(self.STEPS[5], r"what would you tap first")
+        self.assertRegex(self.STEPS[5], r"do you not understand")
+        self.assertRegex(self.STEPS[5], r"Change the thing or take it out")
+
+    def test_the_rounds_end(self):
+        self.assertRegex(self.STEPS[5].split("\n")[0], r"twice")
+        self.assertRegex(self.STEPS[5], r"Then stop")
+
+    def test_the_check_is_the_last_word_on_faults_and_silent_on_looks(self):
+        self.assertRegex(self.STEPS[6], r'check\.py" [^\n]*--tap [^\n]*--capture')
+        self.assertIn("run it again after the last change", self.STEPS[6])
+        self.assertIn("No check may redesign the screen", self.STEPS[6])
+
+    def test_the_craft_page_gives_decisions_and_no_values_of_a_style(self):
+        craft = read("references/craft.md")
+        self.assertIn("references/craft.md", self.STEPS[3])
+        self.assertNotRegex(craft, r"#[0-9A-Fa-f]{6}\b|\d+ percent (?:ground|accent)|cubic-bezier|box-shadow")
+        self.assertRegex(craft, r"(?s)should not look related.*Signs of a generated screen")
+
+
+class Bars(unittest.TestCase):
+    """The clock row and the home bar of a mockup are copied from one file, not drawn anew each time."""
+    FILE = read("assets/phone-bars.html")
+
+    def page(self, phone, ink, ground):
+        """A screen with one pair of bars, put together the way the file says."""
+        style = re.search(r"(?s)<style>.*?</style>", self.FILE).group()
+        pair = "".join(re.findall(r"(?m)^<svg.*$", self.FILE.split(f"<!-- {phone}.")[1].split("<!--")[0]))
+        return (f'<!doctype html><!-- Layout note\nTogether:\n  Facts: "7:52", "Tonight" --><html lang="en"><meta name="viewport" content="width=device-width">'
+                f"<title>Home</title>{style}<style>:root{{--bars:{ink}}}body{{margin:0;padding:64px 20px;background:{ground};color:{ink};"
+                f"font:16px/1.5 sans-serif}}</style>{pair.replace('TIME', '7:52')}<h1>Tonight</h1><p>Two seats left</p></html>")
+
+    def test_the_skill_sends_agents_to_the_file(self):
+        self.assertIn("<skill>/assets/phone-bars.html", read("SKILL.md"))
+        self.assertEqual(self.FILE.count(">TIME</text>"), 2)      # one clock for each phone, and no time that somebody could forget to change
+
+    @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+    def test_they_pass_the_check_and_keep_their_size_when_text_grows(self):
+        for phone, ink, ground, clock in (("iPhone", "#000", "#fff", 17), ("Android", "#fff", "#10131a", 14)):
+            with self.subTest(phone=phone), tempfile.TemporaryDirectory() as folder:
+                page = Path(folder) / "home.html"
+                page.write_text(self.page(phone, ink, ground), encoding="utf-8")
+                said = ask([str(ROOT / "scripts/check.py"), str(page)])
+                self.assertIn("No faults", said)
+                self.assertNotIn("Worth a look", said)
+                usual, _, large = first_screen.measure(first_screen.sheet(page.read_text(encoding="utf-8")))
+                sizes = [{word: size for word, _, size in one["together"]} for one in (usual, large)]
+                self.assertEqual([one["7:52"] for one in sizes], [clock, clock])
+                self.assertGreater(sizes[1]["Tonight"], sizes[0]["Tonight"])
 
 
 class Guides(unittest.TestCase):
-    def test_new_guides_stay_short(self):
-        sizes = {p.name: len(p.read_bytes()) for p in (ROOT / "references").glob("*.md") if p.name not in EARLIER}
+    def test_every_guide_stays_short(self):
+        sizes = {p.name: len(p.read_bytes()) for p in (ROOT / "references").glob("*.md")}
         self.assertTrue(sizes)
         self.assertLessEqual(max(sizes.values()), 10000, sizes)
+
+    def test_what_every_new_screen_reads_stays_short(self):
+        """Version 2 made an agent read 60 to 83 KB before it drew. The rest opens only when a task needs it."""
+        self.assertLess(sum(len((ROOT / name).read_bytes()) for name in ("SKILL.md", "references/craft.md")), 15000)
 
     def test_agents_are_not_sent_to_benchmarks(self):
         files = [ROOT / "SKILL.md", *(ROOT / "references").glob("*.md"), *(ROOT / "scripts").iterdir()]
@@ -130,8 +184,8 @@ class Guides(unittest.TestCase):
 
 
 class Parts(unittest.TestCase):
-    """What the first screen's tool reports about the parts is asked for in the design guide."""
-    TABLE = read("references/design.md").split("## Make the parts work")[-1].split("\n## ")[0]
+    """What the first screen's tool reports about the parts is asked for in the guide for work screens."""
+    TABLE = read("references/work-screens.md").split("## Make the parts work")[-1].split("\n## ")[0]
 
     def test_every_part_that_went_wrong_has_a_row(self):
         self.assertEqual(re.findall(r"(?m)^\| ([A-Z][\w ]+) \| ", self.TABLE)[1:],
@@ -161,15 +215,17 @@ class Parts(unittest.TestCase):
 
     def test_the_step_that_waits_can_still_be_read(self):
         """It says what is missing, so its words need the contrast of any other sentence."""
-        for guide in ("color.md", "look.md", "ui-kit.md"):
+        for guide in ("color.md", "ui-kit.md"):
             with self.subTest(guide=guide):
                 self.assertRegex(read("references/" + guide), r"[Uu]navailable[^.\n]*words at 4\.5 to 1")
 
     def test_the_switch_for_light_and_dark_is_not_a_part_of_the_app(self):
         self.assertIn("beside the phone", read("references/color.md").split("## Mix the dark theme")[1].split("\n## ")[0])
 
-    def test_the_review_goes_back_to_the_parts(self):
-        self.assertIn("design.md#make-the-parts-work", read("references/verify.md"))
+    def test_only_screens_for_work_are_sent_to_the_parts(self):
+        line = next(line for line in read("SKILL.md").splitlines() if "references/work-screens.md" in line)
+        self.assertRegex(line, r"A tool people work in, such as stock, invoices")
+        self.assertNotIn("Make the parts work", read("references/design.md"))
 
 
 class Limits(unittest.TestCase):
@@ -214,8 +270,9 @@ class Kit(unittest.TestCase):
         self.assertIn(tokens["color.dark.ink"].value.lower(), report["ink"])
 
     def test_the_sheet_is_checked_with_larger_text(self):
-        check = read("references/ui-kit.md").split("## Check it")[1]
-        self.assertRegex(check, r'preview_sizes\.py" kit\.html [^\n]*--text-scale 1\.5[^\n]*--audit')
+        step = read("references/ui-kit.md").split("## Check it")[1]
+        self.assertRegex(step, r'scripts/check\.py" kit\.html [^\n]*--dark')
+        self.assertIn("text at 1.5×", [view for view, *_ in check.views()])
 
 
 class System(unittest.TestCase):
@@ -238,42 +295,33 @@ class System(unittest.TestCase):
 
     def test_the_new_guides_are_reached_from_the_ones_before(self):
         self.assertIn("design-system.md", read("references/platforms.md"))
-        self.assertIn("share one layout", read("references/exploration.md"))
+        self.assertIn("share one layout", read("references/design-system.md"))
 
 
 class Colors(unittest.TestCase):
-    """White, near white or near black carries a screen, and one strong color says where to look."""
+    """How many colors and how loud is the direction's decision. The guide and the tools make them readable."""
 
     def test_the_color_guide_is_reached_from_where_colors_are_chosen(self):
-        steps = read("SKILL.md").split("\n## ")
-        self.assertIn("references/color.md", next(step for step in steps if step.startswith("3.")))
-        self.assertIn("color_balance.py", next(step for step in steps if step.startswith("6.")))
-        for guide in ("look.md", "identity.md", "design-system.md"):
+        for guide in ("craft.md", "identity.md", "design-system.md"):
             with self.subTest(guide=guide):
                 self.assertIn("(color.md", read("references/" + guide))
 
+    def test_no_guide_orders_one_kind_of_palette(self):
+        """The rule of a white ground with one accent made every product look like the last one."""
+        loud = next(line for line in read("references/craft.md").splitlines() if line.startswith("- **How loud.**"))
+        self.assertRegex(loud, r"Quiet ground with one accent is one answer. So are .*dark room.*field of color.*several colors")
+        self.assertIn("decided by the [direction](craft.md#choose-the-art-direction)", read("references/color.md"))
+        self.assertNotRegex(read("SKILL.md") + read("references/craft.md") + read("references/color.md"), r"60 percent|about 60|60-30-10|up to 25")
+
+    def test_the_tool_compares_and_gives_no_order(self):
+        loud = [color_balance.Area("#1F7A43", 48), color_balance.Area("#FC7C4C", 22), color_balance.Area("#1D4ED8", 9), color_balance.Area("#C4DAC0", 21)]
+        said = "\n".join(color_balance.describe("home", loud))
+        self.assertIn("Strong color covers 79%", said)
+        self.assertIn("40 screens of widely used apps", said)
+        self.assertNotRegex(said, r"[Kk]eep it|under \d+%: |should|must")
+
     def test_a_fact_does_not_look_like_a_button(self):
-        for guide in ("look.md", "color.md"):
-            with self.subTest(guide=guide):
-                self.assertRegex(read("references/" + guide), r"solid and (button-sized|the size of a button) can be tapped")
-
-    def test_every_starting_accent_is_strong_and_carries_readable_words(self):
-        found = 0
-        for row in re.findall(r"(?m)^\| .*`#[0-9A-F]{6}`.*\|$", read("references/color.md").split("## Choose the accent")[1].split("\n## ")[0]):
-            for accent in re.findall(r"#[0-9A-F]{6}", row):
-                words = "#FFFFFF" if row.endswith("| White |") else ramp(accent)["17"]
-                with self.subTest(accent=accent, row=row):
-                    self.assertEqual(color_balance.Area(accent, 1).kind, "strong")
-                    self.assertGreaterEqual(contrast(accent, words), 4.5)
-                found += 1
-        self.assertGreater(found, 5)
-
-    def test_a_lamp_or_a_metal_gives_no_accent(self):
-        """Torches, bulbs and brass made yellow the accent of apps where nothing is yellow."""
-        accent = read("references/color.md").split("## Choose the accent")[1].split("\n## ")[0]
-        self.assertRegex(accent, r"color in daylight: lamps, metal and wood do not give one")
-        self.assertRegex(accent, r"yellow because the thing is yellow")
-        self.assertNotRegex(re.search(r"(?m)^\| Yellow \|([^|]*)\|", accent)[1], r"tools|signs")
+        self.assertRegex(read("references/color.md"), r"solid and the size of a button can be tapped")
 
     def test_the_letters_of_a_sign_depend_on_the_sign(self):
         """One row for every kind of sign gave the same family to half the apps."""
@@ -282,15 +330,10 @@ class Colors(unittest.TestCase):
         self.assertGreaterEqual(len(signs), 3, signs)
         self.assertEqual([how for families, how in signs.items() if "Overpass" in families], ["On road signs"])
 
-    def test_guide_and_tool_name_the_same_limits(self):
-        shares = read("references/color.md").split("## The shares")[1].split("\n## ")[0]
-        self.assertIn(f"up to {color_balance.STRONG_MOST}", shares)
-        self.assertIn(f"under {color_balance.SOFT_MOST} percent", shares)
-
     def test_the_check_names_the_contrast_that_words_and_edges_need(self):
-        check = read("references/color.md").split("## Check it")[1]
-        self.assertRegex(check, r"4\.5 to 1.*3 to 1")
-        self.assertIn('design_tokens.py" check', check)
+        step = read("references/color.md").split("## Check it")[1]
+        self.assertRegex(step, r"4\.5 to 1.*3 to 1")
+        self.assertIn('design_tokens.py" check', step)
 
     def test_the_lightness_named_for_an_edge_and_for_the_dark_accent_is_enough(self):
         guide = read("references/color.md")
@@ -301,16 +344,14 @@ class Colors(unittest.TestCase):
                 with self.subTest(edge=step, ground=ground):
                     self.assertGreaterEqual(contrast(gray(step), gray(ground)), 3)
         least = int(re.search(r"at lightness (\d+) or more", guide.split("## Mix the dark theme")[1])[1])
-        for accent in sorted(set(re.findall(r"`(#[0-9A-F]{6})`", guide.split("## Choose the accent")[1].split("\n## ")[0]))):
+        for accent in ("#1368E9", "#008148", "#007979", "#DB1A2B", "#FB6C2B", "#FCCF28", "#7038E5", "#DB0F75"):
             l, chroma, hue = to_oklch(accent)
             shown = from_oklch(max(l, least / 100), 0.9 * chroma, hue)
             for ground in (15, 18, 22, 24):
                 with self.subTest(accent=accent, ground=ground):
                     self.assertGreaterEqual(contrast(shown, gray(ground, hue)), 4.5)
 
-    def test_the_samples_stand_on_a_neutral_ground(self):
-        note = re.search(r"```text\n(World: .*?)\n```", read("references/look.md"), re.S)[1]
-        self.assertRegex(note, r"(?m)^Masses: (white|near white|near black) ground")
+    def test_the_sample_tokens_have_a_ground_and_an_accent_that_differ(self):
         sample = re.findall(r"(?ms)^```json\n(.*?)^```", read("references/design-system.md"))[0]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "tokens.json"
@@ -326,30 +367,20 @@ class Modes(unittest.TestCase):
     def test_five_modes_lead_to_their_guides(self):
         for mode, guide in MODES.items():
             with self.subTest(mode=mode):
-                self.assertRegex(read("SKILL.md"), rf"\*\*{mode}\*\*[^\n]*{guide}")
+                self.assertRegex(read("SKILL.md"), rf"\*\*{mode}\*\*[^\n]*{re.escape(guide)}")
 
     def test_the_order_of_authority_is_in_the_skill(self):
-        self.assertRegex(read("SKILL.md"), r"(?s)the user asked for.*own brand.*conventions.*layout note.*look guide.*outside")
+        self.assertRegex(read("SKILL.md"), r"what the user said, the app's own brand, `DESIGN\.md`, theme and components, the platform's conventions, then your judgment")
+        self.assertRegex(read("SKILL.md"), r"Working functions, exact data and readable text are never traded for looks")
 
-    def test_real_apps_are_opened_for_new_work_only(self):
-        line = next(line for line in read("SKILL.md").splitlines() if "references/research.md" in line)
-        self.assertRegex(line, r"new app.*new flow.*Premium Design.*Redesign")
+    def test_a_fix_does_not_look_for_real_apps_or_new_directions(self):
+        self.assertRegex(read("SKILL.md"), r"A fix or one more screen starts at step 4 and follows the screens around it")
 
-    def test_scores_are_given_only_where_they_belong(self):
-        text = read("references/verify.md")
-        self.assertNotIn("skip quality scores", text)
-        self.assertRegex(text, r"Score only in Premium Design, Redesign, Design Audit or on request")
+    def test_a_score_is_given_only_when_the_user_asks(self):
+        self.assertRegex(read("references/audit.md"), r"When the user asks for a score, give one from 0 to 10 for use and one for looks")
 
-
-class Scores(unittest.TestCase):
-    def test_guide_and_tool_use_the_same_criteria(self):
-        rows = re.findall(r"(?m)^\| `(\w+)` \|", read("references/scoring.md"))
-        self.assertEqual(rows, [name for group in CRITERIA.values() for name in group])
-
-    def test_every_verdict_is_explained(self):
-        for verdict in ("Not ready", "Works", "Strong", "Premium"):
-            with self.subTest(verdict=verdict):
-                self.assertRegex(read("references/scoring.md"), rf"(?m)^\| {verdict} \|")
+    def test_what_stops_a_release_is_named_whatever_the_rest_looks_like(self):
+        self.assertRegex(read("references/audit.md"), r"These stop a release[^\n]*cannot be finished[^\n]*cut, split or covered[^\n]*fails contrast[^\n]*lost a function, a record or an approval step")
 
 
 class Redesigns(unittest.TestCase):

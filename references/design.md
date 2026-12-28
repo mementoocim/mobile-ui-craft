@@ -1,14 +1,6 @@
-# Design decisions
+# Layouts
 
-[Moment](#start-from-one-moment) · [Layout](#choose-a-layout-from-the-task) · [Pressure](#plan-how-it-yields) · [Parts](#make-the-parts-work) · [Generic tells](#replace-the-generic-tells) · [States](#connect-the-states) · [Existing screens](#refine-an-existing-screen) · [Contexts](#priorities-by-context)
-
-## Start from one moment
-
-Fill in routine choices yourself. Pick one plausible user and one moment: a commuter with one free hand, a cook with wet fingers, a clerk clearing the last four items before closing. Decide what they already know, what they need now, and what changes after the first tap. For a returning user prioritize unfinished work. For a first visit show a useful starting point.
-
-Use the user's constraints first, then the current app's screens, then any supplied reference. When you can open a reference, note the first thing your eye lands on, the next useful tap, what is visible before scrolling, and one restraint worth carrying over. A page title or search snippet tells you nothing about spacing. Do not upload private screens or copy another product's screen.
-
-Compose with a real record at final size: actual lengths, units, dates and an awkward case.
+[By task](#choose-a-layout-from-the-task) · [On a small phone](#plan-how-it-yields) · [States](#connect-the-states) · [Existing screens](#refine-an-existing-screen) · [Contexts](#priorities-by-context)
 
 ## Choose a layout from the task
 
@@ -40,48 +32,6 @@ Decide this before writing layout code. Most attractive mockups fail here, at 32
 4. **Keep pinned areas small.** What stays while the rest scrolls, from the clock row to the tab bar, takes at most a third of the height together, and two fifths on a small phone and with larger text. A keypad is not counted. To get there, let the header scroll away, turn the second button into a text link before two buttons stack, and move details into the part that scrolls. Tab labels stay on one line.
 5. **Keep the main action and the way out reachable** in all of these states. Someone who has to call, change or undo needs it most on a bad day. If larger text pushes them away, pin them or shorten what sits above.
 6. **Use extra width.** On a tablet, foldable or landscape phone, add a second pane, more columns or a side rail. Limit line length. Stretched phone rows waste the space.
-
-## Make the parts work
-
-| Part | What a finished one has |
-| --- | --- |
-| Row | What sets this record apart, such as a note, a gap or a warning, stands in words on the row. The arrow, plus or box at its end stands on one vertical line at the edge, however long the words are. An arrow opens, a plus adds |
-| Field in use | Its name above it, a box or a line as wide as the answer, the caret, and the figure large. The number it is held against stands beside it in full ink |
-| Number to change | In a box, on every row that has one, all boxes equally wide. A tap opens minus, plus or the keypad on that row. A number without a box only reports |
-| One entry after another | The keypad or camera stays open after each save, and the next item stands in the place of the last. The one just saved shrinks to a line with its figure and an undo |
-| Value already filled in | Plain text on a row with an arrow. A tap turns it into a field |
-| Result | A difference, a total or a status stands with the numbers it comes from: "120 km left, 9 of 40 L" |
-| Total | One line, at the top or beside the button that acts on it. It says "so far" while a case is open |
-| One open question | Its answers are the buttons on the shelf, in the place of the main step, each with what it changes: "Repair now, €180", "Wait until spring, €0". The line above them says what follows the tap, such as saving. On a screen made for the question, the top has it as the largest text, such as "Repair it or wait?", then one line on why it is open, then the one thing that settles it. In a list, the entry, its amount and the question stand on the shelf above the answers |
-| Several open questions | A heading counts them. Each stands open under its own facts with all its answers, and each answer says in full what it does and what that changes. No row, arrow or button leads there first. With more than three, the page scrolls through them in this same form, the one that cannot wait first, and the layout note quotes their count and the first two |
-| Choice | One of several has a radio mark, any of several a check box, and each says its effect in the usual size. A plain button acts at once. Of the answers to a question the likeliest is filled, and everything beside it is outlined. Nothing that costs money is chosen beforehand |
-| Main step that cannot be done yet | The step that unlocks it takes its place, by name. With several questions open above, it stays, quiet, and says what is missing |
-| Photo or scan to check against | Only the part in question, from edge to edge, in whole lines with their printed names. What is in doubt stands at twice the size of the text beside it, on a small phone and with larger text too, in an open frame, and the same frame marks it in each reading. Nothing else lies on it. A button below opens the whole |
-| Bar or chart | Every part has its name and value on it or beside it. In a long series, such as thirty days, those are the first, the last, the highest and the one in question. The series stays one picture in the first view, and a tap names any other part. Without them the figures do the job alone |
-| Person to call | A button with a phone sign, the name and the role: "Call Amina, night vet". Outlined while another step comes first |
-| Page | Opens at its top. To show the newest line, only the list scrolls |
-
-## Replace the generic tells
-
-These appear when a decision was skipped. If you find one, replace it with the answer to its question. Keep it when the user or brand asked for it, or when the answer truly calls for it.
-
-| Tell | Ask | Usually better |
-| --- | --- | --- |
-| Greeting and avatar at the top | What did they open the app to see? | That thing, or the place and time it concerns |
-| Large rounded panel with a gradient or a big number | Do they act on this number? | The item behind the number with its next action |
-| Row of small stat tiles | Which one changes a decision today? | That one, in context, with its comparison |
-| Same rounded card around every item | What do the boxes separate? | Rows on a shared alignment, one container for the active item |
-| Filter pills nobody asked for | How many items are there? | Nothing, or sorting that already fits the task |
-| Streaks, rings and badges | Did the product promise motivation? | Progress toward the real goal |
-| Emoji or sparkles as artwork | What does this object look like? | A drawn or photographed subject, or plain text |
-| Icon in a tinted circle on each row | Does it help recognition? | The real thumbnail, a value, or no icon |
-| Horizontal week strip | Do they move between days here? | The current day, with other days one tap away |
-| Purple, neon on black, or a serif on cream by default | Would its people know this color and this face? | A color and typeface you can trace to the subject |
-| A tint or paint tone over the whole screen | What should stand out on it? | White, near white or near black, and [one full color](color.md) |
-| Tiny uppercase labels above headings | What does the label add? | One clear heading |
-| Filler names, round numbers, vague labels | What would a real record say? | Specific, uneven, plausible data |
-
-A plain settings, error or utility screen can be entirely conventional. Clarity is the craft there.
 
 ## Connect the states
 

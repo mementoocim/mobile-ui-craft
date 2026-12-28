@@ -9,7 +9,7 @@ This folder is for people who change the skill. Nothing in the skill reads it.
 - `briefs/`: the requests. `brief.json` holds the words, the names the finished files must have, the task a person must be able to do on each screen, what counts as the right first tap, and the time limit. An `input/` folder is copied into the run.
 - `fixtures/expo-orders/`: a small app for the redesign and audit requests. Its Orders screen works and looks plain. Its Delivery screen has twelve planted faults, listed in `fixtures/expo-orders.key.json`.
 - `bench.py`: prepares the folders, starts the sessions, photographs and checks what they made, and counts the votes.
-- `judge.md`: what a judge is told. The criteria come from the skill's own scoring guide.
+- `judge.md` and `criteria.md`: what a judge is told and what it scores.
 
 People, shops and records are made up.
 
@@ -180,7 +180,7 @@ The comparison took seven rounds. Rounds 2 and 3 ran version 2 again on the requ
 
 Between rounds single screens of the private app, `crew-attendance` and `school-bus` were made again, each in a session of its own, to try a wording before the next round. After round 4 six of them won 18 of 18 looks against version 1, and after round 5 nine won 27 of 27. The wordings tried next stood against the best of those screens instead, which is a harder test. They won 8 of 18, 9 of 18 and 11 of 24, so none of them stayed as it was. Two last wordings then stood against each other, one won with the receipts and the other with the list, and the guide took both, each for its own kind of screen. Six new screens made with it won 18 of 18 against version 1. That is the version of round 6. Before round 7 the wording on color was tried on 32 look notes, 16 with the old one and 16 with the new. With the old one three of four cinemas took the yellow of a lamp, with the new none did.
 
-The judges score both versions by one rubric, the skill's own [criteria](../references/scoring.md). The lines on color and composition changed before round 4, so scores from then on do not compare with the earlier ones.
+The judges scored both versions by one rubric, version 2's own [criteria](https://github.com/mementoocim/mobile-ui-craft/blob/e2deae9/references/scoring.md). The lines on color and composition changed before round 4, so scores from then on do not compare with the earlier ones. A design that followed version 2's rules scored better by that rubric. The [criteria](criteria.md) used from now on do not ask for them.
 
 The compared version is commit `7da9297` for the three apps of round 7 and `7f0484d` for the other four. Before round 4 a final code review had found:
 
@@ -197,7 +197,7 @@ Each has a test that failed first.
 
 The release holds changes that no compared screen was made with. One more reader went through the tools, and `first_screen.py`, `style_census.py` and `bench.py` were mended. Painted layers, pictures with see-through parts, open sheets and timers were read wrong, and a page that fits its own text was called broken. Each has a test that failed first. All 100 pictures of the comparison were then taken again with the mended camera. 95 came out the same and four differ in up to 1.4 percent of their pixels. The last is version 1's stock count on the small phone, which scrolls by itself on opening and stood at another place, so the judged picture stands.
 
-The [design guide](../references/design.md#make-the-parts-work) gained two sentences, for more than three open questions and for a series too long to name every bar. They were tried on a question, not on a whole screen: six of six fresh sessions got it wrong without them and right with them.
+The [design guide](https://github.com/mementoocim/mobile-ui-craft/blob/e2deae9/references/design.md#make-the-parts-work) gained two sentences, for more than three open questions and for a series too long to name every bar. They were tried on a question, not on a whole screen: six of six fresh sessions got it wrong without them and right with them.
 
 It also gained a row that keeps the keypad or camera open from one entry to the next. Three of the last six stock counts had closed it after each save. Six fresh sessions then built a whole screen with the row: four stock counts, a round of water meters and a stack of exam papers. All six kept it open, and the four stock counts won all twelve looks against version 1's, in the one place where Claude's own pick had gone to version 1.
 

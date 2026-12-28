@@ -7,7 +7,7 @@ A kit is finished when someone can build this app's next screen from it without 
 ## Before the first component
 
 - **Tokens.** Components read roles, so make or find [the source](design-system.md) first. A palette is not enough: every color needs a job in light and in dark, and `design_tokens.py check` has to pass.
-- **The look.** A product with no look yet gets a [look note](look.md#write-the-look-note), drawn from its busiest screen. The kit carries that look into the small parts: how a row separates, how an amount is set, what pressed feels like.
+- **The look.** A product with no look yet gets one first, from its busiest screen, through [the steps](../SKILL.md#3-draw-three-directions). The kit carries that look into the small parts: how a row separates, how an amount is set, what pressed feels like.
 - **What exists.** In an app, list its components and the platform controls it uses. Extend those. A second button beside the old one is not a kit.
 
 ## List the components
@@ -94,11 +94,11 @@ The sheet shows each component in each of its states, in light and in dark, with
 python3 "<skill>/scripts/design_tokens.py" check design/tokens.json
 python3 "<skill>/scripts/kit_check.py" COMPONENTS.md kit.html --tokens design/tokens.json
 python3 "<skill>/scripts/style_census.py" kit.html --tokens design/tokens.json
-python3 "<skill>/scripts/preview_sizes.py" kit.html large.html --text-scale 1.5 --capture large.png --audit
+python3 "<skill>/scripts/check.py" kit.html --dark --capture kit.png
 ```
 
-The second lists every component and state that is missing from the sheet, in both themes. The third lists values that are not in the tokens, the most used first. The fourth shows three phones with larger text, where cut or broken text is a fault. Go round until the first two are clean, the third is [under 5 percent](design-system.md#prove-it-on-a-real-screen) and the largest amount fits, then look at the sheet at twice the size with the [finish pass](look.md#finish): the same corner on the same kind of part, icons centered on the letters, one baseline in a row.
+The second lists every component and state that is missing from the sheet, in both themes. The third lists values that are not in the tokens, the most used first. The fourth shows the sheet on a small phone, with larger text and in dark, where cut or broken text is a fault. Go round until the first two and the last are clean, the third is [under 5 percent](design-system.md#prove-it-on-a-real-screen) and the largest amount fits. Then look at the sheet at twice the size with `close_up.py`: the same corner on the same kind of part, icons centered on the letters, one baseline in a row.
 
 ## Build one screen from it
 
-Take the busiest screen and build it from the kit alone, then look at it [under pressure](../SKILL.md#5-look-at-it-under-pressure). What you had to add or bend goes back into the kit. Hand over the tokens, the components, `COMPONENTS.md`, the sheet and that screen, and say which states were only drawn and which were tried.
+Take the busiest screen and build it from the kit alone, then look at it as in [steps 5 and 6](../SKILL.md#5-look-compare-fix-twice). What you had to add or bend goes back into the kit. Hand over the tokens, the components, `COMPONENTS.md`, the sheet and that screen, and say which states were only drawn and which were tried.

@@ -1,6 +1,6 @@
 # Mobile UI Craft
 
-Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft picks a layout from what the person needs to do, gives it a look that belongs to that product, builds it in your app's framework, and checks it on small phones, with large text and after the first tap.
+Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft looks at real apps that do the same job, draws three different answers, and builds the best one in your app's framework. It then looks at the result beside those apps, fixes what is weaker, and checks small phones, large text and the first tap.
 
 ![Three phone screens. A cinema's Home on black shows tonight's times, a film still, the room with two seats picked in yellow and a yellow button that holds them. A school bus screen in Filipino has a yellow header with twelve minutes left and a line of stops. A building site's roll call on white lists two people still to settle, with blue for the marked choice.](docs/images/v2-apps.png)
 
@@ -20,27 +20,28 @@ Ask in your own words. The skill picks the mode.
 
 | Mode | Say something like | You get |
 | --- | --- | --- |
-| **Screen work** · default | “Gawan mo ako ng checkout screen” | The screen in your app, checked at three sizes and with large text |
-| **Premium Design** | “premium”, “pang-App Store ang ganda” | Real apps as a basis, one art direction, the screens and their tokens, and a score from a fresh reviewer |
+| **Screen work** · default | “Gawan mo ako ng checkout screen” | The screen in your app, looked at beside real apps and checked on a small phone, with large text and after the main tap |
+| **Premium Design** | “premium”, “pang-App Store ang ganda” | The same steps, which are made for it. A small change skips some of them, this never does |
 | **UI Kit Builder** | “Gumawa ka ng UI kit” | Components in your framework, one sheet with every state, `COMPONENTS.md` |
 | **Design System** | “design system”, “tokens”, “theme” | `tokens.json`, your app's theme file, `DESIGN.md` |
 | **Redesign** | “I-redesign mo ang Orders screen” | The screen changed in place, with before and after at the same size |
-| **Design Audit** | “I-audit mo”, “score mo” | A scorecard and a ranked list of problems. No file is changed |
+| **Design Audit** | “I-audit mo”, “score mo” | What goes wrong, worst first, with the place and a fix for each, and what to keep. No file is changed |
 
-**Autopilot is the default in every mode.** The agent decides, builds and shows the result. Ask to see options first and it switches to **Design Exploration**: three concepts by default, their tradeoffs, and a stop for your choice before it edits the app.
+**Autopilot is the default in every mode.** The agent decides, builds and shows the result. Ask to see options first and it switches to **Design Exploration**: three directions drawn as whole screens in one picture, a recommendation, and a stop for your choice before it edits the app.
 
 Your app's own brand, theme and components come before the skill's advice. A fix or one more screen keeps the look you have.
 
 ## How it works
 
-1. **Find the target.** Which app, which framework, which file draws the screen.
-2. **Write the layout note.** Who is holding the phone, which words and figures stay in view on every phone, which layout fits and [which one was rejected](references/design.md#choose-a-layout-from-the-task).
-3. **Write the look note.** [Seven lines before any markup](references/look.md): the world it comes from, areas of tone, the first read, type, color, depth and the one part made for this product. Without a palette, [color](references/color.md) follows 60-30-10: a white or near black ground, grays, and one full color.
+1. **Name the product and the moment.** Who opens it, what just happened, what they want to know and do next, and what this product would never look like.
+2. **Look at real apps.** The screen itself, such as the seat map and not the poster in front of it, [from public store pages](references/research.md) and from your design library when one is connected.
+3. **Draw three directions.** Whole first screens that differ in what leads, in how you move and in what the product is as a brand, [not in color alone](references/craft.md). They hang between the real apps, and one is chosen.
 4. **Build it** with your app's own parts first.
-5. **Look at it** on a small phone, a common one and a wide one, with text at 1.5×, in dark and after the main tap.
-6. **Finish it.** Study crops at twice the size, name the worst faults and fix them.
+5. **Look, compare, fix, twice.** First beside the real apps, as their design lead would. Then a second agent that never saw the screen says what it would tap and what it does not understand.
+6. **Check that it holds** on a small phone, with text at 1.5×, in dark and after the main tap. A clean check says nothing about beauty, and the skill says so.
+7. **Hand off** with the idea in one sentence, the apps it learned from and what is still untested.
 
-If the agent cannot see the result, it tells you.
+A fix or one more screen skips steps 2 and 3 and follows the screens around it. If the agent cannot see the result, it tells you.
 
 ## What version 2 changes
 
@@ -51,7 +52,7 @@ If the agent cannot see the result, it tells you.
 Both versions of the skill then got the same seven requests, with the same data, model and screen sizes.
 
 - Three AI judges who did not know which was which preferred version 2 in 31 of 33 looks. The one with a small phone and larger text did so in 11 of 11
-- The owner of this repository found the colors of an earlier round ugly. The [color guide](references/color.md) is the answer, and the owner said yes to the new ones. No person judged the pictures of the last round
+- The owner of this repository found the colors of an earlier round ugly. Version 2's [color guide](https://github.com/mementoocim/mobile-ui-craft/blob/e2deae9/references/color.md) was the answer, and the owner said yes to the new ones. No person judged the pictures of the last round
 - A fresh agent that could only look and tap finished nine of ten tasks with each version. The tenth asks for a call to the bus driver or the school, and neither version's screen offers one
 - Both audits named all twelve faults planted in a sample screen and edited nothing. Version 2's also gives scores
 - It takes longer: 72 minutes against 56 for all seven requests, and 404,000 tokens against 318,000
@@ -96,7 +97,7 @@ Paste this **in the agent chat** while your mobile project is open. In Codex, st
 
 Replace “checkout” with a screen or source path in your app. In a monorepo, include the app directory so the agent can tell shared code from platform screens.
 
-You get a scorecard like this one, with a place in the code and a fix for each problem.
+You get an answer like this one, with a place in the code and a fix for each problem.
 
 > **Not ready.** What the screen says about money is wrong. The amount to collect is cut, and a double tap adds the cash twice.
 >
@@ -105,17 +106,8 @@ You get a scorecard like this one, with a place in the code and a fix for each p
 > | 1 | The amount to collect shows as `₱5,1…`, and ₱980.00 reads as `₱98…` | `app/delivery.tsx:99` | Drop the fixed width and the one-line limit |
 > | 2 | A double tap on Mark delivered counts the cash twice | `data/route.ts:28` | Lock the button while it sends, count each stop once, add Undo |
 > | 3 | Cancel delivery is the strongest button, and one tap cancels | `app/delivery.tsx:76` | Make Mark delivered the main button and ask before a cancel |
->
-> | Criterion | Score | Criterion | Score |
-> | --- | --- | --- | --- |
-> | First read | 1 | Task | 1 |
-> | Composition | 2 | States | 0 |
-> | Type | 1 | Pressure | 1 |
-> | Color | 1 | Consistency | 1 |
-> | Identity | 1 | Legible | 1 |
-> | Finish | 1 | Without seeing | 1 |
 
-*From the benchmark's audit of a sample app, shortened and translated from Filipino. Scores run from 0 to 4. The full answer lists 13 problems and what to keep.*
+*From the benchmark's audit of a sample app, shortened and translated from Filipino. The full answer lists 13 problems and what to keep.*
 
 ## More prompts
 
@@ -191,17 +183,17 @@ The agent runs these by itself. They use Python 3.8 or newer with no packages to
 | Tool | What it does |
 | --- | --- |
 | [detect_mobile.py](scripts/detect_mobile.py) | Lists evidence for the app's platform and UI framework. Without Python, the agent [checks by hand](references/platforms.md#detect-by-hand) |
-| [preview_sizes.py](scripts/preview_sizes.py) | Shows a mockup at three phone sizes, with larger text or in dark, and measures clipped text, contrast and tap targets |
-| [capture_app.py](scripts/capture_app.py) | The same for an app's exported web build, such as one from Expo or Ionic. Not for Flutter, which draws on a canvas |
-| [before_after.py](scripts/before_after.py) | Two versions side by side at the same size, named or blind |
-| [first_screen.py](scripts/first_screen.py) | Whether the words and figures quoted in the layout note stay in view on a small phone and with larger text. What else drops off the first screen or leaves the page, marks that stand at another place in every row, amounts read out in two parts, and how much of the height stays pinned |
+| [screens.py](scripts/screens.py) | Collects screens of real apps on numbered sheets, shows the chosen ones at reading size, and hangs yours between them |
+| [photos.py](scripts/photos.py) | Free photographs on numbered sheets, to choose by eye. Saves the chosen ones with their source and license, and says how wide each stays sharp |
+| [check.py](scripts/check.py) | One picture of a page or an app's web build on a small phone, a usual one, with larger text, in dark and after a tap. Fails on what someone cannot read, reach or use, and only mentions the rest |
 | [close_up.py](scripts/close_up.py) | Crops at twice the size |
-| [style_census.py](scripts/style_census.py) | Counts the sizes, colors, corners and spacing in use, and how many of them lie outside your tokens |
-| [color_balance.py](scripts/color_balance.py) | Says how much of a page or a screenshot is white, gray or black and how much is color, and shows it in gray and for red-green color blindness |
+| [before_after.py](scripts/before_after.py) | Two versions side by side at the same size, named or blind |
+| [first_screen.py](scripts/first_screen.py) | For screens people work in: whether the words and figures quoted in the layout note stay in view on a small phone and with larger text, and what else drops out |
+| [preview_sizes.py](scripts/preview_sizes.py), [capture_app.py](scripts/capture_app.py) | A page, or an app's exported web build, at any phone sizes you name, with the same measurements. Not for Flutter, which draws on a canvas |
 | [design_tokens.py](scripts/design_tokens.py) | Checks tokens and contrast, makes color ramps, writes theme files |
 | [kit_check.py](scripts/kit_check.py) | Finds parts and states that a kit's sheet does not show |
-| [scorecard.py](scripts/scorecard.py) | Twelve criteria with evidence and a verdict from the weakest part |
-| [screens.py](scripts/screens.py) | Collects screens of real apps on numbered sheets, shows the chosen ones at reading size, and hangs yours between them |
+| [style_census.py](scripts/style_census.py) | Counts the sizes, colors, corners and spacing in use, and how many of them lie outside your tokens |
+| [color_balance.py](scripts/color_balance.py) | Says how much of a page or a screenshot is white, gray or black and how much is color, and shows it in gray and for red-green color blindness |
 | [check_library.py](scripts/check_library.py) | License, age and native code of a free package |
 
 To see one yourself, run this from your app directory. The path is for Codex. Replace `.agents` with `.claude` for Claude Code, and use `python3` if needed.
@@ -210,7 +202,7 @@ To see one yourself, run this from your app directory. The path is for Codex. Re
 python "$HOME/.agents/skills/mobile-ui-craft/scripts/detect_mobile.py" .
 ```
 
-A preview sheet holds a copy of each screen, so keep it private when the mockup contains private data. The [review guide](references/verify.md#limits-of-the-preview-tool) lists what the preview cannot show.
+A preview sheet holds a copy of each screen, so keep it private when the mockup contains private data. The [audit guide](references/audit.md#limits-of-the-tools) lists what these tools cannot show.
 
 ## Update
 
@@ -236,7 +228,7 @@ To compare two versions of the skill on the same requests, use the [benchmark](b
 
 ## Inside the skill
 
-[Instructions](SKILL.md) · [Design decisions](references/design.md) · [Look](references/look.md) · [Color](references/color.md) · [Premium](references/premium.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit and score](references/scoring.md) · [Exploration](references/exploration.md) · [Real apps and libraries](references/research.md) · [Platform guide](references/platforms.md) · [Typefaces](references/fonts.md) · [Review](references/verify.md)
+[Instructions](SKILL.md) · [Craft](references/craft.md) · [Real apps and libraries](references/research.md) · [Layouts](references/design.md) · [Screens for work](references/work-screens.md) · [Color](references/color.md) · [Typefaces](references/fonts.md) · [Platforms](references/platforms.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit](references/audit.md)
 
 ## License
 

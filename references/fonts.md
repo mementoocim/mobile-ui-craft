@@ -4,18 +4,17 @@
 
 ## Decide whether to add one
 
-Keep the app's own typeface when it has one. For a new product choose by looking: set the first read and one row in two families and in the phone's own font, as on [the strip](look.md#try-two-looks-on-a-strip), and keep the one that carries the subject and reads fastest. The phone's font often wins for settings, forms and dense lists. A new typeface does not rescue a generic layout, so settle the structure first.
+Keep the app's own typeface when it has one. For a new product choose by looking: set the largest words and one row of the real screen in two families and in the phone's own font, and keep the one that has the product's voice and reads fastest. The phone's font often wins for settings, forms and dense lists. A new typeface does not rescue a generic layout.
 
 When a family wins:
 
 - Add **one** family. Use it for the title, the key number or the reading text. Leave rows, controls and small labels in the system font unless the family is made for text.
 - Use two or three weights that exist as files. A weight that is not bundled gets faked.
 - Products from one company share one typeface. Do not give each app its own.
-- In Design Exploration, a different font is not a different concept.
 
 ## Candidates by how letters are made
 
-First name how letters get onto things in the product's world: cast, routed, stenciled, printed, painted. Then look for a family drawn that way and set two or three with the screen's real words and amounts. The table is a starting point. Google Fonts has many more for free, and any of them is fine after the same check. Archivo and Special Gothic come to mind first for nearly every product, so keep them only when they beat a family from another row.
+Think of how letters get onto things in the product's world, and set two or three families with the screen's real words and amounts. The table is a starting point. Google Fonts has many more for free, and any of them is fine after the same check. Archivo and Special Gothic come to mind first for nearly every product, so keep them only when they beat a family from another row.
 
 | Letters there are… | Families |
 | --- | --- |

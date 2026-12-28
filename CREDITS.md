@@ -16,7 +16,7 @@ What it inspired: one source of values with named roles, every state of a compon
 
 ## UI UX Pro Max
 
-Version 1 pointed to [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) for type and palette alternatives. Version 2 has a [typeface guide](references/fonts.md) and [color rules](references/look.md#color) of its own and took nothing from it.
+Version 1 pointed to [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) for type and palette alternatives. Later versions have guides of their own for [typefaces](references/fonts.md) and [color](references/color.md) and took nothing from it.
 
 ## Where this skill differs
 

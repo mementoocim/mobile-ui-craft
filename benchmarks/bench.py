@@ -387,8 +387,8 @@ def collect(out, jobs=4):
 
 
 def criteria():
-    """The rows of the skill's own scoring guide that can be judged from pictures."""
-    text = (ROOT / "references/scoring.md").read_text(encoding="utf-8")
+    """What a judge can see in the pictures. None of it asks whether a screen follows the skill's guides."""
+    text = Path(__file__).with_name("criteria.md").read_text(encoding="utf-8")
     return "\n".join(re.search(rf"^\| `{name}` (\|.*)$", text, re.M).expand(rf"| {name} \1") for name in SEEN)
 
 

@@ -1,0 +1,16 @@
+<!-- The phone's own bars, for mockups. Copy the style and one pair into the page as they are. Set --bars to black
+or white, whichever reads on what lies behind them, and the time to the moment of the story. Inside a phone frame
+drawn on the page change fixed to absolute. In a real app the phone draws them, so leave them out. -->
+<style>
+.phone-top,.phone-end{position:fixed;left:0;z-index:99;width:100%;pointer-events:none;fill:var(--bars,#000)}
+.phone-top{top:0;height:47px;font:600 17px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif}
+.phone-end{bottom:0;height:34px}
+</style>
+
+<!-- iPhone. Content starts under 47 px and ends 34 px above the edge -->
+<svg class="phone-top" aria-hidden="true"><text x="35" y="32">TIME</text><svg x="100%" overflow="visible"><g transform="translate(-103 20)"><rect y="8" width="3.2" height="4" rx="1"/><rect x="5" y="5.7" width="3.2" height="6.3" rx="1"/><rect x="10" y="3" width="3.2" height="9" rx="1"/><rect x="15" width="3.2" height="12" rx="1"/><path d="M25 3.5a12 12 0 0 1 17 0L40.5 5a9.9 9.9 0 0 0-14 0zM27.7 6.2a8.2 8.2 0 0 1 11.6 0l-1.5 1.5a6.1 6.1 0 0 0-8.6 0zM33.5 12l-3.1-3.1a4.4 4.4 0 0 1 6.2 0z"/><rect x="48.5" y=".5" width="24" height="11" rx="3.3" fill="none" stroke="var(--bars,#000)" opacity=".4"/><rect x="50" y="2" width="21" height="8" rx="2"/><path d="M74 4v4c.9-.3 1.5-1.1 1.5-2S74.9 4.3 74 4z" opacity=".5"/></g></svg></svg>
+<svg class="phone-end" aria-hidden="true"><svg x="50%" overflow="visible"><rect x="-68" y="21" width="136" height="5" rx="2.5"/></svg></svg>
+
+<!-- Android. Content starts under 40 px and ends 24 px above the edge -->
+<svg class="phone-top" style="height:40px;font:500 14px Roboto,system-ui,sans-serif" aria-hidden="true"><text x="24" y="27">TIME</text><svg x="100%" overflow="visible"><g transform="translate(-76 15)"><path d="M8 13L0 4.6a11.6 11.6 0 0 1 16 0zM21 13L33 1v12z"/><rect x="40" y=".5" width="4" height="2" rx=".7"/><rect x="38" y="1.7" width="8" height="11.3" rx="1.5"/></g></svg></svg>
+<svg class="phone-end" style="height:24px" aria-hidden="true"><svg x="50%" overflow="visible"><rect x="-54" y="10" width="108" height="4" rx="2"/></svg></svg>

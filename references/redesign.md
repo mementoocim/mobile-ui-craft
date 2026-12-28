@@ -30,7 +30,7 @@ The old screen cannot be photographed once it is gone. Fix the data, the date an
 - **HTML.** Keep a copy of the file.
 - **Only a picture from the user.** That is the before. Crop it to the screen.
 
-Then [score it](scoring.md#fill-the-card) as `before.json`, looking at the pictures only.
+Look at these pictures as the person holding the phone would, and write down the three things that hurt the most. They are what the redesign has to mend.
 
 ## Write down what must stay
 
@@ -47,7 +47,7 @@ Brand: logo, colors, type, the words its people already know
 
 ## Build in the app's own framework
 
-Write the layout note and the look note in the reply, then change the app's own files.
+To polish, start at [step 4](../SKILL.md#4-build-it). For a new structure do steps 2 and 3 too, with the brand kept in all three directions. Then change the app's own files.
 
 - Values come from the app's theme. A value the new look needs is added there, under a name that fits the others.
 - Use the app's components. Change a shared one only when every screen that uses it gets better, and say so.
@@ -70,14 +70,10 @@ The note says what changed for the person. Open the picture. If someone would ne
 python3 "<skill>/scripts/before_after.py" blind.html --capture blind.png --blind key.json --pair "Orders" before.png after.png --pair "Orders, larger text" before-large.png after-large.png
 ```
 
-Give `blind.png` and nothing else to a [fresh reviewer](scoring.md#ask-a-fresh-reviewer). Tell them who holds the phone and what they need to do. Ask where they would tap first on each side, which side they would rather have and why, then a card for both. Open the key only after that.
+Give `blind.png` and nothing else to a second agent. Tell it who holds the phone and what they need to do. Ask where it would tap first on each side, what it does not understand, which side it would rather have and why. Open the key only after that.
 
-When they prefer the old one, or a score fell, fix what they named and ask a new reviewer, at most twice. Then report what they said, also when the old one won. Without a second agent, say that nobody compared them blind.
-
-```sh
-python3 "<skill>/scripts/scorecard.py" compare before.json after.json
-```
+When it prefers the old one, fix what it named and ask a new agent, at most twice. Then report what was said, also when the old one won. Without a second agent, say that nobody compared them blind.
 
 ## Report
 
-Show `compare.png` first. Then what changed for the person, what the blind reviewer chose and why, both verdicts, the checked list of what stayed, the changed words, and what was not tried.
+Show `compare.png` first. Then what changed for the person, what the blind reviewer chose and why, the checked list of what stayed, the changed words, and what was not tried.
