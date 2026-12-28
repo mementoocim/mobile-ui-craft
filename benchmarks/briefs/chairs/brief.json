@@ -1,0 +1,16 @@
+{
+  "id": "chairs",
+  "kind": "Ecommerce",
+  "prompt": "Make the home screen and the page of one armchair for a furniture shop's app.",
+  "outputs": {
+    "home": "final/home.html",
+    "chair": "final/chair.html"
+  },
+  "minutes": 32,
+  "moment": "You have just moved and the living room is empty. Find an armchair you would love to sit in, then see whether it fits and what it costs to get it home.",
+  "task": {
+    "home": "Find an armchair you like and open it.",
+    "chair": "Choose another color or fabric, find out how wide the chair is, and put it in the bag."
+  },
+  "first_tap": {}
+}

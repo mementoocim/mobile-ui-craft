@@ -1,0 +1,16 @@
+{
+  "id": "running",
+  "kind": "Fitness",
+  "prompt": "Design the home screen and the screen during a run, for an app that gets beginners to run their first 10K. It has no brand yet.",
+  "outputs": {
+    "home": "final/home.html",
+    "run": "final/run.html"
+  },
+  "minutes": 32,
+  "moment": "You are in week five. See what today's run is and start it. While you run you glance at the phone in your hand: what do I do now, and how long still?",
+  "task": {
+    "home": "Find out what today's run is and start it.",
+    "run": "You have to cross a road. Pause the run, go on, and then end it."
+  },
+  "first_tap": {}
+}

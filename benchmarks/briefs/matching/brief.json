@@ -1,0 +1,16 @@
+{
+  "id": "matching",
+  "kind": "Accounting",
+  "prompt": "Design the screen for matching bank transactions with invoices and the monthly VAT screen of an accounting app for bookkeepers. What I like: a white, near white or near black screen with one full accent color, not a whole screen in a tint.",
+  "outputs": {
+    "match": "final/match.html",
+    "vat": "final/vat.html"
+  },
+  "minutes": 32,
+  "moment": "It is the 19th and the VAT return is due tomorrow. Match the last open bank lines, then see whether the figure is ready to be filed.",
+  "task": {
+    "match": "Match one open bank line with its invoice, then undo it.",
+    "vat": "Find out how much VAT has to be paid, what the figure is made of, and whether something still stands in the way of filing."
+  },
+  "first_tap": {}
+}

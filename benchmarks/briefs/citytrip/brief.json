@@ -1,0 +1,16 @@
+{
+  "id": "citytrip",
+  "kind": "Travel",
+  "prompt": "Make the trip screen and the screen of one day for an app that plans city trips with friends. It has no brand yet.",
+  "outputs": {
+    "trip": "final/trip.html",
+    "day": "final/day.html"
+  },
+  "minutes": 32,
+  "moment": "You are in the city with two friends and it is the second morning. See what is next and how to get there, then move one thing to tomorrow.",
+  "task": {
+    "trip": "Find out what is planned for the last day.",
+    "day": "Move one of this day's plans to another day or another time."
+  },
+  "first_tap": {}
+}

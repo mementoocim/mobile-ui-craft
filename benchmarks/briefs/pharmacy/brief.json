@@ -1,0 +1,16 @@
+{
+  "id": "pharmacy",
+  "kind": "Inventory management",
+  "prompt": "Gumawa ka ng inventory app para sa isang botika: ang pagtanggap ng delivery at ang listahan ng mga gamot na malapit nang mag-expire. Ang gusto ko: puti, halos puti o halos itim na screen na may isang matapang na accent color, hindi buong screen na may kulay.",
+  "outputs": {
+    "receive": "final/receive.html",
+    "expiring": "final/expiring.html"
+  },
+  "minutes": 32,
+  "moment": "The supplier's rider is waiting at the counter. Check what came against the order, note what is short or damaged and accept it. Then see which medicines must be sold or sent back first.",
+  "task": {
+    "receive": "One item came two short. Record that and accept the delivery.",
+    "expiring": "Find the medicine that expires first and set it aside to be sent back."
+  },
+  "first_tap": {}
+}

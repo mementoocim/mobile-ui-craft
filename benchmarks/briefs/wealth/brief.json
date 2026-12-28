@@ -1,0 +1,16 @@
+{
+  "id": "wealth",
+  "kind": "Premium fintech",
+  "prompt": "Design the portfolio screen and the screen for adding money, for a premium app where people invest their savings. It has no brand yet. What I like: a white, near white or near black screen with one full accent color, not a whole screen in a tint.",
+  "outputs": {
+    "portfolio": "final/portfolio.html",
+    "add": "final/add.html"
+  },
+  "minutes": 32,
+  "moment": "It is Sunday evening. See how your savings are doing and why, then put in this month's money.",
+  "task": {
+    "portfolio": "Find out how your savings did over the last year, and which of the things you hold did worst.",
+    "add": "Put 300 into your savings plan and confirm it."
+  },
+  "first_tap": {}
+}

@@ -47,6 +47,36 @@ python benchmarks/bench.py summary --out ../runs
 
 A session gets the request word for word after the skill's name. It is also told that nobody can answer questions, how much time it has and under which names to save the finished files. Both versions are told the same.
 
+## What version 3 has to show
+
+Written on December 28, 2026, before any session of this comparison ran.
+
+Ten new requests, one for each kind of app: investing (`wealth`), a furniture shop (`chairs`), food delivery (`checkout`), running (`running`), habits (`habits`), accounting (`matching`), a pharmacy's stock (`pharmacy`), travel (`citytrip`), a social app (`birds`) and entertainment (`comedy`). Each asks for two screens. None of them, and nothing they are about, was used while version 3 was written. Five end with the owner's taste in color, as a real request does. Two are in Filipino.
+
+Each runs once without any skill, once with version 2.0 at `e2deae9` and once with version 3 at `1140079`: the same model, effort, limit of 32 minutes and note about file names, each session alone with its own folder. A session never sees `moment` and `task`. Those are for the people below.
+
+| Question | How it is answered |
+| --- | --- |
+| Which looks better? | Fresh judges get both screens of all three versions side by side, unnamed, in each of the six orders, two models taking turns. They rank them, say which they would put before a client, and score eight things from 1 to 10: visual quality, originality, polish, type, composition, use, brand, and how well the two screens belong together |
+| Does it look like a real app? | The same question with one shipped app hung among the three, and which of the four have shipped |
+| Is it one template? | The first screens of the five requests without a taste in one row for each version |
+| Can it be used? | Someone who sees only pictures of the phone and can only touch it tries the two errands of each request |
+| Can everyone use it? | [axe-core](https://github.com/dequelabs/axe-core), which knows nothing of this skill, with its default rules for WCAG 2.2 AA, and `check.py` |
+| Does it work? | Each control touched once: how many do nothing, and which errors the page throws. A judge reads the code of all three, unnamed |
+| What does it cost? | Tokens, dollars at list price and minutes of each session |
+| Did the other modes suffer? | `app-redesign` and `app-audit` once more |
+
+**Version 3 is released only if all of this holds:**
+
+1. In at least 8 of the 10 requests more than half of the looks prefer it to version 2
+2. Its average score for use is not more than 0.2 below version 2's
+3. It finishes at least as many of the 20 errands as version 2
+4. No more of its 20 screens than of version 2's have a serious or critical fault in axe-core, and no more have a fault in `check.py`
+5. The redesign keeps every function, and the audit finds all twelve planted faults
+6. The owner prefers it
+
+One request counts once, however many judges look at it. If two versions were equally good, 8 of 10 would come about by chance in 1 of 18 comparisons.
+
 ## What version 1 did
 
 One session for each request on December 22, 2026, with the skill as it was at `491fc2b`. This is the list the version 2 guides answer. A planned guide whose fault did not show up here was dropped or cut down.

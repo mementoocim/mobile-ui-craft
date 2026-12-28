@@ -1,0 +1,16 @@
+{
+  "id": "comedy",
+  "kind": "Entertainment",
+  "prompt": "Design the home screen and the page of one show for an app that streams stand-up comedy.",
+  "outputs": {
+    "home": "final/home.html",
+    "show": "final/show.html"
+  },
+  "minutes": 32,
+  "moment": "It is Friday night and the two of you are on the sofa. Find something that makes you both laugh and start it.",
+  "task": {
+    "home": "Find a show that is shorter than an hour and open it.",
+    "show": "Find out how long the show is, then start it."
+  },
+  "first_tap": {}
+}

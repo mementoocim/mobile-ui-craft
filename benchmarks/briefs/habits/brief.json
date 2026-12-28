@@ -1,0 +1,16 @@
+{
+  "id": "habits",
+  "kind": "Personal productivity",
+  "prompt": "Make the today screen and the page of one habit for a habit tracker app. It has no brand yet. What I like: a white, near white or near black screen with one full accent color, not a whole screen in a tint.",
+  "outputs": {
+    "today": "final/today.html",
+    "habit": "final/habit.html"
+  },
+  "minutes": 32,
+  "moment": "It is ten in the evening. Tick what you did today, then look at how the habit you struggle with is really going.",
+  "task": {
+    "today": "Mark one thing as done that you did today, then take it back, because it was a mistake.",
+    "habit": "Find out how often you managed this habit in the last month, and correct yesterday: the app has it wrong."
+  },
+  "first_tap": {}
+}

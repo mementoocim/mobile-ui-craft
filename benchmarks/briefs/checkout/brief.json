@@ -1,0 +1,16 @@
+{
+  "id": "checkout",
+  "kind": "Food delivery",
+  "prompt": "Gawan mo ako ng checkout screen at ng screen habang hinihintay ang order, para sa isang food delivery app. Ang gusto ko: puti, halos puti o halos itim na screen na may isang matapang na accent color, hindi buong screen na may kulay.",
+  "outputs": {
+    "checkout": "final/checkout.html",
+    "waiting": "final/waiting.html"
+  },
+  "minutes": 32,
+  "moment": "You are hungry and have chosen. Check what you ordered, where it goes and what you pay, and place the order. Then see when it comes.",
+  "task": {
+    "checkout": "Leave a note for the rider, then place the order.",
+    "waiting": "Find out when the food arrives and how you can reach the rider."
+  },
+  "first_tap": {}
+}

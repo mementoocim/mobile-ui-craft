@@ -1,0 +1,16 @@
+{
+  "id": "birds",
+  "kind": "Social networking",
+  "prompt": "Design the home feed and the screen for posting a sighting, for a social app for birdwatchers. It has no brand yet.",
+  "outputs": {
+    "feed": "final/feed.html",
+    "post": "final/post.html"
+  },
+  "minutes": 32,
+  "moment": "You have just seen a bird you do not know. See what others saw near you today, then post yours and ask what it is.",
+  "task": {
+    "feed": "Find a sighting near you and answer it or react to it.",
+    "post": "Post your sighting and ask what kind of bird it is."
+  },
+  "first_tap": {}
+}
