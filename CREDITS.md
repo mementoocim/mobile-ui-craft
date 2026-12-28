@@ -28,9 +28,13 @@ Taste Skill and Impeccable are made for websites. A phone screen follows the job
 - [DESIGN.md](https://github.com/google-labs-code/design.md) by Google Labs, an alpha format, for the design document
 - [OKLab and OKLCH](https://bottosson.github.io/posts/oklab/) by Björn Ottosson, for color arithmetic
 
+## Photographs and the map in the README
+
+The dishes and the faces are photographs from Unsplash, under the [Unsplash License](https://unsplash.com/license), cut out or cropped. The people are stand-ins and have nothing to do with the names beside them. The map of Lisbon is drawn from data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/). The address of each photograph stands with the comparison it comes from: `checkout` in the [second round](benchmarks/results/v3-second-try/credits.md), `citytrip` in the [first](benchmarks/results/v3-first-try/credits.md). The MIT license of this repository covers none of them.
+
 ## Film stills in the pictures
 
-The cinema screens show frames of *Charade* (1963) from two copies on the Internet Archive. Version 2's comes from [this one](https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie), which carries the Public Domain Mark. Version 1's comes from [another](https://archive.org/details/double-feature-drive-in-charade-slightly-scarlett), which has no license label. The film came out without a copyright notice and is treated as public domain in the United States. Check the rights in your country before you use the stills.
+The cinema screens in the [results of version 2](benchmarks/results/v2.0) show frames of *Charade* (1963) from two copies on the Internet Archive. Version 2's comes from [this one](https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie), which carries the Public Domain Mark. Version 1's comes from [another](https://archive.org/details/double-feature-drive-in-charade-slightly-scarlett), which has no license label. The film came out without a copyright notice and is treated as public domain in the United States. Check the rights in your country before you use the stills.
 
 ## Typefaces in the pictures
 

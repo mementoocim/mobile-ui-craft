@@ -2,17 +2,19 @@
 
 Give **Codex** or **Claude Code** a mobile screen and a goal. Mobile UI Craft looks at real apps that do the same job, draws three different answers, and builds the best one in your app's framework. It then looks at the result beside those apps, fixes what is weaker, and checks small phones, large text and the first tap.
 
-![Three phone screens. A cinema's Home on black shows tonight's times, a film still, the room with two seats picked in yellow and a yellow button that holds them. A school bus screen in Filipino has a yellow header with twelve minutes left and a line of stops. A building site's roll call on white lists two people still to settle, with blue for the marked choice.](docs/images/v2-apps.png)
+![Three phone screens. A food delivery checkout in Filipino, on white, shows the three dishes themselves down the left edge, arrival at 7:42 PM and a blue button with the total. An investing app's portfolio: what was put in is the black ground of the chart and of the page, what it earned lies on it in orange. A trip to Lisbon draws four days as four colored routes on one map, above the same four days in a list.](docs/images/v3-apps.webp)
 
-**Three one-line prompts, three apps.** Each prompt ran in its own Claude Code session with version 2 and nothing else installed. The picture shows each file as the session left it, from the last of seven test rounds.
+**Three short prompts, three apps.** Each prompt ran once, in its own Claude Code session with this skill and nothing else installed. You see the first screen of each, as the session left it.
 
-| Prompt | What Home answers |
+| Prompt | The idea it found |
 | --- | --- |
-| “Make me a premium, App Store quality home screen for a small neighborhood cinema's app. It has no brand yet.” | Which film is on tonight, and where you sit. The best pair of seats is picked already |
-| “Gawan mo ako ng home screen para sa app ng magulang na naghihintay ng school bus.” | How long until the bus reaches the stop, and when to leave the house |
-| “Make me the main screen of an attendance app for a construction foreman.” | How many are here, and who still has to be settled before work starts |
+| “Gawan mo ako ng checkout screen at ng screen habang hinihintay ang order, para sa isang food delivery app.” | The dishes are the order. Each lies beside its price and count, and two soups are two bowls |
+| “Design the portfolio screen and the screen for adding money, for a premium app where people invest their savings. It has no brand yet.” | What you put in is the ground you stand on. What it earned lies on top, in orange |
+| “Make the trip screen and the screen of one day for an app that plans city trips with friends. It has no brand yet.” | Four days are four routes on one map, and each day keeps its color on its own screen |
 
-These are browser prototypes with fictional data. Results vary with the brief, model and available tools.
+The first two prompts also said what the person likes: white, near white or near black with one full accent color. The third left the look open.
+
+These are browser prototypes with made-up data, picked from the [comparison with version 2.0](benchmarks/README.md#what-the-first-version-3-did) and its [second round](benchmarks/README.md#the-mended-guide-on-three-requests), where the weaker ones stand too. The guide has changed a little since. Results vary with the prompt, the model and the tools at hand. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, photographs in the [credits](CREDITS.md#photographs-and-the-map-in-the-readme).
 
 ## Choose a mode
 
@@ -44,21 +46,31 @@ Your app's own brand, theme and components come before the skill's advice. A fix
 
 A fix or one more screen skips steps 2 and 3 and follows the screens around it. If the agent cannot see the result, it tells you.
 
-## What version 2 changes
+## What version 3 changes
 
-![The Orders screen of a small rice shop's app. Before, every order is the same block with a wide green button. After, the order due at 9:30 leads on light gray with its sacks drawn and the only solid button, and each later row shows what to pack.](docs/images/orders-before-after.png)
+![The same request to both versions, two screens each. Version 2.0 shows a tidy list with checkboxes above a yellow panel with two buttons, and a small chart of 28 days. Version 3 draws every habit as tally marks with today's mark in green, and counts 152 nights in the same marks on the page of one habit.](docs/images/v2-and-v3.webp)
 
-**One line, one screen, changed inside the app.** The prompt was “I-redesign mo ang Orders screen ng app na ito. Huwag baguhin ang ginagawa nito.” Both pictures show the sample app's web build at 390 × 844 with the same made-up orders. Searching, opening, packing and undo gave the same results before and after. The sample app cut its tab labels on the web, and the redesign mended that too.
+**One request, both versions:** the today screen and the page of one habit, for a habit tracker. Version 2 wrote down what good design is and measured whether a screen followed. Its screens were tidy, full and alike. Version 3 looks at real apps before it draws, draws three answers, and judges the picture instead of the note.
 
-Both versions of the skill then got the same seven requests, with the same data, model and screen sizes.
+Both versions then got ten new requests, two screens each. Two AI models judged the pictures without knowing which was which. An AI tester that could only look and tap ran the errands.
 
-- Three AI judges who did not know which was which preferred version 2 in 31 of 33 looks. The one with a small phone and larger text did so in 11 of 11
-- The owner of this repository found the colors of an earlier round ugly. Version 2's [color guide](https://github.com/mementoocim/mobile-ui-craft/blob/e2deae9/references/color.md) was the answer, and the owner said yes to the new ones. No person judged the pictures of the last round
-- A fresh agent that could only look and tap finished nine of ten tasks with each version. The tenth asks for a call to the bus driver or the school, and neither version's screen offers one
-- Both audits named all twelve faults planted in a sample screen and edited nothing. Version 2's also gives scores
-- It takes longer: 72 minutes against 56 for all seven requests, and 404,000 tokens against 318,000
+|  | Version 2.0 | Version 3 |
+| --- | --- | --- |
+| Preferred, of 60 looks | 14 | **46** |
+| “I would show it to a client”, of 60 | 21 | **49** |
+| Visual quality, 1 to 10 | 6.8 | **8.5** |
+| Use, 1 to 10 | 7.4 | **7.7** |
+| Errands finished, of 20 | 17 | **18** |
+| Screens with a serious accessibility fault, of 20 | **1** | 6 |
+| Code of the mockups, 1 to 10 | **6.2** | 4.6 |
+| Minutes for one request | 10.6 | 10.3 |
 
-[See every pair, what version 2 got wrong first and what this does not show](benchmarks/README.md#what-version-2-did).
+- **It missed two of the six conditions set beforehand.** It won seven requests where eight were asked for, and more of its screens had an accessibility fault
+- **It was mended and tried again** on the three requests it had not won. One is won now and two are tied, where two wins were asked for. The three made again have no such fault, and their code reads better than before and still behind version 2.0's
+- **The owner of this repository** was shown both results and those screens, and chose to release it
+- Each request ran once, the judges were AI models, and everything was a mockup in a browser
+
+[Every design side by side, every vote and what this does not show](benchmarks/README.md#what-the-first-version-3-did).
 
 ## Install
 
@@ -141,6 +153,17 @@ Go with A. When a hold is ready, open B's shelf label from its row.
 ```
 
 For standalone mockups, name the target platform and say **mockups only**. You can do this without an app project.
+
+### One screen, redesigned in your app
+
+```text
+/mobile-ui-craft I-redesign mo ang Orders screen ng app na ito.
+Huwag baguhin ang ginagawa nito.
+```
+
+![The Orders screen of a small rice shop's app. Before, every order is the same block with a wide green button. After, the order due at 9:30 leads on light gray with its sacks drawn and the only solid button, and each later row shows what to pack.](docs/images/orders-before-after.png)
+
+*Made with version 2.* Both pictures show the sample app's web build at 390 × 844 with the same made-up orders. Searching, opening, packing and undo gave the same results before and after. Version 3 kept every function too when it got [the same request](benchmarks/README.md#the-other-modes).
 
 ### One screen in a native app
 

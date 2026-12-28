@@ -243,7 +243,7 @@ It also gained a row that keeps the keypad or camera open from one entry to the 
 
 Thirty sessions on December 28, 2026, version 2.0 at `e2deae9` and version 3 at `1140079`, judged the same day. No session was run twice, and nothing was mended before the judges saw it.
 
-**The judges preferred version 3 in 46 of 60 looks, and it missed two of its six conditions. So it was not released.**
+**The judges preferred version 3 in 46 of 60 looks, and it missed two of its six conditions. So it was not released then.**
 
 |  | Condition | What came out |  |
 | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ Thirty sessions on December 28, 2026, version 2.0 at `e2deae9` and version 3 at 
 | 3 | It finishes at least as many of the 20 errands | 18 against 17 | Met |
 | 4 | No more of its screens have a serious fault in axe-core, and no more have a fault in `check.py` | axe-core 6 against 1, `check.py` 1 against 3 | **Missed** |
 | 5 | The redesign keeps every function, and the audit finds all twelve planted faults | Both did | Met |
-| 6 | The owner prefers it | No answer yet | Open |
+| 6 | The owner prefers it | Asked after the [second round](#the-decision) | Later |
 
 [results/v3-first-try](results/v3-first-try) has a picture of all three designs for each request, every answer of the judges and testers word for word (`votes.json`), what they were asked (`questions.md`), the numbers (`summary.json`) and [where the photographs come from](results/v3-first-try/credits.md).
 
@@ -430,3 +430,9 @@ The first version 3 was preferred to 2.0 in 8 of 18 looks on these requests befo
 - **The code is better than the first version 3's and still behind 2.0's:** 5.3 against 4.1 and 6.7, by one judge for each request. Dialogs are the browser's own now. The choice buttons of `chairs` still are not.
 
 The trial took $18.44 at list price: $10.17 for the three designs, $3.66 for the judges and testers, $4.61 for the two that went on.
+
+### The decision
+
+By the conditions written down beforehand, version 3 would have stayed unreleased. On December 28, 2026 the owner of this repository had a page for each round, with the designs side by side, the numbers and the missed conditions. Claude, who wrote the guides and ran both rounds, advised to release it if the owner liked the look. The owner answered: make it 3.0.
+
+The released guide is the one at `02a8a3a`. Two sessions have used its last wording, and nobody has judged what they made.
