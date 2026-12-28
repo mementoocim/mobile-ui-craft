@@ -72,6 +72,8 @@ def harms(kind, detail):
         return float(detail[:-2]) < TINY
     if kind == "truncated":
         return "number" in detail
+    if kind == "other-name":
+        return "leaves" in detail
     return kind != "emoji"
 
 
@@ -90,6 +92,9 @@ def parted(kind, detail):
         return detail, ""
     if kind == "low-contrast":
         return tuple(detail.split(", ", 1))
+    if kind == "other-name":
+        shown, reason = detail.rsplit(" and ", 1)
+        return shown, "and " + reason
     return "", "breaks inside the word" if kind == "broken-word" else detail
 
 
@@ -133,6 +138,9 @@ def judge(rows, reports):
         lines.append(f"Ends in three dots: {told(short(one['where']) for one in look['truncated'])}")
     if "tiny-text" in look:
         lines.append(f"Under 11 px: {told(short(one['where']) for one in look['tiny-text'])}")
+    if "other-name" in look:
+        pairs = (re.search("“.*”", one["detail"])[0] + " as " + re.search("“.*”", one["where"])[0] for one in look["other-name"])
+        lines.append(f"Spoken in longer words than shown, which other audits count as a fault: {told(pairs)}")
     if "emoji" in look:
         lines.append(f"Emoji as part of the interface: {told(short(one['where']) for one in look['emoji'])}")
     gone = {}

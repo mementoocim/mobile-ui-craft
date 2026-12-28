@@ -7,6 +7,10 @@
   var sight = window.__muc || {}, rgba = sight.rgba, seen = sight.seen, ink = sight.ink;      // not there when the page is only shown
 
   function visible(el) { return sight.drawn(el) && !el.closest("[inert]"); }
+  var NO_GAPS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+  // A screen reader reads a part with one of these roles as one piece, without what is in it.
+  var PIECE = "button," + "button checkbox img image math menuitemcheckbox menuitemradio meter option progressbar radio scrollbar separator slider switch tab"
+    .split(" ").map(function (role) { return "[role=" + role + "]"; }).join();
   function name(el) {
     var t = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 32);
     var id = el.id ? "#" + el.id : (typeof el.className === "string" && el.className.trim())
@@ -78,7 +82,7 @@
     if (getComputedStyle(node.parentElement).writingMode !== "horizontal-tb") return "";
     var re = /[\p{L}\p{N}]{4,}/gu, m, range = document.createRange();
     while ((m = re.exec(node.data))) {
-      if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(m[0])) continue;
+      if (NO_GAPS.test(m[0])) continue;
       range.setStart(node, m.index); range.setEnd(node, m.index + 1);
       var first = range.getBoundingClientRect();
       range.setStart(node, m.index + m[0].length - 1); range.setEnd(node, m.index + m[0].length);
@@ -128,6 +132,34 @@
       done.add(a.el);
       add("collision", a.el, "runs into “" + b.text.slice(0, 24) + "”");
     }
+  }
+
+  // Words as they are compared: in small letters, without marks, signs and what stands in round brackets.
+  function bare(text) {
+    return text.replace(/\([^()]*\)/g, " ").normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+  // What a screen reader is told to say in place of the words on the control.
+  function spoken(el) {
+    var parts = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map(function (id) { return id && document.getElementById(id); }).filter(Boolean);
+    return parts.map(function (one) { return one.getAttribute("aria-label") || one.textContent; }).join(" ").trim() || el.getAttribute("aria-label") || "";
+  }
+  // True when these words stand in the name in one piece. Some scripts put no space between two words.
+  function holds(name, words) {
+    if (NO_GAPS.test(words)) return name.replace(/ /g, "").indexOf(words.replace(/ /g, "")) >= 0;
+    return (" " + name + " ").indexOf(" " + words + " ") >= 0;
+  }
+  // True when the name only writes out what is shown short: Thu for Thursday, 1h for 1 hour.
+  function writtenOut(name, words) {
+    var parts = name.split(" "), at = 0;
+    words = words.replace(/(\p{N})(\p{L})/gu, "$1 $2").split(" ");
+    function stands(word, whole) {
+      for (var i = 0, j = 0; i < word.length && j < whole.length; j++) if (word[i] === whole[j]) i++;
+      return word === whole || !/\p{N}/u.test(word) && word[0] === whole[0] && i === word.length;
+    }
+    return words.some(function (word) { return parts.indexOf(word) < 0; }) && words.every(function (word) {
+      while (at < parts.length && !stands(word, parts[at])) at++;
+      return at++ < parts.length;
+    });
   }
 
   // The part that hides this line for good, or null. Words under a header come out when the page moves back,
@@ -213,12 +245,17 @@
         }
       }
       if (inSvg || el.closest("[disabled],[aria-disabled=true]")) return;
-      var fg = rgba(s.webkitTextFillColor), bg = backdrop(el, node);
+      var bg = backdrop(el, node), inks = [rgba(s.webkitTextFillColor)], dim = 1;
+      if (parseFloat(s.webkitTextStrokeWidth) >= 1) inks.push(rgba(s.webkitTextStrokeColor));      // letters drawn as an outline
       back();
       if (!bg || /text/.test(s.backgroundClip)) return;      // letters filled with a picture or a gradient
-      for (n = el; n; n = n.parentElement) fg[3] *= +getComputedStyle(n).opacity;
-      var l = [luminance(over(fg, bg)), luminance(bg)].sort(function (a, b) { return b - a; });
-      var ratio = (l[0] + 0.05) / (l[1] + 0.05), need = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+      for (n = el; n; n = n.parentElement) dim *= +getComputedStyle(n).opacity;
+      var ratio = Math.max.apply(null, inks.map(function (color) {
+        color[3] *= dim;
+        var l = [luminance(over(color, bg)), luminance(bg)].sort(function (a, b) { return b - a; });
+        return (l[0] + 0.05) / (l[1] + 0.05);
+      }));
+      var need = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
       if (ratio < need - 0.05) add("low-contrast", el, ratio.toFixed(2) + ":1, needs " + need + ":1");
     });
 
@@ -247,6 +284,15 @@
       var labelled = (el.getAttribute("aria-label") || el.title || el.textContent || el.alt || "").trim() ||
         el.hasAttribute("aria-labelledby") || (el.labels && el.labels.length) || el.querySelector("img[alt]:not([alt='']),svg[aria-label]");
       if (!labelled) add("no-name", el, "control has no accessible name");
+      var said = bare(spoken(el)), words = said ? texts.filter(function (node) { return el.contains(node) && !/icon|symbol/i.test(getComputedStyle(node.parentElement).fontFamily); }) : [];
+      var ways = [" ", ""].map(function (gap) { return bare(words.map(function (node) { return node.data; }).join(gap)); });
+      if (ways[1].length > 1 && !ways.some(function (one) { return holds(said, one); })) {
+        words = sight.tidy(words.map(function (node) { return node.data; }).join(" ")).slice(0, 32);
+        add("other-name", el, "shows “" + words + "” and the spoken name " + (writtenOut(said, ways[0]) ? "writes it out" : "leaves that out"));
+      }
+      if (el.tabIndex < 0 || el.disabled) return;
+      var one = el.parentElement && el.parentElement.closest(PIECE), none = el.closest("[aria-hidden=true]");
+      if (one || none) add("unheard", el, "stands in " + name(none || one).split(" “")[0] + ", which " + (none ? "is hidden from screen readers" : "a screen reader reads as one piece"));
     });
 
     // Scroll everything to the end and see whether a pinned bar hides what is left.

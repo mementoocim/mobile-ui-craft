@@ -163,6 +163,8 @@ class Audit(Fixture):
             "low-contrast": ("<p style='color:#aaa'>Quiet label</p>", ""),
             "tiny-text": ("<p style='font-size:9px'>Fine print</p>", ""),
             "no-name": ("<button><svg width='24' height='24'></svg></button>", ""),
+            "other-name": ("<button aria-label='See all armchairs'>See all 4</button>", ""),
+            "unheard": ("<div role='img' aria-label='A kingfisher'><button>Remove photo</button></div>", ""),
             "emoji": ("<p>Good morning \U0001F44B</p>", ""),
             "truncated": ("<p style='width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'>A very long name</p>", ""),
             "cut-off": ("<div style='height:20px;overflow:hidden'><p style='margin:0;line-height:60px'>Half gone</p></div>", ""),

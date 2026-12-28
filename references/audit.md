@@ -40,6 +40,8 @@ What you saw or reproduced stands apart from guesses. When the user asks for a s
 | `small-target` | Extend the touch area to 44 pt or 48 dp |
 | `low-contrast`, `tiny-text` | Change the color role or the size. Look at text over pictures yourself |
 | `no-name` | Add a localized accessible name |
+| `other-name` | Who steers by voice says the words on the control. Leave the `aria-label` off, or put those words into it |
+| `unheard` | Move the control out of the part around it, or take the role or `aria-hidden` off that part |
 | `script-error`, `not-loaded` | Fix it. Keep every file a mockup needs beside it |
 
 `NOT CHECKED` is not a pass. Find out why.

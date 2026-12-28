@@ -28,6 +28,8 @@ FAULTS = {
     "low-contrast": ("<p style='color:oklch(75% 0.02 80)'>Quiet label</p>", ""),
     "tiny-text": ("<p style='font-size:9px'>Fine print</p>", ""),
     "no-name": ("<button><svg width='24' height='24'></svg></button><p>Tap</p>", ""),
+    "other-name": ("<button aria-label='See all armchairs'>See all 4</button><p>Tap</p>", ""),
+    "unheard": ("<div role='img' aria-label='A kingfisher'><button>Remove photo</button></div><p>Tap</p>", ""),
     "number": ("<p class='n'>Ligaya Marikit de los Reyes ₱1,406.00</p>", ".n{width:170px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"),
     "cut-off": ("<div style='height:20px;overflow:hidden'><p style='margin:0;line-height:60px'>Half gone</p></div>", ""),
     "broken-word": ("<p style='width:70px;overflow-wrap:anywhere'>Amoxicillin</p>", ""),
@@ -52,6 +54,7 @@ CHOICES = {
     "left out": ("<p>Total</p><p class='more'>Kahapon ₱918.50</p>", "@media(max-width:360px){.more{display:none}}",
                  "On the phone, but not on small phone: Kahapon ₱918.50"),
     "apart": ("<div style='display:flex'><b>₱1,406</b><span>.00</span></div><p>Total</p>", "", "screen reader"),
+    "longer words": ("<button aria-label='Thursday 13 May, 5 stops'><b>Thu</b> <i>13</i></button><p>Tap</p>", "", "Spoken in longer words than shown, which other audits count as a fault: “Thu 13”"),
     "sliced": ("<div style='height:700px'></div><p style='position:absolute;top:771px;margin:0;font:20px/24px sans-serif'>About an inch left on top</p>"
                "<div style='height:600px'></div><nav>Bar</nav>", BAR, "An edge or a bar runs through: About an inch left on top"),
 }
@@ -61,6 +64,15 @@ QUIET = {
     "header of a list of its own": ("<div class='list'><h2>Today</h2>" + "".join(f"<p>Row {n}</p>" for n in range(30)) + "</div>",
                                     ".list{height:300px;overflow:auto}h2{position:sticky;top:0;margin:0;background:#fff;height:220px}"),
     "letters filled with a gradient": ("<h1>Aurora</h1>", "h1{background:linear-gradient(90deg,#035,#a03);-webkit-background-clip:text;-webkit-text-fill-color:transparent}"),
+    "letters drawn as an outline": ("<h1>Which bird?</h1>", "h1{font:900 60px/1 sans-serif;-webkit-text-fill-color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke fill}"),
+    "spoken names that hold what the control shows": (
+        "<button aria-label='Thu 13, 5 stops'><b>Thu</b><i>13</i></button><button aria-label='Close'>×</button><button aria-label='Pay 1,406.00 pesos'>PAY ₱1,406.00</button>"
+        "<button aria-label='Search by date'>Search by date (YYYY-MM-DD)</button><button aria-label='Account of Bea'>B</button><button aria-label='白いシャツをカートに入れる'>カートに入れる</button>"
+        "<button aria-label='Back'><span class='icon'>arrow_back</span></button><button aria-label='Bag, 2 pieces'><span>Bag</span><span class='only'>Open what you put in</span></button>"
+        "<p id='what'>Order 12</p><button aria-labelledby='verb what'><span id='verb'>Open</span></button>",
+        ".icon{font-family:'Material Symbols Outlined',sans-serif}.only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}"),
+    "a control beside a picture, and one that nothing can reach": (
+        "<div role='img' aria-label='A kingfisher'><i>Photo</i></div><button>Remove photo</button><div role='button' tabindex='0' style='padding:16px'>Open <button tabindex='-1'>More</button></div>", ""),
     "a link in a sentence": ("<p>By going on you accept the <a href='#a'>terms</a> of this shop.</p>", ""),
     "a large word close to the next line": ("<h1>Bea</h1><p style='margin:0'>on lates till Thursday</p>", "h1{font:900 110px/.8 sans-serif;margin:0}"),
     "a notice about a page that fits its own text": ("<p id='f'>Fits</p><script>new ResizeObserver(function(){f.style.height=f.offsetHeight%99+1+'px'}).observe(f)</script>", ""),
@@ -151,6 +163,22 @@ class Check(unittest.TestCase):
                 code, said, _ = self.run_tool(self.page(body, css + "p,div{pointer-events:none}"))
                 self.assertEqual(code, 1, said)
                 self.assertRegex(said, rf"(?m)^  {kind} ")
+
+    def test_an_outline_counts_when_it_can_be_seen(self):
+        for line, code in (("4px #111", 0), ("4px #ddd", 1), (".3px #111", 1)):
+            with self.subTest(line):
+                self.assertEqual(self.run_tool(self.page("<h1>Which bird?</h1>", f"h1{{font:900 60px/1 sans-serif;-webkit-text-fill-color:#fff;-webkit-text-stroke:{line}}}"))[0], code)
+
+    def test_what_a_screen_reader_says_and_leaves_out(self):
+        """Who steers by voice says the words that are on the control. A part with the role of a picture is read as one piece."""
+        code, said, _ = self.run_tool(self.page(
+            "<button aria-label='See all armchairs'>See all 4</button><a href='#s' aria-label='See all sofas'>See all 7</a>"
+            "<div class='card' role='button' tabindex='0'>Low Maintenance <button>Save</button></div>"
+            "<div class='sheet' aria-hidden='true'><button>Take out</button></div>", "a,.card{display:block;padding:16px}"))
+        self.assertEqual(code, 1, said)
+        self.assertRegex(said, r"(?m)^  other-name +button “See all armchairs” shows “See all 4”, a “See all sofas” shows “See all 7” and the spoken name leaves that out \(every view\)$")
+        self.assertRegex(said, r"(?m)^  unheard +button “Save” stands in div\.card, which a screen reader reads as one piece \(every view\)$")
+        self.assertRegex(said, r"(?m)^  unheard +button “Take out” stands in div\.sheet, which is hidden from screen readers \(every view\)$")
 
     def test_a_layer_that_takes_no_tap_makes_no_target(self):
         body, css = FAULTS["small-target"]
