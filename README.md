@@ -37,7 +37,7 @@ Your app's own brand, theme and components come before the skill's advice. A fix
 2. **Look at real apps.** The screen itself, such as the seat map and not the poster in front of it, [from public store pages](references/research.md) and from your design library when one is connected.
 3. **Draw three directions.** Whole first screens that differ in what leads, in how you move and in what the product is as a brand, [not in color alone](references/craft.md). They hang between the real apps, and one is chosen.
 4. **Build it** with your app's own parts first.
-5. **Look, compare, fix, twice.** First beside the real apps and the chosen draft. Then a second agent that never saw the screen says what it would tap, what the draft had and the finished screen lost, and what it does not understand.
+5. **Look, compare, fix, twice.** First beside the real apps and the chosen draft. Then a second agent that never saw the screen says what it would tap, what the draft had and the finished screen lost, and what it does not understand. It looks once more after the repair.
 6. **Check that it holds** on a small phone, with text at 1.5×, in dark and after the main tap. A clean check says nothing about beauty, and the skill says so.
 7. **Hand off** with the idea in one sentence, the apps it learned from and what is still untested.
 8. **Keep what you decided.** What you approve, pick or rule out goes into your project's [`DESIGN.md`](references/design-file.md), with the date, your reason and the screens to match. The next session starts from that page, in Claude Code, in Codex or in another tool that reads the [open format](https://github.com/google-labs-code/design.md).

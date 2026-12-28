@@ -72,7 +72,7 @@ In an app, use its framework, with the [platform's own](references/platforms.md)
 python3 "<skill>/scripts/screens.py" beside refs 12 40 --mine a.html --mine home.html --mine detail.html --capture round1.png
 ```
 
-Building adds what people need and nearly always costs the draft its force. Keep what made you choose it as large and as free as it was, and move what came in since below it, behind a tap or out. Then name the three things that hurt most, the largest first: composition, crowding, pictures, type, color, then detail. Fix them. Look at each screen alone at twice the size.
+Building adds what people need and usually costs the draft its force. Keep what made you choose it as large and as free as it was, and move what came in since below it, behind a tap or out. Then name the three things that hurt most, the largest first: composition, crowding, pictures, type, color, then detail. Fix them. Look at each screen alone at twice the size.
 
 **Then through fresh eyes.** Give a second agent that picture, made again. Tell it only who the person is and what they want to do, which one is the draft, and that it is the design lead who has to send yours back. Without one, close the code and answer in writing yourself:
 
@@ -83,7 +83,9 @@ Building adds what people need and nearly always costs the draft its force. Keep
 5. What covers, crowds, cuts or touches something else?
 6. Which three things must change before it ships, the worst first?
 
-What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure, and nothing comes into the first view unless something else leaves it. Take back any change that did not make the picture better. Then show it the new picture with its own list: which points still stand? Mend those. Then stop.
+What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure, and nothing comes into the first view unless something else leaves it. Take back what did not make the picture better.
+
+**Last, back to that agent.** Show it the new picture and its own list: which points still stand? Mend those. Then stop.
 
 ## 6. Check that it holds
 

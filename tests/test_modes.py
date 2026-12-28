@@ -94,8 +94,9 @@ class Steps(unittest.TestCase):
         self.assertIn("nothing comes into the first view unless something else leaves it", self.STEPS[5])
 
     def test_the_second_reader_sees_what_was_mended(self):
-        """In nine of ten sessions it had named the very fault that judges later held against the design, and one of the ten asked it again."""
-        self.assertRegex(self.STEPS[5], r"(?s)Change the thing or take it out.*the new picture.*still stand\?.*Then stop")
+        """In nine of ten sessions it had named the very fault that judges later held against the design, and one of the ten asked it again.
+        As the last sentence of a paragraph this was done by one session of three. So it is a part of its own, like the first look and the second."""
+        self.assertRegex(self.STEPS[5], r"(?s)\n\*\*First .*\n\*\*Then .*Change the thing or take it out.*\n\*\*Last, back to that agent\.\*\* [^\n]*new picture[^\n]*still stand\? [^\n]*Then stop\.\n")
         self.assertRegex(self.STEPS[5], r"(?m)^3\. .*the rest of the app\?$")
 
     def test_a_mockup_uses_what_the_browser_has(self):
