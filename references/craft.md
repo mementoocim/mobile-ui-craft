@@ -6,7 +6,7 @@ These are decisions to make for this product, not a style to apply. Two products
 
 - **Cut words, not choices.** A shopping, travel or food screen often shows 10 to 40 words in the first view, a bank 30 to 50, and still offers several things to weigh. A picture, a figure with its unit or the edge of the next item says it sooner than a sentence. One thing is clearly largest, and it is what people came for. Everything else is a step quieter than you think it should be.
 - **Make every mark plain.** A number has its unit, an unusual control its word, a color its meaning beside it. A clever idea that needs a legend is taken out.
-- **Keep the bars quiet.** Navigation, back, search and filters look like the platform's own and take little attention, so the content can be loud. Pinned things hide content on every scroll: keep them low, and leave out those with nothing to do.
+- **Keep the bars quiet.** Navigation, back, search and filters look like the platform's own and take little attention, so the content can be loud. Pinned things hide content on every scroll, so keep them low and few.
 - **Finish the small things.** Icons and numerals centered by eye, corners that fit inside each other, text that sits on one edge, crops that keep the subject whole.
 
 ## Choose the art direction
@@ -55,6 +55,6 @@ People on iOS and Android know where things are: bars, sheets, back, swipe, larg
 
 ## Signs of a generated screen
 
-Each appears where a decision was skipped. Go back to that decision.
+Each marks a decision that was skipped.
 
-Equal rounded cards under each other. Bands of flat color, one for each item. One giant number above everything. A gradient or a tint standing in for an idea. A greeting and an avatar. A label above every heading. A sentence that explains the part beside it or sells the feature. Every control outlined, a pill on every fact, three figures in three tiles, an icon in a tinted circle on every row. Emoji for icons. Colored blocks where pictures belong. A photograph blown up until it is soft. Data where every name fits on one line and every number is round. The accent, often a warm yellow, the font and the layout you made last time.
+Equal rounded cards under each other. A gradient or a tint standing in for an idea. A greeting and an avatar. A label above every heading. A sentence that explains the part beside it or sells the feature. Every control outlined, a pill on every fact, three figures in three tiles, an icon in a tinted circle on every row. Emoji for icons. Colored blocks where pictures belong. A photograph blown up until it is soft. Data where every name fits on one line and every number is round. The accent, often a warm yellow, the font and the layout you made last time.

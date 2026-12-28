@@ -47,6 +47,11 @@ class Notes(unittest.TestCase):
         self.assertIn("Change the screen, not the note", self.GUIDE)
         self.assertIn("Only the wording of a quotation may follow the screen", self.GUIDE)
 
+    def test_only_a_moment_that_can_do_harm_needs_a_note(self):
+        """Every warehouse trial wrote one, squeezed all it promised into the first view and came last."""
+        section = self.GUIDE.split("## Promise what stays in view")[1].split("```")[0]
+        self.assertRegex(section, r"Most work screens need no note\.[^\n]*dose[^\n]*does harm")
+
     def test_an_open_question_is_promised_with_its_answers(self):
         """A note that quoted only the total and one button got a screen that hid both answers behind an arrow."""
         self.assertRegex(self.NOTE, r"Next step: [^\n]*each answer to the open question")
@@ -79,6 +84,12 @@ class Steps(unittest.TestCase):
         self.assertRegex(self.STEPS[5], r"what would you tap first")
         self.assertRegex(self.STEPS[5], r"do you not understand")
         self.assertRegex(self.STEPS[5], r"Change the thing or take it out")
+
+    def test_finishing_does_not_cost_the_draft_its_force(self):
+        """Of twelve finished screens blind judges found eleven more useful than the draft, and ten a weaker picture."""
+        self.assertRegex(self.STEPS[5], r"beside refs [\d ]+(--mine \S+ ){3}--capture")
+        self.assertIn("What did the draft have that the finished screen lost?", self.STEPS[5])
+        self.assertIn("nothing comes into the first view unless something else leaves it", self.STEPS[5])
 
     def test_the_rounds_end(self):
         self.assertRegex(self.STEPS[5].split("\n")[0], r"twice")

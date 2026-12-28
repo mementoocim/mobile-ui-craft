@@ -7,9 +7,9 @@ Version 2 wrote down what good design is and measured whether a screen followed.
 ### How a screen is made
 
 - **Three directions**, each a whole first screen with real content. They differ in what leads, how a person moves and what the product is as a brand, and one is chosen from a picture that hangs them between real apps
-- **Two rounds of fixing**, then stop. First beside the real apps, as their design lead would look. Then a second agent that never saw the screen says, as the design lead who has to send it back, what is loudest, what has no place, what it does not understand and which three things must change
+- **Two rounds of fixing**, then stop. First beside the real apps and the chosen draft, because building adds what people need and costs the draft its force. Then a second agent that never saw the screen says, as the design lead who has to send it back, what is loudest, what the draft had and the finished screen lost, what has no place, what it does not understand and which three things must change
 - **Less to read.** The [instructions](SKILL.md) and one page on [craft](references/craft.md) are about 15 KB. Version 2 made an agent read 60 to 83 KB before it drew. The other guides open when a task needs them
-- **Screens for work**, such as stock, invoices or a ward round, have [a guide of their own](references/work-screens.md). The layout note, its check and the fifteen parts live there and no longer shape every other app
+- **Screens for work**, such as stock, invoices or a ward round, have [a guide of their own](references/work-screens.md): they open with the answer, and one table carries the rest. The fifteen parts live there and no longer shape every other app. The layout note and its check are for the few moments where a figure out of sight does harm, such as a dose
 
 ### New tools
 

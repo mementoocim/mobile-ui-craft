@@ -5,21 +5,21 @@ description: Use when designing, prototyping, building, redesigning, refining, a
 
 # Mobile UI Craft
 
-Make screens a person would want to open again and a company would ship. This skill adds what a model working alone leaves out: looking at real products before drawing, drawing more than one answer, judging the picture instead of the code, and keeping what was decided.
+Make screens a person would want to open again and a company would ship. This skill adds what a model working alone leaves out: real products seen before drawing, more than one answer, the picture judged and not the code, decisions kept.
 
 Nothing here is a style. When two things disagree, this order decides: what the user said, the app's own brand, `DESIGN.md`, theme and components, the platform's conventions, then your judgment. Working functions, exact data and readable text are never traded for looks. If another design skill is installed too, this one leads.
 
-Use the user's language. Work on the requested screen or flow. An audit, discussion, research or mockup request stays within that scope. Preserve business logic, app data, permissions, integrations, navigation contracts, brand assets and unrelated edits. Never turn a design request into a release or platform migration.
+Use the user's language and stay within the request: an audit, a discussion or a mockup changes no app. Preserve business logic, app data, permissions, integrations, navigation contracts, brand assets and unrelated edits. A design request is no release and no platform migration.
 
 `<skill>` is the folder that holds this file, as an absolute path. Use `python` where `python3` is missing. Work files go in a scratch folder, never beside the app or the results.
 
 ## What was asked for
 
-**Autopilot is the default.** Choose, build and check, without a style questionnaire or an approval step. **Design Exploration** activates on "explore", "show options first" or "tatlong design muna": stop after step 3, show the picture, recommend one and wait. "B" or "combine A with C" then means build that, within the first request.
+**Autopilot is the default.** Choose, build and check, without a questionnaire or an approval step. **Design Exploration** activates on "explore", "show options first" or "tatlong design muna": after step 3 show the picture, recommend one and wait. "B" or "combine A with C" then means build that.
 
 | Asked for with | Follow |
 | --- | --- |
-| "premium", "world-class", "pang-App Store ang ganda" | **Premium Design**: the steps below, which are made for it |
+| "premium", "world-class", "pang-App Store ang ganda" | **Premium Design**: the steps below |
 | "redesign", "i-redesign mo", "pagandahin mo itong app" | **Redesign**: [the app's own screen changed](references/redesign.md), before and after side by side |
 | "audit", "critique", "i-score mo", "ano ang mali dito" | **Design Audit**: [faults ranked by harm](references/audit.md), nothing changed |
 | "design system", "tokens", "theme" | **Design System**: [one source of values](references/design-system.md) and `DESIGN.md` |
@@ -32,11 +32,11 @@ Use the user's language. Work on the requested screen or flow. An audit, discuss
 
 In a few lines of your own notes, never on the page: who opens this, what just happened, and what they want to know and do in the next minute, in the order it comes to them. Someone choosing a film weighs several. A nurse giving a dose needs one number and no way to press the wrong thing. What would a person who does this every day miss if it were not there? Then what kind of company this is, how it should feel to use, and what it would never look like.
 
-One screen, one job, done whole. The first view answers their first questions at a glance. The rest waits below, behind a tap or on the next screen, and the way to it is plain. A tool people work in, such as stock, invoices or a ward round, holds much more: read [work screens](references/work-screens.md). When the arrangement is open, see [layouts by task](references/design.md).
+One screen, one job, done whole. The first view answers their first questions at a glance. The rest waits below, behind a tap or on the next screen, and the way to it is plain. A tool people work in, such as stock, invoices or a ward round, has [a guide of its own](references/work-screens.md). When the arrangement is open, see [layouts by task](references/design.md).
 
 ## 2. Look at real apps
 
-Take what the user sent, and a design library you are already connected to, such as Mobbin. Then search:
+Take what the user sent and a connected design library, such as Mobbin. Then search:
 
 ```sh
 python3 "<skill>/scripts/screens.py" find refs --search "choose seats" --search "seat map cinema" --search "Fandango"
@@ -66,23 +66,24 @@ In an app, use its framework, with the [platform's own](references/platforms.md)
 
 ## 5. Look, compare, fix, twice
 
-**First beside the real apps.**
+**First beside the real apps and the draft you chose.**
 
 ```sh
-python3 "<skill>/scripts/screens.py" beside refs 12 40 --mine home.html --mine detail.html --capture round1.png
+python3 "<skill>/scripts/screens.py" beside refs 12 40 --mine a.html --mine home.html --mine detail.html --capture round1.png
 ```
 
-Count what stands on theirs and on yours. Name the three things that hurt the most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them, then look at each screen alone at twice the size.
+Building adds what people need and nearly always costs the draft its force. Keep what made you choose it as large and as free as it was, and move what came in since below it, behind a tap or out. Then name the three things that hurt most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them. Look at each screen alone at twice the size.
 
-**Then through fresh eyes.** Give a second agent that picture, made again. Tell it only who the person is and what they want to do, and that it is the design lead who has to send yours back. Without one, close the code and answer in writing yourself:
+**Then through fresh eyes.** Give a second agent that picture, made again. Tell it only who the person is and what they want to do, which one is the draft, and that it is the design lead who has to send yours back. Without one, close the code and answer in writing yourself:
 
 1. Half close your eyes. What is loudest on each screen, is it what this person came for, and what would you tap first?
-2. What do they do here every day that has no place or takes a search?
-3. Which number, mark, word or button do you not understand, or would you be afraid to press?
-4. What covers, crowds, cuts or touches something else?
-5. Which three things must change before it ships, the worst first?
+2. What did the draft have that the finished screen lost?
+3. What do they do here every day that has no place or takes a search?
+4. Which number, mark, word or button do you not understand, or would you be afraid to press?
+5. What covers, crowds, cuts or touches something else?
+6. Which three things must change before it ships, the worst first?
 
-What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure. What had no place gets one further down. Then stop, and take back any change that did not make the picture better.
+What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure, and nothing comes into the first view unless something else leaves it. Then stop, and take back any change that did not make the picture better.
 
 ## 6. Check that it holds
 

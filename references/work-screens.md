@@ -2,19 +2,19 @@
 
 [What makes one good](#what-makes-one-good) · [What stays in view](#promise-what-stays-in-view) · [Parts](#make-the-parts-work)
 
-For tools people work in for hours: stock, invoices, orders, payroll, a till, a ward round. Someone who knows them well looks at them fifty times a day, so they may hold much more than other screens. [Craft](craft.md) holds here too. What comes on top is order.
+For tools people work in for hours: stock, invoices, orders, payroll, a till, a ward round. Someone who knows them well looks at them fifty times a day, so they may hold much more than other screens. For that they need the stronger composition, not the weaker one, and [craft](craft.md) holds here too.
 
 ## What makes one good
 
-- **What needs someone comes first.** Short, late, wrong or waiting for an answer: each stands at the top, what is there told apart from what is missing, with the reason and what is already on the way. Behind a filter nobody finds it. All the rest follows in the order people look things up.
-- **One line of sight.** Names on one edge, amounts on another, decimals under each other. The eye runs down a column and stops where something differs.
+- **Open with the answer.** What needs someone today, short, late, wrong or waiting, said as large as a headline. Its records come next, what is there told apart from what is missing, each with the reason and what is already on the way. Behind a filter nobody finds them. All the rest follows in the order people look things up.
+- **One table carries the screen.** Names on one edge, amounts on another, decimals under each other, the same parts in every row from the first to the last. The eye runs down a column and stops where something differs. Every tag, tab, band, line and button cuts into that, so choose the one that helps the most and let the others go.
 - **Full, not cramped.** Small gaps inside a row, clear ones between groups, few sizes. A table set with care is beautiful. The same table in boxes is a form.
-- **The acts of the trade are on every record.** Goods come in, go out and get counted. An invoice is sent, chased and paid. Each act has its place on the row or under the thumb, whatever today's case is, and the likeliest one is filled.
-- **What this trade already reads fast** gives the screen its character, in color too: rack codes, the order of the shelves, a delivery note, the colors of the aisles. One color for trouble stands apart from them. A picture is there to tell two things apart, small and on the row. It never takes the place of the answer.
+- **What this trade already reads fast is the identity**, in color too: rack codes, the colors of the aisles, the order of the shelves, a delivery note. Use one, make it large, and carry it from the list into the record. One color for trouble stands apart from it. A picture is there to tell two things apart, small and on the row.
+- **The acts of the trade stand on the record.** Goods come in, go out and get counted. An invoice is sent, chased and paid. All of them have a place there, whatever today's case is: the likeliest one is filled, the others are quiet. A list needs one way in, such as a scan or a plus.
 
 ## Promise what stays in view
 
-Where a figure out of sight costs money, health or a second trip, write down what this moment cannot do without, in the screen's own words. In a mockup the note stands right after the doctype. In an existing app put its lines in your reply, not in the source.
+Most work screens need no note. A dose, an alarm or a payment that nobody can undo does, because there one figure out of sight does harm. Write down what that moment cannot do without, in the screen's own words, and nothing more: all that is promised shrinks the rest. In a mockup the note stands right after the doctype. In an existing app put its lines in your reply, not in the source.
 
 ```html
 <!doctype html>
