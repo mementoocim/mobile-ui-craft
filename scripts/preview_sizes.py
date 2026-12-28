@@ -272,7 +272,8 @@ def render(browser, page, window, expected, shot):
     try:
         with tempfile.TemporaryDirectory(prefix="mobile-ui-craft-", **options) as profile:
             target = shot.resolve() if shot else Path(profile) / "unused.png"
-            command = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+            # Letters are smoothed in gray, as on a phone. Windows would do it in color.
+            command = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--disable-lcd-text", "--no-first-run",
                        "--no-default-browser-check", "--disable-extensions", "--mute-audio",
                        "--disable-background-networking", "--disable-component-update", "--disable-sync",
                        "--no-proxy-server", f"--user-data-dir={profile}",

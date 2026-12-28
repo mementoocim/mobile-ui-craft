@@ -4,6 +4,7 @@ import contextlib
 import html
 import importlib
 import io
+import os
 from pathlib import Path
 import re
 import struct
@@ -14,8 +15,9 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import preview_sizes  # noqa: E402
+from test_close_up import pixels  # noqa: E402
 
 BROWSER = preview_sizes.find_browser()
 SHELL = """<!doctype html><html><head><meta name="viewport" content="width=device-width">
@@ -249,6 +251,18 @@ class Audit(Fixture):
             report = preview_sizes.render(BROWSER, page, (560, 980), 1, None)[0]["frame-1"]
             with self.subTest(dark=dark):
                 self.assertEqual([one["kind"] for one in report["findings"]], kinds)
+
+    def test_letters_have_no_colored_edges(self):
+        """A phone smooths them in gray. Windows does it in color, and that then stands in the picture that is judged."""
+        fonts, shot = self.dir / "fonts.conf", self.dir / "shot.png"
+        edit = '<edit name="rgba" mode="assign"><const>rgb</const></edit>'         # asks Linux for what Windows does by itself
+        fonts.write_text('<fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
+                         f'<match target="pattern">{edit}</match><match target="font">{edit}</match></fontconfig>', encoding="utf-8")
+        with mock.patch.dict(os.environ, {"FONTCONFIG_FILE": str(fonts)}):
+            preview_sizes.render(BROWSER, '<!doctype html><body style="background:#fff;color:#000">Black words', (300, 120), 0, shot)
+        seen = [one for row in pixels(shot) for one in row]
+        self.assertLess(min(seen), (60, 60, 60))        # the words are there
+        self.assertEqual(max(max(one) - min(one) for one in seen), 0)
 
     def test_capture_writes_the_whole_comparison(self):
         shot = self.dir / "shot.png"

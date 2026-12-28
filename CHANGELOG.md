@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.1
+
+Repairs after the first run of the tests on a real Windows computer, with Windows 11 and Python 3.13. There 428 of the 430 passed. The guides are the same as in 3.0.0.
+
+- Letters in the pictures are smoothed in gray, as on a phone. On Windows they had colored edges
+- `screens.py` and `photos.py` know a short address such as `127.1` on Windows too. There it was taken for a name, and behind a proxy another site could point the tool at this computer or the network it is on
+- One test gave Windows too little time to notice that nobody answers
+
 ## 3.0.0
 
 Version 2 wrote down what good design is and measured whether a screen followed. Its screens were tidy, full and alike. Version 3 looks at real apps before it draws, draws more than one answer, and judges the picture instead of the note.

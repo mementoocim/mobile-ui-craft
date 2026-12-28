@@ -15,6 +15,7 @@ import time
 import unittest
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
+import urllib.request
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -190,10 +191,10 @@ class Local(unittest.TestCase):
 class Asking(Local):
     """What every request keeps to, whoever makes it."""
 
-    def ask(self, path, wait=1.5):
+    def ask(self, path, wait=1.5, patience=0.6):
         began = time.monotonic()
         try:
-            return web.download(self.here + path if path.startswith("/") else path, began + wait, patience=0.6), time.monotonic() - began
+            return web.download(self.here + path if path.startswith("/") else path, began + wait, patience=patience), time.monotonic() - began
         except web.FAILED as problem:
             return web.why(problem), time.monotonic() - began
 
@@ -238,8 +239,27 @@ class Asking(Local):
                     self.assertEqual(self.ask(address)[0], "not reachable: an address inside this network")
             self.assertEqual(Site.seen, [])
             web.NAMED.add("localhost")                  # the user named this page, and it leads somewhere else
-            self.assertEqual(self.ask(f"http://localhost:{port}/leave", 8)[0], "not reachable: an address inside this network")
+            # Windows knocks at ::1 first for this name, and takes two seconds to be refused there.
+            self.assertEqual(self.ask(f"http://localhost:{port}/leave", 8, 8)[0], "not reachable: an address inside this network")
             self.assertEqual([s[0] for s in Site.seen], ["/leave"])
+
+    def test_a_short_address_is_known_on_every_system(self):
+        """Windows looks up no 127.1. There it passed for a name, and a proxy that knows better was asked for it."""
+        look_up = socket.getaddrinfo
+
+        def windows(host, *more, **named):
+            if host in ("127.1", "0x7f.1"):
+                raise socket.gaierror(11001, "getaddrinfo failed")
+            return look_up(host, *more, **named)
+        for proxy in ("", self.here):
+            around = {"http_proxy": proxy, "HTTP_PROXY": proxy, "no_proxy": "" if proxy else "*", "NO_PROXY": "" if proxy else "*"}
+            with mock.patch.dict(os.environ, around), mock.patch.object(socket, "getaddrinfo", windows), \
+                    mock.patch.object(web, "OPENER", urllib.request.build_opener(web.Redirects)):
+                for host in ("127.1", "0x7f.1"):
+                    with self.subTest(host, proxy=proxy):
+                        self.assertEqual(self.ask(f"http://{host}:{self.server.server_port}/phone.png")[0],
+                                         "not reachable: an address inside this network")
+        self.assertEqual(Site.seen, [])
 
     def test_sizes_are_read_from_the_file(self):
         jpeg = b"\xff\xd8\xff\xe0\x00\x04ab\xff\xc2\x00\x0b\x08\x05\x14\x02\x56\x01\x01\x11\x00"

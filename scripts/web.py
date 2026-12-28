@@ -23,12 +23,17 @@ CLOSED = "Nothing could be reached from here. If a sandbox blocks the network, a
 def guard(address):
     """Another site says where its pictures are. That may not be a file, this computer or the network it is on."""
     parts, found = urlparse(address), []
-    if parts.scheme in ("http", "https") and parts.hostname:
-        if parts.hostname in NAMED:
+    host = parts.hostname
+    if parts.scheme in ("http", "https") and host:
+        if host in NAMED:
             return
-        proxy = parts.scheme in urllib.request.getproxies() and not urllib.request.proxy_bypass(parts.hostname)
+        proxy = parts.scheme in urllib.request.getproxies() and not urllib.request.proxy_bypass(host)
+        try:                        # 127.1 is an address too, but Windows looks up nothing under it
+            host = socket.inet_ntoa(socket.inet_aton(host))
+        except OSError:
+            pass
         try:
-            found = socket.getaddrinfo(parts.hostname, None, flags=socket.AI_NUMERICHOST if proxy else 0)
+            found = socket.getaddrinfo(host, None, flags=socket.AI_NUMERICHOST if proxy else 0)
         except socket.gaierror:
             if proxy:               # a name, which the proxy looks up
                 return
