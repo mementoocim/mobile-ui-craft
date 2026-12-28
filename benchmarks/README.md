@@ -330,7 +330,7 @@ The tester's browser refused every page outside the design. Directions, a link t
 
 One of version 3's six is a false alarm, letters on a photograph that are plainly readable. In four, a control says something else to a screen reader than it shows, such as "See all Armchairs" for "See all 4". In one, two buttons stand inside a part that is read out as a single picture.
 
-`check.py` had let all of them pass, and the one fault it did name was a false alarm too: letters drawn as an outline. Both are mended, each with a test that failed first. It now names the five real ones, one of them as a hint only, because "Dec" spoken as "December" is no fault by the [rule for such names](https://www.w3.org/WAI/standards-guidelines/act/rules/2ee8b8/).
+`check.py` had let all of them pass, and the one fault it did name was a false alarm too: letters drawn as an outline. Both are mended, each with a test that failed first. It now names the five real ones, one of them as a hint only: the [rule for such names](https://www.w3.org/WAI/standards-guidelines/act/rules/2ee8b8/) leaves abbreviations out, and "Dec" spoken as "December" is one.
 
 ### Code
 
@@ -382,5 +382,6 @@ The guides for a new screen are the ones compared here, apart from one command t
 - Each request ran once for each version. Another run gives another design.
 - The judges are two AI models from the same maker as the designer, and they did not agree with each other.
 - The judges had read what the person needs in that moment, and the designers had not. That was the same for all three versions.
+- The looks were judged by the first view of each screen, before any scrolling.
 - The designs are mockups in a browser. Nothing here ran on a phone, and Codex was not used.
 - The judges know the shipped brands. Some of those pictures come from an app store, and two of the apps look dated.
