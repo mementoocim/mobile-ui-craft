@@ -45,4 +45,4 @@ Say what happened and what to do, in words this work already uses. Leave jokes o
 
 Draw the app icon at 180 and 48 px, the first screen and one empty state on one page, in light and dark. Cover the name. Do the three still belong to one product? Put another product's name on it. If it fits, go back to the facts.
 
-The facts, the traits and what the product never looks like open its [DESIGN.md](design-system.md#designmd). The colors, type and corners become [tokens](design-system.md#make-the-source).
+The facts, the traits and what the product never looks like open its [DESIGN.md](design-file.md). The colors, type and corners become [tokens](design-system.md#make-the-source).

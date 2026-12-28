@@ -39,6 +39,9 @@ PAGES = {
     "tails cut": '<div style="height:744px">Top</div><p style="margin:0">Your stop, 6:03</p><div class="bar">Go</div>',
     "fades out": '<div style="height:764px;overflow:auto;-webkit-mask-image:linear-gradient(#000 80%,#0000);mask-image:linear-gradient(#000 80%,#0000)">'
                  '<div style="height:752px">Top</div><p style="margin:0">Your stop, 6:03</p></div>',
+    "large figure": '<div style="background:#fff;height:300px"><b style="display:inline-block;font:700 132px/1 sans-serif;height:.8em">18</b> sacks'
+                    '<p style="margin:0;background:#fff">102 too few</p></div>',
+    "large figure cut": '<div style="height:690px">Top</div><b style="display:block;font:700 132px/1 sans-serif">18</b><div class="bar">Go</div>',
     "half pinned": '<div class="bar" style="height:40%">Go</div>' + "<p>Row</p>" * 60,
     "inner list": '<div style="display:flex;flex-direction:column;height:100vh"><h1 style="margin:0;height:64px">Orders</h1>'
                   '<div style="flex:1;overflow:auto;scroll-behavior:smooth">' + "<p>Row</p>" * 60 + '</div><div style="height:64px">Go</div></div>',
@@ -451,6 +454,10 @@ class Said(unittest.TestCase):
         self.assertEqual([case["cut"] for case in FOUND["cut"]], [["Your stop, 6:03"], [], ["Your stop, 6:03"]])
         self.assertIn("Cut lengthwise by an edge or a bar\n  390 × 844     Your stop, 6:03\n  Text at 1.5×  Your stop, 6:03",
                       first_screen.describe(FOUND["cut"])[0])
+
+    def test_a_large_figure_is_cut_where_its_digits_are(self):
+        """The box of large type reaches far above and below the digits, so designers trim it. That cuts nothing."""
+        self.assertEqual([FOUND[name][0]["cut"] for name in ("large figure", "large figure cut")], [[], ["18"]])
 
     def test_a_line_that_only_loses_its_tails_or_fades_out_is_not_cut(self):
         self.assertEqual([FOUND[name][0]["cut"] for name in ("tails cut", "fades out")], [[], []])

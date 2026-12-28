@@ -326,6 +326,47 @@ class System(unittest.TestCase):
         self.assertIn("share one layout", read("references/design-system.md"))
 
 
+class DesignFile(unittest.TestCase):
+    """DESIGN.md is all that a new session, in whatever tool, has of the ones before it."""
+    HEADINGS = ["Decisions", "Overview", "Colors", "Typography", "Layout", "Elevation & Depth", "Shapes", "Motion & Micro-interaction",
+                "Voice & Content Strategy", "Components", "Do's and Don'ts"]
+
+    def test_what_the_user_decides_is_kept_in_the_same_turn(self):
+        """“This is the one, I like it a lot” was neither kept nor answered with an offer to keep it."""
+        self.assertRegex(read("SKILL.md").split("## 7. Hand off")[1],
+                         r"approved, picked or ruled out[^\n]*\[`DESIGN\.md`\]\(references/design-file\.md\) before you answer")
+
+    def test_the_headings_of_the_open_format_stand_in_its_order_behind_the_decisions(self):
+        table = read("references/design-file.md").split("| Heading | Answers |")[1].split("\n\n")[0]
+        self.assertEqual(re.findall(r"(?m)^\| ([^|-][^|]*) \|", table), self.HEADINGS)
+
+    def test_only_a_theme_in_the_app_excuses_the_file_from_the_values(self):
+        """Three files of three said that the values stay in the mockups. Three new sessions had to guess the colors."""
+        values = read("references/design-file.md").split("## Values")[1]
+        self.assertRegex(values, r"(?m)^- \*\*The app has a theme or a token file\.\*\*[^\n]*leave the values there")
+        self.assertRegex(values, r"(?m)^- \*\*There are only mockups\.\*\*[^\n]*values on top of the page")
+
+    def test_the_sample_values_can_be_read_in_light_and_dark(self):
+        sample = re.findall(r"(?ms)^```yaml\n---\n(.*?)^---\n```", read("references/design-file.md"))[0]
+        self.assertEqual(re.findall(r"(?m)^(\w+):", sample), ["version", "name", "colors", "typography", "rounded", "spacing", "motion"])
+        roles = re.findall(r"(?m)^\| ((?:`\w+`(?:, )?)+) \|", read("references/design-system.md").split("## Roles")[1])
+        known = {name for cell in roles for name in re.findall(r"\w+", cell)}
+        for theme_name, inside in re.findall(r"(?m)^  (light|dark): \{(.+)\}$", sample):
+            colors = dict(re.findall(r'(\w+): "(#[0-9A-F]{6})"', inside))
+            with self.subTest(theme=theme_name):
+                self.assertLessEqual({"ground", "ink", "inkSoft", "accent", "onAccent"}, set(colors))
+                self.assertLessEqual(set(colors), known)
+                for text, ground in (("ink", "ground"), ("inkSoft", "ground"), ("onAccent", "accent")):
+                    self.assertGreaterEqual(contrast(colors[text], colors[ground]), 4.5, text)
+
+    def test_a_size_is_written_the_way_other_tools_read_it(self):
+        """The format's own checker refused `clamp(34px, 11.5vw, 46px)`, `50%` and `0` in two files of four."""
+        values = read("references/design-file.md").split("## Values")[1]
+        self.assertRegex(values, r"every size in `px`, `rem` or `em`, not as a percentage or a formula")
+        for size in re.findall(r"(?:fontSize|letterSpacing|panel|edge|row): ([^,}]+)", values):
+            self.assertRegex(size, r"^-?\d+(\.\d+)?(px|rem|em)$")
+
+
 class Colors(unittest.TestCase):
     """How many colors and how loud is the direction's decision. The guide and the tools make them readable."""
 

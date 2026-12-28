@@ -11,13 +11,19 @@ Version 2 wrote down what good design is and measured whether a screen followed.
 - **Less to read.** The [instructions](SKILL.md) and one page on [craft](references/craft.md) are about 15 KB. Version 2 made an agent read 60 to 83 KB before it drew. The other guides open when a task needs them
 - **Screens for work**, such as stock, invoices or a ward round, have [a guide of their own](references/work-screens.md): they open with the answer, and one table carries the rest. The fifteen parts live there and no longer shape every other app. The layout note and its check are for the few moments where a figure out of sight does harm, such as a dose
 
+### What it remembers
+
+What you approve, pick or rule out goes into the project's `DESIGN.md` in the same turn, with the date, your reason and the screens to match. Your decisions stand apart from the designer's own. While there are only mockups, [the page](references/design-file.md) also holds every color, text style, corner and gap, which version 2 left out. It keeps to the open [DESIGN.md format](https://github.com/google-labs-code/design.md).
+
+Three apps were continued by a new session that had this page and nothing else. Asked which next screen belongs to the app, the one from this page or the one from the earlier text, blind judges named this page's in 12 of 12 looks. The colors came out the same, where the earlier text had left them to be guessed.
+
 ### New tools
 
 | Tool | What it does |
 | --- | --- |
 | [screens.py](scripts/screens.py) | Finds the step itself, such as a seat map, in every App Store screenshot and in recorded flows. The agent chooses from up to 144 numbered pictures instead of 12 that were cut before anyone had looked. Cuts the phone out of a store advertisement, and hangs your own screens between the chosen ones. Replaces `find_references.py` |
 | [photos.py](scripts/photos.py) | Free photographs on numbered sheets, saved with source and license. Says how wide each stays sharp |
-| [check.py](scripts/check.py) | One command and one picture in place of up to seven. Fails only on what someone cannot read, reach or use. Smaller matters are listed and left to the designer |
+| [check.py](scripts/check.py) | One command and one picture in place of up to seven. Fails only on what someone cannot read, reach or use. Smaller matters are listed and left to the designer, such as an edge or a bar that runs through a line of text |
 
 A mockup takes the phone's clock row and home bar from [one file](assets/phone-bars.html), so nobody draws them again. A list fades out above the home bar, which no longer strikes a word through.
 

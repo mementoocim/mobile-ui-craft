@@ -52,6 +52,8 @@ CHOICES = {
     "left out": ("<p>Total</p><p class='more'>Kahapon ₱918.50</p>", "@media(max-width:360px){.more{display:none}}",
                  "On the phone, but not on small phone: Kahapon ₱918.50"),
     "apart": ("<div style='display:flex'><b>₱1,406</b><span>.00</span></div><p>Total</p>", "", "screen reader"),
+    "sliced": ("<div style='height:700px'></div><p style='position:absolute;top:771px;margin:0;font:20px/24px sans-serif'>About an inch left on top</p>"
+               "<div style='height:600px'></div><nav>Bar</nav>", BAR, "An edge or a bar runs through: About an inch left on top"),
 }
 # What earlier checks called a fault and nobody would.
 QUIET = {

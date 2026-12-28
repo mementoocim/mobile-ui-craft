@@ -40,6 +40,7 @@ Your app's own brand, theme and components come before the skill's advice. A fix
 5. **Look, compare, fix, twice.** First beside the real apps and the chosen draft. Then a second agent that never saw the screen says what it would tap, what the draft had and the finished screen lost, and what it does not understand.
 6. **Check that it holds** on a small phone, with text at 1.5×, in dark and after the main tap. A clean check says nothing about beauty, and the skill says so.
 7. **Hand off** with the idea in one sentence, the apps it learned from and what is still untested.
+8. **Keep what you decided.** What you approve, pick or rule out goes into your project's [`DESIGN.md`](references/design-file.md), with the date, your reason and the screens to match. The next session starts from that page, in Claude Code, in Codex or in another tool that reads the [open format](https://github.com/google-labs-code/design.md).
 
 A fix or one more screen skips steps 2 and 3 and follows the screens around it. If the agent cannot see the result, it tells you.
 
@@ -228,7 +229,7 @@ To compare two versions of the skill on the same requests, use the [benchmark](b
 
 ## Inside the skill
 
-[Instructions](SKILL.md) · [Craft](references/craft.md) · [Real apps and libraries](references/research.md) · [Layouts](references/design.md) · [Screens for work](references/work-screens.md) · [Color](references/color.md) · [Typefaces](references/fonts.md) · [Platforms](references/platforms.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit](references/audit.md)
+[Instructions](SKILL.md) · [Craft](references/craft.md) · [Real apps and libraries](references/research.md) · [Layouts](references/design.md) · [Screens for work](references/work-screens.md) · [Color](references/color.md) · [Typefaces](references/fonts.md) · [Platforms](references/platforms.md) · [Identity](references/identity.md) · [Design system](references/design-system.md) · [DESIGN.md](references/design-file.md) · [UI kit](references/ui-kit.md) · [Redesign](references/redesign.md) · [Audit](references/audit.md)
 
 ## License
 

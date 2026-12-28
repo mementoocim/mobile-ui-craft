@@ -4,7 +4,7 @@
   "use strict";
   var config = __CONFIG__, errors = window.__mucErrors || [], LIMIT = 6;
 
-  var sight = window.__muc || {}, rgba = sight.rgba, seen = sight.seen;      // not there when the page is only shown
+  var sight = window.__muc || {}, rgba = sight.rgba, seen = sight.seen, ink = sight.ink;      // not there when the page is only shown
 
   function visible(el) { return sight.drawn(el) && !el.closest("[inert]"); }
   function name(el) {
@@ -93,16 +93,6 @@
   function painted(el) {
     var s = getComputedStyle(el), c = rgba(s.backgroundColor);
     return c[3] > 0.02 || s.backgroundImage !== "none" || (parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0);
-  }
-  // Where the letters of a line really are. The box of a large line reaches far above and below them.
-  function ink(node, r) {
-    var s = getComputedStyle(node.parentElement), pen = sight.pen, size;
-    pen.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" ");
-    size = pen.measureText(node.data.trim());
-    var whole = size.fontBoundingBoxAscent + size.fontBoundingBoxDescent, by = r.height / whole, line = r.top + size.fontBoundingBoxAscent * by;
-    if (!(whole > 0)) return r;
-    return { left: r.left, right: r.right, width: r.width, top: line - size.actualBoundingBoxAscent * by, bottom: line + size.actualBoundingBoxDescent * by,
-      height: (size.actualBoundingBoxAscent + size.actualBoundingBoxDescent) * by };
   }
   // Two strings drawn on top of each other or run together, unless a panel in front hides one. A word that a screen
   // reader skips may stand behind another one as a picture does. Two of them, as at the foot of a chart, may not.

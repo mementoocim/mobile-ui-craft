@@ -22,6 +22,16 @@ var __muc = (function () {
     var d = pen.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2], d[3] / 255];
   }
+  // Where the letters of a line really are, and the line they stand on. The box of a large line reaches far above and below them.
+  function ink(node, r) {
+    var s = getComputedStyle(node.parentElement), size;
+    pen.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" ");
+    size = pen.measureText(node.data.trim());
+    var whole = size.fontBoundingBoxAscent + size.fontBoundingBoxDescent, by = r.height / whole, line = r.top + size.fontBoundingBoxAscent * by;
+    if (!(whole > 0)) return { left: r.left, right: r.right, width: r.width, top: r.top, bottom: r.bottom, height: r.height, line: r.bottom };
+    return { left: r.left, right: r.right, width: r.width, top: line - size.actualBoundingBoxAscent * by, bottom: line + size.actualBoundingBoxDescent * by,
+      height: (size.actualBoundingBoxAscent + size.actualBoundingBoxDescent) * by, line: line };
+  }
   function mix(top, under) { return [0, 1, 2].map(function (i) { return top[i] * top[3] + under[i] * (1 - top[3]); }); }
   // The solid color behind an element, or null when a picture or gradient makes it unknown.
   function behind(el) {
@@ -218,5 +228,5 @@ var __muc = (function () {
     ends.forEach(function (el) { el.scrollTo({ top: el.scrollHeight, behavior: "instant" }); });
     dispatchEvent(new Event("resize"));
   }
-  return { pen: pen, tidy: tidy, drawn: drawn, rgba: rgba, mix: mix, behind: behind, light: light, over: over, seen: seen, share: share, solidify: solidify, areas: areas, ended: ended, enlarge: enlarge };
+  return { pen: pen, tidy: tidy, drawn: drawn, rgba: rgba, ink: ink, mix: mix, behind: behind, light: light, over: over, seen: seen, share: share, solidify: solidify, areas: areas, ended: ended, enlarge: enlarge };
 })();

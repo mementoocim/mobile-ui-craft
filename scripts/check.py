@@ -137,6 +137,8 @@ def judge(rows, reports):
     opens = [f"{report['opens']} px on {view}" for view, report in first if report["opens"] > 8]
     if opens:
         lines.append(f"Opens scrolled down: {', '.join(opens)}")
+    if usual and usual["cut"]:
+        lines.append(f"An edge or a bar runs through: {told(map(short, usual['cut']))}")
     if usual and usual["apart"]:
         lines.append(f"A screen reader stops inside the amount: {told(usual['apart'])}")
     if usual and usual["loose"]:

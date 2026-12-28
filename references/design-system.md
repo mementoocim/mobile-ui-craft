@@ -1,6 +1,6 @@
 # Design system
 
-[Source](#does-this-app-already-have-a-source) · [Keep a source](#keep-the-source-it-has) · [Make one](#make-the-source) · [Roles](#roles) · [Theme file](#theme-file) · [DESIGN.md](#designmd) · [Prove it](#prove-it-on-a-real-screen)
+[Source](#does-this-app-already-have-a-source) · [Keep a source](#keep-the-source-it-has) · [Make one](#make-the-source) · [Roles](#roles) · [Theme file](#theme-file) · [DESIGN.md](design-file.md) · [Prove it](#prove-it-on-a-real-screen)
 
 One file holds the decisions, the app reads them from its theme, and one page explains them. Screens use roles such as `accent`, never a raw value.
 
@@ -25,7 +25,7 @@ The app ends with the same one source, now complete, checked and explained. No s
 3. **Find what goes around it.** Search the screens for typed values: `#`, `rgb`, `Color(0x`, `fontSize:`, `.dp`, `padding(`. In a self-contained HTML page `style_census.py` counts what is drawn. It cannot open an app's web build, so there search every screen.
 4. **Repair the source in its own style.** Add what its screens use and it lacks, such as a text style or a status color, with the names and format the file already uses. Fix pairs that are too weak to read. A theme the app does not have yet, such as dark, is something to offer, not to add. A change people will see goes in your summary with its before and after value.
 5. **Point typed values at the source** where a role has the same value. Where it is only close, list it and leave it.
-6. **Write [DESIGN.md](#designmd)** from it. Name the file and its roles, and leave the values in the code, so the page cannot go out of date.
+6. **Write [DESIGN.md](design-file.md)** from it. Name the file and its roles, and leave the values in the code.
 
 ## Make the source
 
@@ -123,29 +123,6 @@ python3 "<skill>/scripts/design_tokens.py" export design/tokens.json --to ts --o
 - Load the font files, and use the family name exactly as the platform registers it.
 - After a change to the tokens, export again. Never edit the exported file.
 
-## DESIGN.md
-
-Written for the next person, or agent, who opens the app. Start with `# ` and the app's name, then these headings in this order. Leave out one that has nothing to say.
-
-| Heading | Answers |
-| --- | --- |
-| Overview | Who uses it, in what moment, the idea behind the look, what it never looks like, and the three traits if there are any |
-| Colors | What each role is for, and where the accent may not go |
-| Typography | The family and why, which style each kind of text takes, how amounts are set |
-| Layout | Margins, the gaps and what each one separates, small screens and large text |
-| Elevation & Depth | Where the light comes from, what is raised and what is sunk |
-| Shapes | The corner of each kind of part |
-| Motion & Micro-interaction | What moves, when and why, and what happens with reduced motion |
-| Voice & Content Strategy | How buttons, empty states and errors are worded, with real examples |
-| Components | One line each, with a link to `COMPONENTS.md` when there is a kit |
-| Do's and Don'ts | The five decisions people get wrong |
-
-Write rules that settle a question: "Felt red marks the string in hand. Alerts use `danger` and a word." With a token file of your own, put the values on top. The command replaces only its own block and keeps your text.
-
-```sh
-python3 "<skill>/scripts/design_tokens.py" document design/tokens.json DESIGN.md
-```
-
 ## Prove it on a real screen
 
 Build one screen the app needs from the theme alone, in the app's framework, or as a mockup with the CSS export inside. Look at it in light and dark, and [check that it holds](../SKILL.md#6-check-that-it-holds). For HTML, list the values that are not in the tokens:
@@ -154,4 +131,4 @@ Build one screen the app needs from the theme alone, in the app's framework, or 
 python3 "<skill>/scripts/style_census.py" home.html --tokens design/tokens.json
 ```
 
-The list starts with the most used. Get it under 5 percent: a value that comes back on every row, such as the gap under a title or the width of a cents column, gets a token named for its job, and the rest move to the nearest one. Hand over the source, the theme file, `DESIGN.md` and pictures of the screen in both themes, and say which contrast pairs you changed.
+The list starts with the most used. Get it under 5 percent: a value that comes back on every row, such as the gap under a title or the width of a cents column, gets a token named for its job, and the rest move to the nearest one. Hand over the source, the theme file, [DESIGN.md](design-file.md) and pictures of the screen in both themes, and say which contrast pairs you changed.

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var config = __CONFIG__, errors = window.__mucErrors || [], pen = __muc.pen;
-  var tidy = __muc.tidy, drawn = __muc.drawn, rgba = __muc.rgba, mix = __muc.mix, behind = __muc.behind, light = __muc.light,
+  var tidy = __muc.tidy, drawn = __muc.drawn, rgba = __muc.rgba, ink = __muc.ink, mix = __muc.mix, behind = __muc.behind, light = __muc.light,
     seen = __muc.seen, share = __muc.share, areas = __muc.areas, ended = __muc.ended, enlarge = __muc.enlarge;
   var CONTROLS = "a[href],button,input:not([type=hidden]),select,textarea,summary,label,[onclick]," +
     ["button", "link", "tab", "checkbox", "radio", "switch", "slider", "option", "menuitem"].map(function (r) { return "[role=" + r + "]"; }).join();
@@ -10,15 +10,16 @@
   var ARROW = /[\u2190-\u21ff\u2039\u203a\u00ab\u00bb\u25b2-\u25c5\u276e\u276f]/;
 
   // True when an edge or a bar runs through the letters: their tops show and their feet do not, or the other way round.
-  function sliced(el, line) {
+  function sliced(el, node, box) {
     for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
       var s = getComputedStyle(n);
       if ((s.maskImage || s.webkitMaskImage || "none") !== "none") return false;      // it fades out instead
     }
-    function shows(part) {
-      return [0.2, 0.5, 0.8].filter(function (x) { return seen(el, line.left + line.width * x, line.top + line.height * part, true); }).length > 1;
+    var at = ink(node, box), tall = at.line - at.top;
+    function shows(y) {
+      return [0.2, 0.5, 0.8].filter(function (x) { return seen(el, at.left + at.width * x, y, true); }).length > 1;
     }
-    return shows(0.25) !== shows(0.78);
+    return shows(at.top + tall * 0.15) !== shows(at.line - tall * 0.12);
   }
 
   function control(el) {
@@ -324,7 +325,7 @@
       var range = document.createRange(); range.selectNodeContents(node);
       var lines = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1; });
       if (!lines.length) continue;
-      if (lines.some(function (r) { return sliced(el, r); })) out.cut.push(tidy(node.data));
+      if (lines.some(function (r) { return sliced(el, node, r); })) out.cut.push(tidy(node.data));
       // The cents of an amount: they follow a digit on the same line.
       if (before && /^[.,]\d/.test(tidy(node.data)) && /\d$/.test(before.word) && Math.abs(lines[0].bottom - before.end.bottom) < lines[0].height &&
         Math.abs(lines[0].left - before.end.right) < lines[0].height * 1.5 && apart(before.node, node) && !silent(el)) out.apart.push(before.word + " | " + tidy(node.data));

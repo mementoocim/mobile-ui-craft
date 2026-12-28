@@ -5,9 +5,9 @@ description: Use when designing, prototyping, building, redesigning, refining, a
 
 # Mobile UI Craft
 
-Make screens a person would want to open again and a company would ship. This skill adds what a model working alone leaves out: real products seen before drawing, more than one answer, the picture judged and not the code, decisions kept.
+Make screens that people want to open again and a company would ship. This skill adds what a model working alone leaves out: real products seen before drawing, more than one answer, the picture judged and not the code, decisions kept.
 
-Nothing here is a style. When two things disagree, this order decides: what the user said, the app's own brand, `DESIGN.md`, theme and components, the platform's conventions, then your judgment. Working functions, exact data and readable text are never traded for looks. If another design skill is installed too, this one leads.
+Nothing here is a style. When two things disagree, this order decides: what the user said, the app's own brand, `DESIGN.md`, theme and components, the platform's conventions, then your judgment. Working functions, exact data and readable text are never traded for looks. If another design skill is installed, this one leads.
 
 Use the user's language and stay within the request: an audit, a discussion or a mockup changes no app. Preserve business logic, app data, permissions, integrations, navigation contracts, brand assets and unrelated edits. A design request is no release and no platform migration.
 
@@ -15,7 +15,7 @@ Use the user's language and stay within the request: an audit, a discussion or a
 
 ## What was asked for
 
-**Autopilot is the default.** Choose, build and check, without a questionnaire or an approval step. **Design Exploration** activates on "explore", "show options first" or "tatlong design muna": after step 3 show the picture, recommend one and wait. "B" or "combine A with C" then means build that.
+**Autopilot is the default.** Choose, build and check without questionnaire or approval. **Design Exploration** activates on "explore", "show options first" or "tatlong design muna": after step 3 show the picture, recommend one and wait. "B" or "combine A with C" then means build that.
 
 | Asked for with | Follow |
 | --- | --- |
@@ -26,7 +26,7 @@ Use the user's language and stay within the request: an audit, a discussion or a
 | "UI kit", "component library" | **UI Kit Builder**: [the parts and every state](references/ui-kit.md) |
 | A new brand, a logo, an app icon | [Identity](references/identity.md), then its first screen |
 
-**In an existing app** read its instructions, its `DESIGN.md` and the screens around yours first. `python3 "<skill>/scripts/detect_mobile.py" . --screen path/to/Screen.kt` finds the framework, or [look by hand](references/platforms.md#detect-by-hand). Build there with its own components and tokens, and never hand over an HTML mockup when the user asked to change the app. A fix or one more screen starts at step 4 and follows the screens around it.
+**In an existing app** read its instructions, its `DESIGN.md` and the screens around yours first. `python3 "<skill>/scripts/detect_mobile.py" . --screen path/to/Screen.kt` finds the framework, or [look by hand](references/platforms.md#detect-by-hand). Build there with its own components and tokens, and never hand over a mockup when the user asked to change the app. A fix or one more screen starts at step 4 and follows the screens around it.
 
 ## 1. Name the product and the moment
 
@@ -48,7 +48,7 @@ Name one step of the task in plain English, once more in other words, and an app
 python3 "<skill>/scripts/screens.py" pick refs 12 40 57 81 --capture chosen.png
 ```
 
-Study that sheet. For each, note one thing yours must match in quality: how much or how little is on the screen, what is largest, where picture, color and depth come from, how quiet the bars and buttons are. Learn the level. Never copy a layout, a picture, an icon or a brand.
+Study that sheet. For each, note one thing yours must match in quality: how much or little is on the screen, what is largest, where picture, color and depth come from, how quiet the bars and buttons are. Learn the level. Never copy a layout, a picture, an icon or a brand.
 
 ## 3. Draw three directions
 
@@ -91,8 +91,8 @@ What it names is a fault, however well you can explain it. Change the thing or t
 python3 "<skill>/scripts/check.py" home.html detail.html --tap "#primary-action" --capture check.png
 ```
 
-It shows a small phone, a usual one, larger text, dark if there is one, and what follows the tap. Open the picture. Fix every fault it lists, decide yourself about the rest, and run it again after the last change. No check may redesign the screen, and a clean one says nothing about beauty. For an app's exported web build name its folder and `--route /orders`. Otherwise use previews, screenshot tests, a simulator or a phone. If a sandbox blocks the browser, ask, or use the browser tool you have.
+It shows a small phone, a usual one, larger text, dark if any, and what follows the tap. Open the picture. Fix every fault it lists, judge the rest yourself and run it again after the last change. No check may redesign the screen, and a clean one says nothing about beauty. For an app's exported web build name its folder and `--route /orders`. Otherwise use previews, screenshot tests, a simulator or a phone. If a sandbox blocks the browser, ask or use your own browser tool.
 
 ## 7. Hand off
 
-Say what was made, the idea in one sentence, the real apps you learned from with links, what you tested and what is still made up. Keep apart what you saw in a mockup, a build, a simulator and on a phone. If nothing could be rendered, say that the look is unverified. Offer to keep the approved direction in [`DESIGN.md`](references/design-system.md#designmd).
+Say what was made, the idea in one sentence, the real apps you learned from with links, what you tested and what is still made up. Keep apart what you saw in a mockup, a build, a simulator and on a phone. If nothing could be rendered, say that the look is unverified. If the user approved, picked or ruled out anything, write it into [`DESIGN.md`](references/design-file.md) before you answer.
