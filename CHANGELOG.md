@@ -2,7 +2,7 @@
 
 ## 3.0.1
 
-Repairs after the first run of the tests on a real Windows computer, with Windows 11 and Python 3.13. There 428 of the 430 passed. The guides are the same as in 3.0.0.
+Repairs after the first run of the tests on a real Windows computer, with Windows 11 and Python 3.13. There 428 of the 430 passed, and with these repairs the other two pass as well. The guides are the same as in 3.0.0.
 
 - Letters in the pictures are smoothed in gray, as on a phone. On Windows they had colored edges
 - `screens.py` and `photos.py` know a short address such as `127.1` on Windows too. There it was taken for a name, and behind a proxy another site could point the tool at this computer or the network it is on
