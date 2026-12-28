@@ -5,9 +5,9 @@ description: Use when designing, prototyping, building, redesigning, refining, a
 
 # Mobile UI Craft
 
-Make screens that people want to open again and a company would ship. This skill adds what a model working alone leaves out: real products seen before drawing, more than one answer, the picture judged and not the code, decisions kept.
+Make screens that people want to open again and a company would ship.
 
-Nothing here is a style. When two things disagree, this order decides: what the user said, the app's own brand, `DESIGN.md`, theme and components, the platform's conventions, then your judgment. Working functions, exact data and readable text are never traded for looks. If another design skill is installed, this one leads.
+When two things disagree, this order decides: what the user said, the app's own brand, `DESIGN.md`, theme and components, the platform's conventions, then your judgment. Working functions, exact data and readable text are never traded for looks. If another design skill is installed, this one leads.
 
 Use the user's language and stay within the request: an audit, a discussion or a mockup changes no app. Preserve business logic, app data, permissions, integrations, navigation contracts, brand assets and unrelated edits. A design request is no release and no platform migration.
 
@@ -62,7 +62,7 @@ Look and decide: which does the job soonest, which would this company ship, whic
 
 ## 4. Build it
 
-In an app, use its framework, with the [platform's own](references/platforms.md) layout, icons and motion. Without one, make self-contained HTML that works when tapped: the main action changes something, and what follows is shown. Copy the phone's clock row and home bar from `<skill>/assets/phone-bars.html`. The content is fictional and as untidy as life: a long name, an odd amount, something late or missing. Private data never goes into a screenshot or to a design service. Screens of one product share their parts, not just their color.
+In an app, use its framework, with the [platform's own](references/platforms.md) layout, icons and motion. Without one, make self-contained HTML that works when tapped: the main action changes something, and what follows is shown. Use the browser's own `<button>`, `<input>` and `<dialog>`. Copy the phone's clock row and home bar from `<skill>/assets/phone-bars.html`. The content is fictional and as untidy as life: a long name, an odd amount, something late or missing. Private data never goes into a screenshot or to a design service. Screens of one product share their parts and their data, not just their color.
 
 ## 5. Look, compare, fix, twice
 
@@ -72,18 +72,18 @@ In an app, use its framework, with the [platform's own](references/platforms.md)
 python3 "<skill>/scripts/screens.py" beside refs 12 40 --mine a.html --mine home.html --mine detail.html --capture round1.png
 ```
 
-Building adds what people need and nearly always costs the draft its force. Keep what made you choose it as large and as free as it was, and move what came in since below it, behind a tap or out. Then name the three things that hurt most, the largest first: composition and emphasis, crowding, pictures, type, color, then alignment and detail. Fix them. Look at each screen alone at twice the size.
+Building adds what people need and nearly always costs the draft its force. Keep what made you choose it as large and as free as it was, and move what came in since below it, behind a tap or out. Then name the three things that hurt most, the largest first: composition, crowding, pictures, type, color, then detail. Fix them. Look at each screen alone at twice the size.
 
 **Then through fresh eyes.** Give a second agent that picture, made again. Tell it only who the person is and what they want to do, which one is the draft, and that it is the design lead who has to send yours back. Without one, close the code and answer in writing yourself:
 
 1. Half close your eyes. What is loudest on each screen, is it what this person came for, and what would you tap first?
 2. What did the draft have that the finished screen lost?
-3. What do they do here every day that has no place or takes a search?
+3. What do they do here every day that has no place or takes a search, and how do they reach the rest of the app?
 4. Which number, mark, word or button do you not understand, or would you be afraid to press?
 5. What covers, crowds, cuts or touches something else?
 6. Which three things must change before it ships, the worst first?
 
-What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure, and nothing comes into the first view unless something else leaves it. Then stop, and take back any change that did not make the picture better.
+What it names is a fault, however well you can explain it. Change the thing or take it out. A sentence beside it is no cure, and nothing comes into the first view unless something else leaves it. Take back any change that did not make the picture better. Then show it the new picture with its own list: which points still stand? Mend those. Then stop.
 
 ## 6. Check that it holds
 

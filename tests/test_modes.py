@@ -93,6 +93,21 @@ class Steps(unittest.TestCase):
         self.assertIn("What did the draft have that the finished screen lost?", self.STEPS[5])
         self.assertIn("nothing comes into the first view unless something else leaves it", self.STEPS[5])
 
+    def test_the_second_reader_sees_what_was_mended(self):
+        """In nine of ten sessions it had named the very fault that judges later held against the design, and one of the ten asked it again."""
+        self.assertRegex(self.STEPS[5], r"(?s)Change the thing or take it out.*the new picture.*still stand\?.*Then stop")
+        self.assertRegex(self.STEPS[5], r"(?m)^3\. .*the rest of the app\?$")
+
+    def test_a_mockup_uses_what_the_browser_has(self):
+        """Judges read the code of twenty mockups. The faults named most were sheets and choices made by hand and one value typed into two screens."""
+        for own in ("`<button>`", "`<input>`", "`<dialog>`"):
+            self.assertIn(own, self.STEPS[4])
+        self.assertIn("share their parts and their data", self.STEPS[4])
+
+    def test_the_first_view_ends_on_purpose(self):
+        """A tip control under the bar to pay, and a question whose answer the bar covered, cost two designs their looks."""
+        self.assertRegex(read("references/craft.md"), r"The first view, down to a pinned bar[^.]*, ends on a whole part[^.]*never inside a control")
+
     def test_the_rounds_end(self):
         self.assertRegex(self.STEPS[5].split("\n")[0], r"twice")
         self.assertRegex(self.STEPS[5], r"Then stop")

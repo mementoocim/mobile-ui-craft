@@ -11,7 +11,7 @@ These are decisions to make for this product, not a style to apply. Two products
 
 ## Choose the art direction
 
-Decide each of these on purpose, and be able to say why this product needs it:
+Decide each on purpose:
 
 - **What carries it.** A photograph, a face, a map, a drawn character, a material, a well-set number, a dense and beautiful table, or a sentence by someone with a voice. It should make the person feel something before they have read a word: hungry, safe, curious, proud.
 - **How loud.** Quiet ground with one accent is one answer. So are a picture from edge to edge, a dark room, a field of color, several colors that each mean something, or almost no color at all. [Color](color.md) has the mixing: grays, status and dark.
@@ -20,7 +20,7 @@ Decide each of these on purpose, and be able to say why this product needs it:
 
 ## Compose it
 
-A screen is a page someone laid out, not a stack of parts. Decide where the eye enters and where it leaves. Set something very large against something small and a full area against an empty one. Let one part break the margin, overlap another or run off the edge if it earns it, and then plainly. Things that just touch, a crop that shaves off a corner and a button resting on words look like mistakes.
+A screen is a page someone laid out, not a stack of parts. Decide where the eye enters. Set something very large against something small and a full area against an empty one. Let one part break the margin, overlap another or run off the edge if it earns it, and then plainly. Things that just touch, a crop that shaves off a corner and a button resting on words look like mistakes. The first view, down to a pinned bar, ends on a whole part or runs on through a picture or a list, never inside a control or right under a heading.
 
 Space does the grouping: constant margins, tight inside a group, generous outside. Lines, boxes and outlines come last, when space cannot do it. Vary the rhythm, such as a tall picture, a quiet row, then a compact list. Seen blurred, two or three areas remain, and the strongest is what matters now.
 
@@ -54,7 +54,5 @@ Layers mean something: a sheet over the page, a bar floating above content that 
 People on iOS and Android know where things are: bars, sheets, back, swipe, large titles, pull, haptics. Follow that for moving around, and put originality in the content. Touch targets are 44 points or 48 dp.
 
 ## Signs of a generated screen
-
-Each marks a decision that was skipped.
 
 Equal rounded cards under each other. A gradient or a tint standing in for an idea. A greeting and an avatar. A label above every heading. A sentence that explains the part beside it or sells the feature. Every control outlined, a pill on every fact, three figures in three tiles, an icon in a tinted circle on every row. Emoji for icons. Colored blocks where pictures belong. A photograph blown up until it is soft. Data where every name fits on one line and every number is round. The accent, often a warm yellow, the font and the layout you made last time.
