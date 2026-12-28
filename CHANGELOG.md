@@ -43,7 +43,7 @@ A mockup takes the phone's clock row and home bar from [one file](assets/phone-b
 
 ## 2.0.1
 
-Repairs for Windows. The guides are the same as in 2.0.0.
+Repairs for Windows, released together with 3.0.0. The guides are the same as in 2.0.0.
 
 - A computer set to dark no longer turns a light screen dark in pictures and checks. `--dark` still asks for the dark version, now also where a page names both schemes with `color-scheme` or `light-dark()`
 - `first_screen.py` ends with an error when a page has no layout note. It said so before and still reported success
@@ -51,7 +51,7 @@ Repairs for Windows. The guides are the same as in 2.0.0.
 - `capture_app.py` also opens builds whose page holds checksums for its files
 - The benchmark runs on Windows. It finds `npm.cmd`, and stops a session together with everything the session started
 - Files keep the same line endings on every system
-- The tests run on Windows and Linux at every push, with the oldest Python the tools promise and a current one
+- The tests are set up to run on Windows and Linux at every push, with the oldest Python the tools promise and a current one. For this release they passed on Linux and on Windows Python in an emulator. They have not run on a Windows machine yet
 
 ## 2.0.0
 
