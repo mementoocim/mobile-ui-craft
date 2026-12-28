@@ -4,12 +4,12 @@
 
 Version 2 wrote down what good design is and measured whether a screen followed. Its screens were tidy, full and alike. Version 3 looks at real apps before it draws, draws more than one answer, and judges the picture instead of the note.
 
-The first try stood against 2.0 on ten new requests. Blind judges preferred it in 46 of 60 looks, and it missed two of the six conditions written down beforehand, so it was not released. [What came out](benchmarks/README.md#what-the-first-version-3-did), with what was mended since.
+The first try stood against 2.0 on ten new requests. Blind judges preferred it in 46 of 60 looks, and it missed two of the six conditions written down beforehand, so it was not released. [What came out](benchmarks/README.md#what-the-first-version-3-did), with what was mended since. Three changes to the guide were then tried once on the three requests it had not won. One is won now and two are tied, where two wins were needed. [What came out of that](benchmarks/README.md#the-mended-guide-on-three-requests).
 
 ### How a screen is made
 
 - **Three directions**, each a whole first screen with real content. They differ in what leads, how a person moves and what the product is as a brand, and one is chosen from a picture that hangs them between real apps
-- **Two rounds of fixing**, then stop. First beside the real apps and the chosen draft, because building adds what people need and costs the draft its force. Then a second agent that never saw the screen says, as the design lead who has to send it back, what is loudest, what the draft had and the finished screen lost, what has no place, what it does not understand and which three things must change
+- **Two rounds of fixing**, then stop. First beside the real apps and the chosen draft, because building adds what people need and costs the draft its force. Then a second agent that never saw the screen says, as the design lead who has to send it back, what is loudest, what the draft had and the finished screen lost, what has no place, what it does not understand and which three things must change. It sees the mended picture once more and says which of its points still stand
 - **Less to read.** The [instructions](SKILL.md) and one page on [craft](references/craft.md) are about 15 KB. Version 2 made an agent read 60 to 83 KB before it drew. The other guides open when a task needs them
 - **Screens for work**, such as stock, invoices or a ward round, have [a guide of their own](references/work-screens.md): they open with the answer, and one table carries the rest. The fifteen parts live there and no longer shape every other app. The layout note and its check are for the few moments where a figure out of sight does harm, such as a dose
 
@@ -29,7 +29,7 @@ Three apps were continued by a new session that had this page and nothing else. 
 
 The older tools now show the pictures, fonts and style sheets that lie next to a page, where they had left them out. A route of a web build is written without its first slash, such as `orders`, because Git Bash on Windows turns `/orders` into a path on the computer.
 
-A mockup takes the phone's clock row and home bar from [one file](assets/phone-bars.html), so nobody draws them again. A list fades out above the home bar, which no longer strikes a word through.
+A mockup takes the phone's clock row and home bar from [one file](assets/phone-bars.html), so nobody draws them again. Its buttons, fields and dialogs are the browser's own, and the screens of one app share their data. A list fades out above the home bar, which no longer strikes a word through.
 
 ### Rules that are gone
 

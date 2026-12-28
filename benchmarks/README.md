@@ -10,7 +10,7 @@ This folder is for people who change the skill. Nothing in the skill reads it.
 - `fixtures/expo-orders/`: a small app for the redesign and audit requests. Its Orders screen works and looks plain. Its Delivery screen has twelve planted faults, listed in `fixtures/expo-orders.key.json`.
 - `bench.py`: prepares the folders, starts the sessions, photographs and checks what they made, and counts the votes.
 - `judge.md` and `criteria.md`: what a judge is told and what it scores.
-- `results/`: pictures and numbers of the comparisons, and every answer of the one on ten new requests.
+- `results/`: pictures and numbers of the comparisons, and every answer of the two on version 3.
 
 People, shops and records are made up.
 
@@ -400,3 +400,33 @@ Six judges for each request see version 2.0, the first version 3 and the mended 
 4. axe-core finds no serious or critical fault on its six screens that is still one after looking.
 
 This is weaker evidence than ten new requests. The three are known by now, and the changes were made with their faults in mind. The owner decides about the release.
+
+### What came out
+
+**One request is won, two are tied. Two wins were needed, so the changes missed their first condition.** No session was run twice, and nothing was mended before the judges saw it.
+
+|  | Condition | What came out |  |
+| --- | --- | --- | --- |
+| 1 | In at least two of the three requests more than half of the looks prefer it to 2.0 | 1 of 3 | **Missed** |
+| 2 | Its score for use is not more than 0.2 below the first version 3's | 7.50 against 7.56 | Met |
+| 3 | It finishes all six errands | 6 of 6 | Met |
+| 4 | axe-core finds no serious or critical fault that is still one after looking | None on six screens | Met |
+
+| Request | Looks that prefer it to 2.0 | To the first version 3 | Average score: 2.0, first version 3, mended | Would show it to a client: 2.0, first version 3, mended |
+| --- | --- | --- | --- | --- |
+| `chairs` | 3 of 6 | 4 of 6 | 7.3, 7.3, 7.7 | 3, 1, 3 |
+| `checkout` | 6 of 6 | 6 of 6 | 6.9, 7.0, 8.1 | 1, 3, 6 |
+| `comedy` | 3 of 6 | 3 of 6 | 8.0, 7.6, 7.7 | 2, 5, 3 |
+| All three | 12 of 18 | 13 of 18 | 7.4, 7.3, 7.8 | 6, 9, 12 |
+
+The first version 3 was preferred to 2.0 in 8 of 18 looks on these requests before, and in 10 of 18 this time.
+
+[results/v3-second-try](results/v3-second-try) has the three designs for each request side by side, every answer word for word and [where the photographs come from](results/v3-second-try/credits.md).
+
+- **The judges disagree on the two ties.** One always took version 2.0's furniture shop and always the mended comedy app. The other did the reverse.
+- **What they hold against the ties:** the two screens of `chairs` show nearly the same picture, and `comedy` offers one new show at a time behind a weak "Next", above a strip that looks like a rendering fault.
+- **One session of three showed its reader the mended picture.** In `comedy` the reader had named "Next" and the strip, and nobody asked again. The question had stood at the end of a paragraph. It is now a part of its own ([`02a8a3a`](https://github.com/mementoocim/mobile-ui-craft/commit/02a8a3a)). With that wording `checkout` and `comedy` went on from their second look, and both asked again. The total is broken down now, an arrow stands where "Next" was, and the strip says "Continue". One idea was lost on the way, which three of the six judges had praised: the dishes no longer travel on the map. [Before and after](results/v3-second-try/last-look.webp). No judge has seen these two.
+- **20 of 113 controls have no effect**, 14 of them on the home screen of `comedy`. The session says so in its answer. The judges saw pictures and could not know. The first version 3 had 6 of 109 on these requests, version 2.0 6 of 89.
+- **The code is better than the first version 3's and still behind 2.0's:** 5.3 against 4.1 and 6.7, by one judge for each request. Dialogs are the browser's own now. The choice buttons of `chairs` still are not.
+
+The trial took $18.44 at list price: $10.17 for the three designs, $3.66 for the judges and testers, $4.61 for the two that went on.
