@@ -9,12 +9,14 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import check  # noqa: E402
+import close_up  # noqa: E402
 import color_balance  # noqa: E402
 from design_tokens import contrast, export, from_oklch, load, problems, theme, to_oklch  # noqa: E402
 import first_screen  # noqa: E402
 from kit_check import LEAST, contract  # noqa: E402
 import preview_sizes  # noqa: E402
 import style_census  # noqa: E402
+from test_close_up import pixels  # noqa: E402
 from token_files import GOOD, saved  # noqa: E402
 
 MODES = {"Premium Design": "the steps below", "UI Kit Builder": "references/ui-kit.md", "Design System": "references/design-system.md",
@@ -136,6 +138,21 @@ class Bars(unittest.TestCase):
                 sizes = [{word: size for word, _, size in one["together"]} for one in (usual, large)]
                 self.assertEqual([one["7:52"] for one in sizes], [clock, clock])
                 self.assertGreater(sizes[1]["Tonight"], sizes[0]["Tonight"])
+
+    @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
+    def test_a_list_fades_out_under_the_home_bar(self):
+        """Four of six judges blamed a dish whose name the home bar struck through."""
+        self.assertRegex(self.FILE.split("<style>")[0], r"set --edge to the color of the page")
+        list_ = '<i style="position:absolute;left:0;top:0;width:60px;height:640px;background:#000"></i>'
+        for phone in ("iPhone", "Android"):
+            for edge, ink in (("", (0, 0, 0)), ("<style>:root{--edge:#fff}</style>", (255, 255, 255))):
+                with self.subTest(phone=phone, edge=edge), tempfile.TemporaryDirectory() as folder:
+                    page, shot = Path(folder) / "home.html", Path(folder) / "shot.png"
+                    page.write_text(self.page(phone, "#000", "#fff") + edge + list_, encoding="utf-8")
+                    ask([str(ROOT / "scripts/close_up.py"), str(shot), str(page), "--size", "320x640"])
+                    x, y = close_up.places(1, (320, 640))[0]["large"]
+                    rows = pixels(shot)
+                    self.assertEqual((rows[y + 2 * 600][x + 60], rows[y + 2 * 636][x + 60]), ((0, 0, 0), ink))
 
 
 class Guides(unittest.TestCase):

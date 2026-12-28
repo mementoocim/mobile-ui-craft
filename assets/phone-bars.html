@@ -1,10 +1,11 @@
 <!-- The phone's own bars, for mockups. Copy the style and one pair into the page as they are. Set --bars to black
-or white, whichever reads on what lies behind them, and the time to the moment of the story. Inside a phone frame
-drawn on the page change fixed to absolute. In a real app the phone draws them, so leave them out. -->
+or white, whichever reads on what lies behind them, and the time to the moment of the story. Where a list runs to the
+lower edge, set --edge to the color of the page: the list fades out there and the home bar strikes no word through.
+Inside a phone frame drawn on the page change fixed to absolute. In a real app the phone draws them, so leave them out. -->
 <style>
 .phone-top,.phone-end{position:fixed;left:0;z-index:99;width:100%;pointer-events:none;fill:var(--bars,#000)}
 .phone-top{top:0;height:47px;font:600 17px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif}
-.phone-end{bottom:0;height:34px}
+.phone-end{bottom:0;height:34px;background:linear-gradient(transparent,var(--edge,transparent) 60%)}
 </style>
 
 <!-- iPhone. Content starts under 47 px and ends 34 px above the edge -->

@@ -19,7 +19,7 @@ Version 2 wrote down what good design is and measured whether a screen followed.
 | [photos.py](scripts/photos.py) | Free photographs on numbered sheets, saved with source and license. Says how wide each stays sharp |
 | [check.py](scripts/check.py) | One command and one picture in place of up to seven. Fails only on what someone cannot read, reach or use. Smaller matters are listed and left to the designer |
 
-A mockup takes the phone's clock row and home bar from [one file](assets/phone-bars.html), so nobody draws them again.
+A mockup takes the phone's clock row and home bar from [one file](assets/phone-bars.html), so nobody draws them again. A list fades out above the home bar, which no longer strikes a word through.
 
 ### Rules that are gone
 
