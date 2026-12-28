@@ -75,7 +75,7 @@ class Census(unittest.TestCase):
         self.assertEqual(done.returncode, 3)
         self.assertIn("broken: NOT CHECKED", done.stdout)
         self.assertIn("not a grade", done.stdout)
-        self.assertEqual(json.loads((self.dir / "out.json").read_text())["findings"]["sizes"], [40.0, 16.0, 13.0])
+        self.assertEqual(json.loads((self.dir / "out.json").read_text(encoding="utf-8"))["findings"]["sizes"], [40.0, 16.0, 13.0])
 
     def test_it_never_writes_over_what_it_reads(self):
         page, tokens = self.dir / "home.html", self.dir / "tokens.json"

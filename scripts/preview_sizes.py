@@ -21,6 +21,8 @@ import tempfile
 import threading
 import time
 
+import console
+
 
 SIZES = ((320, 640), (390, 844), (430, 932))
 AUDIT_SCRIPT = Path(__file__).with_name("preview_audit.js")
@@ -62,16 +64,25 @@ addEventListener("message", function (e) {
 """
 
 
-def prefer_dark(source):
-    """Resolve the color scheme query in this copy. Browser flags for it vary by version."""
-    source = re.sub(r"\(\s*prefers-color-scheme\s*:\s*dark\s*\)", "(min-width:0px)", source, flags=re.I)
-    return re.sub(r"\(\s*prefers-color-scheme\s*:\s*light\s*\)", "(max-width:0px)", source, flags=re.I)
+ANSWERS = {True: "(min-width:0px)", False: "(max-width:0px)"}
+
+
+def one_theme(source, dark=False):
+    """Settle the color scheme in this copy. Left open, the theme of this computer decides the picture.
+
+    Browser flags for it vary by version.
+    """
+    theme = "dark" if dark else "light"
+    source = re.sub(r"\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)",
+                    lambda asked: ANSWERS[asked.group(1).lower() == theme], source, flags=re.I)
+    both = re.compile(r"\b(?:light\s+dark|dark\s+light)\b", re.I)
+    return re.sub(r"<meta\b[^>]*\bcolor-scheme\b[^>]*>|(?<![\w-])color-?scheme[\"']?\s*:\s*[\"']?[^;}\"'<]*",
+                  lambda found: both.sub(theme, found.group()), source, flags=re.I)
 
 
 def instrument(source, frame, taps=(), text_scale=1.0, dark=False):
     """Add the read-only checks without disturbing the doctype."""
-    if dark:
-        source = prefer_dark(source)
+    source = one_theme(source, dark)
     config = json.dumps({"frame": frame, "taps": list(taps), "textScale": text_scale})
     script = AUDIT_SCRIPT.read_text(encoding="utf-8").replace("__CONFIG__", config.replace("</", "<\\/"), 1)
     head = re.search(r"<head\b[^>]*>", source, re.I) or re.search(r"<!doctype[^>]*>", source, re.I)
@@ -243,6 +254,7 @@ def parse_sizes(value):
 
 
 def main():
+    console.any_alphabet()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("preview", type=Path, help="Trusted UTF-8 HTML with inline assets")
     parser.add_argument("output", type=Path, help="New .html file for local review")
@@ -261,10 +273,6 @@ def main():
                         help="Print measured layout problems, including clipping, contrast and target size")
     parser.add_argument("--force", action="store_true", help="Replace earlier output files. Never replaces an input")
     args = parser.parse_args()
-    for stream in (sys.stdout, sys.stderr):
-        # Findings quote interface text. A console without that script should not stop the review.
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
     inputs = [args.preview, *args.compare]
     if any(p.suffix.lower() not in {".html", ".htm"} for p in [*inputs, args.output]):
         parser.error("Use HTML files for both input and output.")

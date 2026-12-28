@@ -59,6 +59,11 @@ class OldCodePage(unittest.TestCase):
         self.assertIn("ヒラギノ角ゴ", self.said("style_census.py", page))
 
     @BROWSER
+    def test_the_audit_of_a_page_quotes_its_words(self):
+        page = self.save("home.html", PAGE.replace("<p>Ngayon", '<p style="color:#ddd">Ngayon'))
+        self.assertIn("₱5,134.00", self.said("preview_sizes.py", page, self.dir / "sheet.html", "--sizes", "390x844", "--audit"))
+
+    @BROWSER
     def test_the_audit_of_an_app_quotes_its_words(self):
         build = self.dir / "dist"
         build.mkdir()

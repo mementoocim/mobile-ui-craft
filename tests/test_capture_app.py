@@ -1,5 +1,7 @@
 """Run from the skill directory with: python -m unittest tests.test_capture_app"""
+import base64
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import http.client
 from pathlib import Path
 import subprocess
@@ -11,8 +13,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from before_after import png_size  # noqa: E402
-from capture_app import serve  # noqa: E402
-from preview_sizes import find_browser  # noqa: E402
+from capture_app import serve, sheet  # noqa: E402
+from preview_sizes import describe, find_browser, frames_for, render  # noqa: E402
 
 PAGE = """<!doctype html><html><head><title>Orders</title>{head}</head>
 <body style="margin:0"><noscript>You need JavaScript.</noscript><div id="root"></div>
@@ -38,6 +40,9 @@ document.elementsFromPoint = function (x, y) {
 };"""
 CSS = """p{color:#fff}@media (prefers-color-scheme: dark){body{background:#fff}}
 @media not (prefers-color-scheme: dark){body{background:#000}}"""
+# Clear in light. In dark its text stays dark too.
+FOLLOWS = "body{background:#fff;color:#111}@media (prefers-color-scheme: dark){body{background:#222}}"
+SEALED = '<link rel="stylesheet" href="/app.css" integrity="sha256-%s">' % base64.b64encode(hashlib.sha256(CSS.encode()).digest()).decode()
 POLICY = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">"""
 
 
@@ -57,8 +62,15 @@ def capture(folder, png, *arguments, route="/"):
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
 
 
-def started(test, folder):
-    server = serve(folder, {"frame": "frame-1"})
+def ask(server, path, **headers):
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+    connection.request("GET", path, headers=headers)
+    answer = connection.getresponse()
+    return answer.status, answer.getheader("Content-Type"), answer.read().decode("utf-8")
+
+
+def started(test, folder, **config):
+    server = serve(folder, {"frame": "frame-1", **config})
     test.addCleanup(server.server_close)
     test.addCleanup(server.shutdown)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -75,10 +87,7 @@ class ServerTests(unittest.TestCase):
     def ask(self, path, **headers):
         server = started(self, self.build)
         self.assertEqual(server.server_address[0], "127.0.0.1")
-        connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
-        connection.request("GET", path, headers=headers)
-        answer = connection.getresponse()
-        return answer.status, answer.getheader("Content-Type"), answer.read().decode("utf-8")
+        return ask(server, path, **headers)
 
     def test_files_outside_the_build_are_refused(self):
         secret = self.folder / "secret.txt"
@@ -126,6 +135,7 @@ class CaptureTests(unittest.TestCase):
         "css": ({"head": '<link rel="stylesheet" href="/app.css">', "css": CSS}, "/", ["--audit", "--dark"]),
         "tap": ({}, "/", ["--audit", "--tap", "#add"]),
         "policy": ({"head": POLICY}, "/", ["--audit"]),
+        "sealed": ({"head": SEALED, "css": CSS}, "/", ["--audit"]),
         "sizes": ({}, "/", ["--sizes", "390x844,430x932"]),
         "narrow": ({}, "/", ["--sizes", "240x480"]),
         "gone": ({}, "/", ["--tap", "#gone"]),
@@ -241,6 +251,23 @@ class CaptureTests(unittest.TestCase):
 
     def test_the_apps_own_policy_does_not_stop_the_check(self):
         self.assertEqual(self.done["policy"].returncode, 0, self.done["policy"].stdout)
+
+    def test_the_theme_of_this_computer_does_not_reach_the_app(self):
+        """A frame follows the color scheme of the page around it, which stands in for a computer set to dark."""
+        asks = APP.replace('"(prefers-color-scheme: dark)"', '"(prefers-color-scheme" + ": dark)"')      # as an app may put it together
+        self.assertNotEqual(asks, APP)
+        dist = build(self.folder / "dark computer" / "dist", asks, '<link rel="stylesheet" href="/app.css">', FOLLOWS)
+        frames = frames_for([("app", "")], ((390, 844),))
+        for dark in (False, True):
+            page = sheet(frames, "/", [started(self, dist, dark=dark)], "iframe{color-scheme:dark}")
+            said = describe(frames, render(find_browser(), page, (560, 944), 1, None)[0])[0]
+            with self.subTest(dark=dark):
+                self.assertIn(f"dark: {str(dark).lower()}", said)
+                self.assertEqual("low-contrast" in said, dark, said)
+
+    def test_a_sealed_file_still_loads(self):
+        """The tool answers the color scheme question inside the files, so a checksum in the page no longer fits them."""
+        self.assertIn("low-contrast", self.done["sealed"].stdout)
 
     def test_nothing_leaves_the_machine_unless_allowed(self):
         other = started(self, build(self.folder / "other"))

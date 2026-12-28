@@ -15,7 +15,7 @@ People, shops and records are made up.
 
 ## Run it
 
-You need Python 3.8 or newer, git and Claude Code, on Linux or macOS. The two app requests also need Node. Every session uses your own Claude account and costs what a normal session of that length costs.
+You need Python 3.8 or newer, git and Claude Code. The two app requests also need Node. Every session uses your own Claude account and costs what a normal session of that length costs.
 
 ```bash
 python benchmarks/bench.py prepare --briefs benchmarks/briefs/* --arm old=main --arm new=HEAD --out ../runs --seed 7

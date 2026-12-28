@@ -1,0 +1,2 @@
+# The same bytes on every system. Windows would otherwise turn every line ending into two characters.
+* text=auto eol=lf

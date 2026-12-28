@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,8 +75,11 @@ class Prepared(unittest.TestCase):
             self.assertEqual({k: both[k] for k in first}, first)
 
 
+KEEPS_THE_PROMPT = "import sys\nopen('prompt.txt', 'wb').write(sys.stdin.buffer.read())\n"
+
+
 class Sessions(unittest.TestCase):
-    """`run` with a stand-in for the Claude Code command."""
+    """`run` with a stand-in for the Claude Code command. It is written in Python, so that every system can start it."""
 
     def start(self, script, minutes=1):
         tmp = tempfile.TemporaryDirectory()
@@ -86,10 +89,9 @@ class Sessions(unittest.TestCase):
         (out / "key.json").write_text(json.dumps({"a1b2c3": {"arm": "one", "brief": "x", "commit": "c"}}))
         (out / "briefs.json").write_text(json.dumps({"x": {"id": "x", "prompt": "Hi", "minutes": minutes,
                                                            "outputs": {"home": "final/home.html"}}}))
-        fake = out / "claude"
-        fake.write_text("#!/bin/sh\n" + script)
-        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
-        return out, self.run_quietly(out, str(fake))
+        fake = out / "claude.py"
+        fake.write_text(script, encoding="utf-8")
+        return out, self.run_quietly(out, (sys.executable, str(fake)))
 
     def run_quietly(self, out, claude):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -105,30 +107,40 @@ class Sessions(unittest.TestCase):
     def test_a_finished_run_leaves_its_cost_and_is_not_repeated(self):
         done = '{"type":"result","is_error":false,"result":"Tapos na.","duration_ms":120000,"num_turns":4,' \
                '"total_cost_usd":0.5,"usage":{"output_tokens":321}}'
-        out, _ = self.start(f"cat > prompt.txt\necho '{done}'\n")
+        out, _ = self.start(KEEPS_THE_PROMPT + f"print({done!r})\n")
         usage = json.loads((out / "a1b2c3/usage.json").read_text())
         self.assertEqual((usage["output_tokens"], usage["cost_usd"], usage["stopped"]), (321, 0.5, False))
         self.assertEqual((out / "a1b2c3/answer.md").read_text().strip(), "Tapos na.")
         self.assertEqual((out / "a1b2c3/prompt.txt").read_text().strip(), "/mobile-ui-craft Hi")
-        self.assertEqual(self.run_quietly(out, "/bin/false"), [])
+        self.assertEqual(self.run_quietly(out, (sys.executable, "-c", "raise SystemExit('started again')")), [])
 
     def test_a_session_that_waits_for_background_work_counts_every_part_and_its_helpers(self):
         first = '{"type":"result","is_error":false,"result":"Waiting.","num_turns":40,"total_cost_usd":0.9,"usage":{"output_tokens":300}%s}'
         second = '{"type":"result","is_error":false,"result":"Done.","num_turns":5,"total_cost_usd":0.9,"usage":{"output_tokens":21}%s}'
         helpers = ',"modelUsage":{"big":{"outputTokens":350},"small":{"outputTokens":40}}'
         for more, tokens in (("", 321), (helpers, 390)):
-            out, _ = self.start("cat > prompt.txt\n" + "".join(f"echo '{line % more}'\n" for line in (first, second)))
+            out, _ = self.start(KEEPS_THE_PROMPT + "".join(f"print({line % more!r})\n" for line in (first, second)))
             usage = json.loads((out / "a1b2c3/usage.json").read_text())
             self.assertEqual((usage["output_tokens"], usage["turns"], usage["cost_usd"]), (tokens, 45, 0.9))
             self.assertEqual((out / "a1b2c3/answer.md").read_text().strip(), "Done.")
 
     def test_a_session_is_stopped_at_its_limit(self):
-        out, finished = self.start("sleep 30\n", minutes=0.02)
+        out, finished = self.start("import time\ntime.sleep(30)\n", minutes=0.02)
         self.assertEqual(finished, ["a1b2c3"])
         self.assertTrue(json.loads((out / "a1b2c3/usage.json").read_text())["stopped"])
 
+    def test_what_a_stopped_session_started_is_stopped_too(self):
+        """A session leaves browsers and servers running. This one leaves a program that writes the time."""
+        helper = "import pathlib, time\nwhile True:\n    pathlib.Path('beat.txt').write_text(str(time.time()))\n    time.sleep(0.05)\n"
+        out, _ = self.start(f"import subprocess, sys, time\nsubprocess.Popen([sys.executable, '-c', {helper!r}])\ntime.sleep(30)\n", minutes=0.05)
+        beat = out / "a1b2c3/beat.txt"
+        self.assertTrue(beat.is_file())
+        last = beat.read_text()
+        time.sleep(0.5)
+        self.assertEqual(beat.read_text(), last)
+
     def test_a_service_error_is_not_a_result(self):
-        out, finished = self.start('echo \'{"type":"result","is_error":true,"result":"overloaded"}\'\nexit 1\n')
+        out, finished = self.start("""print('{"type":"result","is_error":true,"result":"overloaded"}')\nraise SystemExit(1)\n""")
         self.assertEqual(finished, [])
         self.assertFalse((out / "a1b2c3/usage.json").exists())
 
@@ -207,7 +219,7 @@ class Collected(unittest.TestCase):
         self.assertEqual(set(one["audit"]["home"]), set(bench.CASES))
         self.assertEqual({trait: one["look"][trait] for trait in ("typeface", "accent", "corner")},
                          {"typeface": "Georgia", "accent": "green", "corner": "14px"})
-        self.assertEqual(json.loads((self.out / "collected.json").read_text()), self.found)
+        self.assertEqual(json.loads((self.out / "collected.json").read_text(encoding="utf-8")), self.found)
 
     def test_the_letters_of_the_main_typeface_are_measured(self):
         """An app can give its font any name, so the widths of its letters say which one it is."""
@@ -270,12 +282,12 @@ class Judged(unittest.TestCase):
             (out / "blind/0a0a/A").mkdir(parents=True)
             (out / "blind/0a0a/README.md").write_text("Look at A and B")
             (out / "blind-key.json").write_text(json.dumps({"0a0a": {"brief": "shop", "screen": "home", "A": "new", "B": "old"}}))
-            fake = out / "claude"
-            fake.write_text("#!/bin/sh\ncat > words.txt\necho \"$@\" > flags.txt\n[ -d A ] || exit 1\n"
-                            "echo '{\"pick\": \"A\", \"scores\": {}}' > judgment.json\n")
-            fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+            fake = out / "claude.py"
+            fake.write_text("import os, sys\nopen('words.txt', 'wb').write(sys.stdin.buffer.read())\n"
+                            "open('flags.txt', 'w').write(' '.join(sys.argv[1:]))\n"
+                            "if os.path.isdir('A'):\n    open('judgment.json', 'w').write('{\"pick\": \"A\", \"scores\": {}}')\n", encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
-                picks = bench.judge(out, "first-model", "second-model", jobs=3, claude=str(fake))
+                picks = bench.judge(out, "first-model", "second-model", jobs=3, claude=(sys.executable, str(fake)))
             self.assertEqual({(p["pair"], p["seat"], p["pick"]) for p in picks}, {("0a0a", seat, "A") for seat in bench.SEATS})
             flags = [(out / "seats" / f"0a0a-{seat}/flags.txt").read_text() for seat in bench.SEATS]
             self.assertEqual(sorted("second-model" in f for f in flags), [False, False, True])

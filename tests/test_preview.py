@@ -60,6 +60,23 @@ class Preview(Fixture):
         self.assertEqual(self.run_viewer(page, "--sizes", "wide")[0], 2)
         self.assertEqual(self.run_viewer(self.dir / "missing.html")[0], 2)
 
+    def test_the_theme_of_this_computer_does_not_reach_the_picture(self):
+        """On a dark computer every page that asks for the theme was photographed dark."""
+        source = SHELL.format(body="<script>matchMedia('( Prefers-Color-Scheme : light )')</script>", css=(
+            ":root{color-scheme:light dark}p{color:light-dark(#111,#eee)}@media (prefers-color-scheme:dark){body{background:#222}}"
+            "@media not all and (prefers-color-scheme: light){b{color:red}}")).replace(
+            "<head>", '<head><meta name="color-scheme" content="dark light">')
+        for dark, yes, no in ((False, "light", "dark"), (True, "dark", "light")):
+            with self.subTest(dark=dark):
+                copy = preview_sizes.instrument(source, "frame-1", dark=dark)
+                self.assertNotRegex(copy, r"(?i)prefers-color-scheme|light\s+dark|dark\s+light")
+                self.assertIn(f"@media {preview_sizes.ANSWERS[dark]}{{body", copy)
+                self.assertIn(f"@media not all and {preview_sizes.ANSWERS[not dark]}{{b", copy)
+                self.assertIn(f":root{{color-scheme:{yes}}}p", copy)
+                self.assertIn(f'content="{yes}"', copy)
+        always = SHELL.format(body="", css=":root{color-scheme:dark}")
+        self.assertIn(":root{color-scheme:dark}", preview_sizes.instrument(always, "frame-1"))
+
     def test_unchecked_frame_is_never_a_pass(self):
         text, missing = preview_sizes.describe([("390 × 844", 390, 844, "", ())], {})
         self.assertEqual(missing, 1)
@@ -156,6 +173,20 @@ class Audit(Fixture):
         self.assertIn("nothing flagged", self.audit(body, css))
         self.assertIn("collision", self.audit(body, css, "--text-scale", "1.5"))
         self.assertIn("low-contrast", self.audit("<p>Hello there</p>", "@media (prefers-color-scheme: dark){body{background:#222}}", "--dark"))
+        both = ":root{color-scheme:light dark}body{background:light-dark(#fff,#222)}"
+        self.assertIn("nothing flagged", self.audit("<p>Hello there</p>", both))
+        self.assertIn("low-contrast", self.audit("<p>Hello there</p>", both, "--dark"))
+
+    def test_a_computer_set_to_dark_gives_the_same_picture(self):
+        """A frame without a sandbox follows the color scheme of the page around it, as every frame follows a dark computer."""
+        source = SHELL.format(body="<p>Hello there</p>", css=(
+            ":root{color-scheme:light dark}p{color:light-dark(#111,#222)}@media (prefers-color-scheme: dark){body{background:#222}}"))
+        size = ((390, 844),)
+        for dark, kinds in ((False, []), (True, ["low-contrast"])):
+            page = preview_sizes.comparison([("home", source)], size, dark=dark).replace('sandbox="allow-scripts"', 'style="color-scheme:dark"')
+            report = preview_sizes.render(BROWSER, page, (560, 980), 1, None)[0]["frame-1"]
+            with self.subTest(dark=dark):
+                self.assertEqual([one["kind"] for one in report["findings"]], kinds)
 
     def test_capture_writes_the_whole_comparison(self):
         shot = self.dir / "shot.png"

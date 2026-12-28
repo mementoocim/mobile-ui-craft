@@ -5,11 +5,12 @@ run starts the sessions and notes time, tokens and cost.
 collect photographs every finished screen, checks it and counts its styles.
 pairs mixes the two sides, so that nobody can tell which version made which.
 judge asks three seats about each pair. summary opens the key and counts.
-Needs Python 3.8+, git, Claude Code and an installed Chrome on Linux or macOS.
+Needs Python 3.8+, git, Claude Code and an installed Chrome.
 """
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import ctypes
 import io
 import json
 import os
@@ -150,9 +151,39 @@ def prepare(briefs, arms, out, seed):
     return key
 
 
-def command(workspace, model, effort="high", claude="claude"):
+def program(name):
+    """A command by its full path. Windows finds npm.cmd and its like in no other way."""
+    return shutil.which(name) or name
+
+
+def start(cmd, **options):
+    """Start a program with everything it starts itself in one group, so that `stop` reaches all of it."""
+    process = subprocess.Popen(cmd, stdin=subprocess.PIPE, start_new_session=True, **options)
+    if os.name == "nt":
+        kernel = ctypes.WinDLL("kernel32")
+        kernel.CreateJobObjectW.restype = ctypes.c_void_p
+        process.group = ctypes.c_void_p(kernel.CreateJobObjectW(None, None))
+        kernel.AssignProcessToJobObject(process.group, ctypes.c_void_p(int(process._handle)))
+    return process
+
+
+def stop(process):
+    """End a program and all it started. Sessions leave browsers and servers behind, also after a normal end."""
+    if os.name == "nt":
+        kernel = ctypes.WinDLL("kernel32")
+        kernel.TerminateJobObject(process.group, 1)
+        kernel.CloseHandle(process.group)
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    process.wait()
+
+
+def command(workspace, model, effort="high", claude=("claude",)):
     """A session that sees its own folder and nothing else: no account notes, no connectors, no plugins."""
-    return [claude, "-p", "--model", model, "--effort", effort, "--output-format", "stream-json", "--verbose",
+    return [program(claude[0]), *claude[1:], "-p", "--model", model, "--effort", effort, "--output-format", "stream-json", "--verbose",
             "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
             "--permission-mode", "acceptEdits", "--allowedTools", TOOLS]
 
@@ -167,7 +198,7 @@ def packages(workspace, out, lock=threading.Lock()):
             store.mkdir(exist_ok=True)
             for name in ("package.json", "package-lock.json"):
                 shutil.copy(str(workspace / name), str(store / name))
-            subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=str(store), check=True, stdout=subprocess.DEVNULL)
+            subprocess.run([program("npm"), "ci", "--no-audit", "--no-fund"], cwd=str(store), check=True, stdout=subprocess.DEVNULL)
     shutil.copytree(str(store / "node_modules"), str(workspace / "node_modules"), symlinks=True, copy_function=os.link)
 
 
@@ -201,19 +232,14 @@ def session(name, out, brief, cmd):
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_EFFORT"}
     started, stopped = time.time(), False
     with (logs / f"{name}.jsonl").open("wb") as log, (logs / f"{name}.err").open("wb") as err:
-        process = subprocess.Popen(cmd + ["--append-system-prompt", note(brief)], cwd=str(workspace), env=env,
-                                   stdin=subprocess.PIPE, stdout=log, stderr=err, start_new_session=True)
+        process = start(cmd + ["--append-system-prompt", note(brief)], cwd=str(workspace), env=env, stdout=log, stderr=err)
         try:
             process.communicate(prompt(brief).encode("utf-8"), timeout=brief["minutes"] * 60)
         except subprocess.TimeoutExpired:
             stopped = True
         except BrokenPipeError:
             process.wait()
-        try:                    # helpers and browsers a session leaves behind
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        process.wait()
+        stop(process)
     last, spent = cost(logs / f"{name}.jsonl")
     if not stopped and (not last or last.get("is_error")):
         print(f"{name}: no result. {str(last.get('result', ''))[:200]} See logs/{name}.err", file=sys.stderr)
@@ -224,7 +250,7 @@ def session(name, out, brief, cmd):
     return True
 
 
-def run(out, model, jobs, effort="high", claude="claude", only=()):
+def run(out, model, jobs, effort="high", claude=("claude",), only=()):
     """Start every run that has no result yet. Return the names of those that finished."""
     key = json.loads((out / "key.json").read_text())
     briefs = json.loads((out / "briefs.json").read_text(encoding="utf-8"))
@@ -260,7 +286,7 @@ def photograph(sheet, size, picture=None):
 def built(workspace, target):
     """Export an app's web build outside its folder. Return the reason when that fails."""
     try:
-        done = subprocess.run(["npm", "run", "build:web", "--", "--output-dir", str(target)], cwd=str(workspace), timeout=600,
+        done = subprocess.run([program("npm"), "run", "build:web", "--", "--output-dir", str(target)], cwd=str(workspace), timeout=600,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, CI="1"))
     except (OSError, subprocess.TimeoutExpired) as error:
         return str(error)
@@ -394,7 +420,7 @@ def pairs(out, seed):
     return blind
 
 
-def judge(out, model, second, jobs=4, effort="high", claude="claude", minutes=15):
+def judge(out, model, second, jobs=4, effort="high", claude=("claude",), minutes=15):
     """Three seats for each pair, each alone in a folder with pictures only. The last seat uses the second model."""
     key = json.loads((out / "blind-key.json").read_text())
     briefs = json.loads((out / "briefs.json").read_text(encoding="utf-8"))
@@ -407,14 +433,15 @@ def judge(out, model, second, jobs=4, effort="high", claude="claude", minutes=15
             shutil.copytree(str(out / "blind" / name), str(folder))
             task = tasks.get(key[name]["screen"]) or "Someone builds an app from these parts."
             words = SEATS[seat].format(task=task) + " Read README.md and do what it says."
-            cmd = [claude, "-p", "--model", second if seat == "small" else model, "--effort", effort, "--setting-sources", "project",
+            cmd = [program(claude[0]), *claude[1:], "-p", "--model", second if seat == "small" else model, "--effort", effort, "--setting-sources", "project",
                    "--strict-mcp-config", "--no-session-persistence", "--permission-mode", "acceptEdits", "--allowedTools", "Read Write Glob"]
             with (out / "seats" / f"{name}-{seat}.log").open("wb") as log:
-                process = subprocess.Popen(cmd, cwd=str(folder), stdin=subprocess.PIPE, stdout=log, stderr=log, start_new_session=True)
+                process = start(cmd, cwd=str(folder), stdout=log, stderr=log)
                 try:
                     process.communicate(words.encode("utf-8"), timeout=minutes * 60)
                 except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
+                    pass
+                stop(process)
         try:
             return dict(json.loads((folder / "judgment.json").read_text(encoding="utf-8")), pair=name, seat=seat)
         except (OSError, ValueError):

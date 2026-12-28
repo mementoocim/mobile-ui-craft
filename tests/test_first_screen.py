@@ -234,7 +234,7 @@ class Arguments(unittest.TestCase):
 
     @unittest.skipUnless(preview_sizes.find_browser(), "No Chrome, Chromium or Edge installed")
     def test_the_exit_code_says_whether_the_note_holds(self):
-        for note, code in ((KEPT, 0), (KEPT.replace("Go", "Undo"), 1), (SILENT, 1), ("", 0)):
+        for note, code in ((KEPT, 0), (KEPT.replace("Go", "Undo"), 1), (SILENT, 1), ("", 1)):
             with self.subTest(note=note):
                 self.path.write_text(noted(note, PAGES["all in view"]), encoding="utf-8")
                 self.assertEqual(self.run_tool(self.path).returncode, code)

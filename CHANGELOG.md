@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.1
+
+Repairs for Windows. The guides are the same as in 2.0.0.
+
+- A computer set to dark no longer turns a light screen dark in pictures and checks. `--dark` still asks for the dark version, now also where a page names both schemes with `color-scheme` or `light-dark()`
+- `first_screen.py` ends with an error when a page has no layout note. It said so before and still reported success
+- `preview_sizes.py --audit` writes every alphabet on a Windows console, as the other tools do
+- `capture_app.py` also opens builds whose page holds checksums for its files
+- The benchmark runs on Windows. It finds `npm.cmd`, and stops a session together with everything the session started
+- Files keep the same line endings on every system
+- The tests run on Windows and Linux at every push, with the oldest Python the tools promise and a current one
+
 ## 2.0.0
 
 Version 1 made an agent write down where things go and check that nothing breaks. About the look it only gave advice. Version 2 makes the look a decision with its own note, its own finish pass and its own checks.

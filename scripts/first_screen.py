@@ -98,7 +98,7 @@ def promise(reports):
     """What the layout note keeps in view together, said in lines, and whether that holds in every case."""
     kept = reports[0]["together"]
     if kept is None:
-        return ["No layout note, so nothing says what has to stay in view."], True
+        return ["No layout note, so nothing says what has to stay in view."], False
     if not kept:
         return ["The layout note quotes nothing under Together. Quote the words and figures this moment cannot do without."], False
     count = f"{len(kept)} word{'s' * (len(kept) > 1)} {'and figures' if len(kept) > 1 else 'or figure'}"

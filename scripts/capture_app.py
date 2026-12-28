@@ -35,6 +35,8 @@ iframe{transform:scale(ZOOM);transform-origin:0 0}
 """
 OFFLINE = "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; form-action 'self'"
 POLICY = re.compile(r"<meta[^>]+http-equiv\s*=\s*[\"']?content-security-policy[^>]*>", re.I)
+# The color scheme is settled inside the files, so a checksum in the page would no longer fit them.
+CHECKSUM = re.compile(r"(<(?:link|script)\b[^>]*?)\sintegrity\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
 # Runs before the app: passes on what went wrong and answers the color scheme question.
 BEFORE = """<script>(function () {
   var dark = __DARK__, real = window.matchMedia.bind(window);
@@ -42,9 +44,10 @@ BEFORE = """<script>(function () {
   addEventListener("securitypolicyviolation", function (e) {
     try { note("blocked " + new URL(e.blockedURI).host); } catch (_) { /* inline code or data has no host */ }
   });
-  if (dark) window.matchMedia = function (query) {
-    return real(String(query).replace(/\\(\\s*prefers-color-scheme\\s*:\\s*dark\\s*\\)/gi, "(min-width:0px)")
-      .replace(/\\(\\s*prefers-color-scheme\\s*:\\s*light\\s*\\)/gi, "(max-width:0px)"));
+  window.matchMedia = function (query) {
+    return real(String(query).replace(/\\(\\s*prefers-color-scheme\\s*:\\s*(dark|light)\\s*\\)/gi, function (_, asked) {
+      return (asked.toLowerCase() === "dark") === dark ? "(min-width:0px)" : "(max-width:0px)";
+    }));
   };
   // The picture is taken after the measurement. A line that is gone by then: it shows another screen.
   function watch() {
@@ -86,6 +89,7 @@ def dressed(source, config):
         start += "<style>:root{color-scheme:dark}</style>"
     if not config.get("network"):
         source = POLICY.sub("", source)
+    source = CHECKSUM.sub(r"\1", source)
     head = re.search(r"<head\b[^>]*>", source, re.I) or re.search(r"<!doctype[^>]*>", source, re.I)
     at = head.end() if head else 0
     return source[:at] + sizes.CATCH_ERRORS + start + source[at:]
@@ -128,8 +132,7 @@ def serve(folder, config):
             body = file.read_bytes()
             if kind in ("text/html", "text/css", "text/javascript"):
                 text = body.decode("utf-8", "replace")
-                if config.get("dark"):
-                    text = sizes.prefer_dark(text)
+                text = sizes.one_theme(text, bool(config.get("dark")))
                 body = (dressed(text, config) if kind == "text/html" else text).encode("utf-8")
             self.reply(200, body, kind)
 
@@ -172,7 +175,7 @@ def main():
     parser.add_argument("--tap", action="append", default=[], metavar="SELECTOR",
                         help="Click this element and show the result at one size. Repeat for a sequence")
     parser.add_argument("--text-scale", type=float, default=1.0, metavar="N", help="Approximate a larger system text size")
-    parser.add_argument("--dark", action="store_true", help="Answer the app's color scheme question with dark")
+    parser.add_argument("--dark", action="store_true", help="Answer the app's color scheme question with dark, not light")
     parser.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="Give a slow screen this long before looking, up to 20")
     parser.add_argument("--network", action="store_true", help="Let the app reach its servers. Taps then change real data")
     parser.add_argument("--audit", action="store_true", help="Print measured layout problems")
