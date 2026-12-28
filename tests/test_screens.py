@@ -109,10 +109,11 @@ class Site(http.server.BaseHTTPRequestHandler):
 
 class Local(unittest.TestCase):
     """A small web site on this computer. Nothing here reaches the internet."""
+    handler, tool = Site, screens
 
     @classmethod
     def setUpClass(cls):
-        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), cls.handler)
         cls.server.daemon_threads = True
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.here = f"http://127.0.0.1:{cls.server.server_port}"
@@ -136,9 +137,9 @@ class Local(unittest.TestCase):
     def run_tool(self, *words):
         """The tool as a person starts it, in this process, so that it asks the site above."""
         with contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(io.StringIO()) as wrong, \
-                mock.patch.object(sys, "argv", ["screens.py", *map(str, words)]):
+                mock.patch.object(sys, "argv", [self.tool.__name__ + ".py", *map(str, words)]):
             try:
-                code = screens.main()
+                code = self.tool.main()
             except SystemExit as end:
                 code = end.code
         return code, said.getvalue(), wrong.getvalue()

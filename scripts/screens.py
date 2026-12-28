@@ -258,16 +258,30 @@ def index(items, first):
     return lines
 
 
-def read(args):
+def read(args, keys=frozenset(("from", "page", "small", "large", "print"))):
     """What earlier searches found, so that the numbers on their sheets stay true."""
     file = args.folder / "found.json"
     try:
         known = json.loads(file.read_text(encoding="utf-8-sig")) if file.is_file() else []
-        if all({"from", "page", "small", "large", "print"} <= set(item) for item in known):
+        if all(keys <= set(item) for item in known):
             return known
     except (ValueError, TypeError):
         pass
     args.wrong(f"{file} is not from this tool. Name another folder")
+
+
+def save(folder, items, pictures, first, size, across, on_one):
+    """Keep the list, draw the new pictures on numbered sheets and return their paths. None when the browser fails."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "found.json").write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    sheets = []
+    for at in range(0, len(pictures), on_one):
+        sheets.append(folder / f"sheet-{first + at:03}.png")
+        cells = [shown(data, str(first + at + n)) for n, data in enumerate(pictures[at:at + on_one])]
+        if not draw(cells, size, across, sheets[-1])[1]:
+            print("The browser could not draw the sheet.", file=sys.stderr)
+            return None
+    return sheets
 
 
 def find(args):
@@ -289,17 +303,11 @@ def find(args):
     if not fresh:
         print("Nothing found. Search in other words, or name an app that is known for this step. After that go on without, and say so.")
         return 3
-    args.folder.mkdir(parents=True, exist_ok=True)
-    (args.folder / "found.json").write_text(json.dumps(known + [item for item, _ in fresh], indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     first = len(known) + 1
-    for at in range(0, len(fresh), ON_ONE):
-        out = args.folder / f"sheet-{first + at:03}.png"
-        cells = [shown(data, str(first + at + n)) for n, (_, data) in enumerate(fresh[at:at + ON_ONE])]
-        if not draw(cells, (150, 325), ACROSS, out)[1]:
-            print("The browser could not draw the sheet.", file=sys.stderr)
-            return 3
-        print(out)
-    print("\n".join(index([item for item, _ in fresh], first)))
+    sheets = save(args.folder, known + [item for item, _ in fresh], [data for _, data in fresh], first, (150, 325), ACROSS, ON_ONE)
+    if not sheets:
+        return 3
+    print("\n".join([str(sheet) for sheet in sheets] + index([item for item, _ in fresh], first)))
     return 0
 
 
